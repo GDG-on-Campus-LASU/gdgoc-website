@@ -23,30 +23,6 @@
   pointer-events: none;
 }
 
-.blueGlow,
-.greenGlow {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.12;
-  pointer-events: none;
-}
-
-.blueGlow {
-  width: 420px;
-  height: 420px;
-  background: var(--google-blue);
-  top: 4rem;
-  right: -6rem;
-}
-
-.greenGlow {
-  width: 380px;
-  height: 380px;
-  background: var(--google-green);
-  bottom: -2rem;
-  left: -5rem;
-}
 
 .heroHeader {
   position: relative;
@@ -88,12 +64,10 @@
   max-width: 920px;
   margin: 0 auto;
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(0, 0, 0, 0.09);
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 28px 60px rgba(15, 15, 15, 0.1);
-  padding: 2rem;
+  border: var(--outline);
+  background: #fff;
+  box-shadow: 6px 6px 0 var(--google-blue), 12px 12px 0 var(--black);
+  padding: 2.25rem;
 }
 
 .formGrid {
@@ -110,9 +84,10 @@
 
 .fieldGroup label {
   font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 0.85rem;
-  letter-spacing: 0.01em;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
   color: var(--black);
 }
 
@@ -122,9 +97,9 @@
 
 .customSelectButton {
   width: 100%;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 0.9rem;
+  border: var(--outline);
+  background: #fff;
+  border-radius: 0;
   padding: 0.8rem 0.95rem;
   text-align: left;
   display: flex;
@@ -160,8 +135,8 @@
   top: calc(100% + 0.45rem);
   left: 0;
   right: 0;
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  border-radius: 0.9rem;
+  border: var(--outline);
+  border-radius: 0;
   background: #fff;
   box-shadow: 0 16px 32px rgba(15, 15, 15, 0.12);
   list-style: none;
@@ -175,7 +150,7 @@
   border: 0;
   background: transparent;
   text-align: left;
-  border-radius: 0.6rem;
+  border-radius: 0;
   padding: 0.6rem 0.7rem;
   cursor: pointer;
   font-size: 0.95rem;
@@ -183,20 +158,20 @@
 }
 
 .customSelectOptionActive {
-  background: rgba(66, 133, 244, 0.08);
+  background: var(--tint-blue);
 }
 
 .customSelectOptionSelected {
-  background: rgba(66, 133, 244, 0.14);
+  background: var(--tint-blue);
   font-weight: 600;
 }
 
 .fieldGroup input,
 .fieldGroup select,
 .fieldGroup textarea {
-  border: 1px solid rgba(0, 0, 0, 0.14);
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 0.9rem;
+  border: var(--outline);
+  background: #fff;
+  border-radius: 0;
   padding: 0.8rem 0.95rem;
   font: inherit;
   color: var(--black);
@@ -207,8 +182,8 @@
 .fieldGroup select:focus,
 .fieldGroup textarea:focus {
   outline: none;
-  border-color: var(--google-blue);
-  box-shadow: 0 0 0 4px rgba(66, 133, 244, 0.14);
+  background: var(--cream);
+  box-shadow: 4px 4px 0 var(--google-blue);
 }
 
 .fieldGroup textarea {
@@ -258,20 +233,20 @@
 
 .feedback {
   grid-column: 1 / -1;
-  border-radius: 0.85rem;
+  border-radius: 0;
   padding: 0.85rem 1rem;
   font-size: 0.92rem;
   font-weight: 500;
 }
 
 .feedbackSuccess {
-  background: rgba(52, 168, 83, 0.12);
+  background: var(--tint-green);
   color: #195f32;
   border: 1px solid rgba(52, 168, 83, 0.4);
 }
 
 .feedbackError {
-  background: rgba(234, 67, 53, 0.1);
+  background: var(--tint-red);
   color: #81231a;
   border: 1px solid rgba(234, 67, 53, 0.35);
 }
@@ -317,11 +292,6 @@
     padding-right: 0.85rem;
   }
 
-  .blueGlow,
-  .greenGlow {
-    display: none;
-  }
-
   .heroHeader {
     margin-bottom: 1.6rem;
   }
@@ -336,7 +306,7 @@
   }
 
   .formShell {
-    border-radius: 1rem;
+    border-radius: 0;
     padding: 0.95rem;
     box-shadow: 0 14px 30px rgba(15, 15, 15, 0.1);
   }
@@ -351,11 +321,11 @@
   .customSelectButton {
     font-size: 16px;
     padding: 0.75rem 0.82rem;
-    border-radius: 0.75rem;
+    border-radius: 0;
   }
 
   .customSelectMenu {
-    border-radius: 0.75rem;
+    border-radius: 0;
   }
 
   .consentWrap {

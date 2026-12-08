@@ -1,8 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type CSSProperties } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import ScrollReveal from './components/ScrollReveal';
 import AnimatedCounter from './components/AnimatedCounter';
+import GDGMark from './components/GDGMark';
+import { Squiggle, Sparkle } from './components/Doodles';
+import { tracks } from './data/tracks';
+import { events } from './data/events';
+import { teamMembers } from './data/team';
+import { campuses } from './data/campuses';
 import styles from './page.module.css';
 import { GraduationCap, Rocket, Users, Trophy } from 'lucide-react';
 
@@ -43,87 +51,6 @@ function Marquee({ items }: { items: string[] }) {
     </div>
   );
 }
-
-/* ─── Track data ─── */
-const tracks = [
-  {
-    id: 'software',
-    title: 'Software Development & Engineering',
-    description:
-      'Master full-stack web development, mobile apps, system design, and competitive programming.',
-    color: 'var(--google-blue)',
-    bgColor: '#4285F4',
-    tags: ['Full-stack web', 'Mobile apps', 'System architecture', 'DSA'],
-    specialists: [
-      'Frontend Web Development Specialist',
-      'Backend Systems Specialist',
-      'Mobile Development Specialist',
-      'Data Structures & Algorithms Specialist',
-    ],
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
-      </svg>
-    ),
-  },
-  {
-    id: 'cloud',
-    title: 'Infrastructure & Security',
-    description:
-      'Build secure, scalable cloud infrastructure and explore blockchain technology on GCP & AWS.',
-    color: 'var(--google-red)',
-    bgColor: '#EA4335',
-    tags: ['GCP & AWS', 'DevOps & CI/CD', 'Cybersecurity', 'Blockchain & dApps'],
-    specialists: [
-      'Cloud Computing Specialist',
-      'Cybersecurity Specialist',
-      'Web3 & Blockchain Specialist',
-    ],
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      </svg>
-    ),
-  },
-  {
-    id: 'data',
-    title: 'Data & AI',
-    description:
-      'Explore machine learning, data science, and AI technologies to solve real-world problems.',
-    color: 'var(--google-yellow)',
-    bgColor: '#FBBC05',
-    tags: ['Machine Learning', 'Data Science', 'Python', 'TensorFlow'],
-    specialists: [
-      'Machine Learning Engineer',
-      'Data Analyst Specialist',
-      'AI Research Specialist',
-    ],
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z" /><path d="M12 8v4l3 3" />
-      </svg>
-    ),
-  },
-  {
-    id: 'design',
-    title: 'Design & Management',
-    description:
-      'Craft beautiful user experiences and lead projects using agile methodologies.',
-    color: 'var(--google-green)',
-    bgColor: '#34A853',
-    tags: ['UI/UX Design', 'Figma', 'Product Management', 'Agile'],
-    specialists: [
-      'UI/UX Design Specialist',
-      'Product Manager',
-      'Project Lead Specialist',
-    ],
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" />
-      </svg>
-    ),
-  },
-];
 
 /* ─── Benefits data ─── */
 const benefits = [
@@ -177,16 +104,41 @@ const heroImages = [
   '/HeroBg7.jpg',
 ];
 
+/* ─── Team leads shown on the landing page ─── */
+const leads = teamMembers.filter((m) => m.category === 'leads').slice(0, 4);
+
+/* ─── FAQ ─── */
+const faqs = [
+  {
+    q: 'Do I need coding experience to join?',
+    a: 'No. Every track starts from the fundamentals, and you will be learning alongside other students at a similar stage. What matters is showing up consistently.',
+  },
+  {
+    q: 'Does it cost anything?',
+    a: 'No. GDG on Campus LASU is a student community — joining the chapter and attending our sessions is free.',
+  },
+  {
+    q: 'How much time does the bootcamp take?',
+    a: 'The Career Bootcamp runs for four weeks in a hybrid format, with weekly mentor-led sessions plus the project work you do between them.',
+  },
+  {
+    q: 'Can I join from Epe or Ikeja?',
+    a: 'Yes. We run across all three LASU campuses — Ojo, Epe and Ikeja — each with its own co-lead, and the hybrid format means you can take part from any of them.',
+  },
+  {
+    q: 'What should I bring?',
+    a: 'A laptop wherever possible, since every track is hands-on. If access to one is a problem, reach out on our community page and we will help you work something out.',
+  },
+];
+
 /* ════════════════════════════════════════
    MAIN PAGE
    ════════════════════════════════════════ */
 export default function Home() {
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % heroImages.length);
-    }, 5000);
+    const interval = setInterval(() => setFlipped((f) => !f), 5000);
     return () => clearInterval(interval);
   }, []);
 
@@ -194,20 +146,23 @@ export default function Home() {
     <main className={styles.main}>
 
       {/* ── HERO ── */}
-      <section id="home" className={`${styles.hero} section-cream`}>
+      <section id="home" className={styles.hero}>
+        <div className={styles.heroDotGrid} aria-hidden="true" />
+
         <div className={`container ${styles.heroGrid}`}>
           {/* Center content */}
           <div className={styles.heroCenter}>
 
-            {/* 3 large colored dots (gdgbabcock style) */}
-            <div className={styles.heroDotsRow} aria-hidden="true">
-              <span className={styles.heroDot} style={{ background: 'var(--google-blue)' }} />
-              <span className={styles.heroDot} style={{ background: 'var(--google-red)' }} />
-              <span className={styles.heroDot} style={{ background: 'var(--google-green)' }} />
+            {/* Chapter badge */}
+            <div className={styles.heroBadge}>
+              <GDGMark size={18} />
+              Official Google Developer Group on Campus
             </div>
 
             {/* Word-reveal headline */}
             <AnimatedHeroTitle text="Your tech journey starts here" />
+
+            <Squiggle className={styles.squiggle} />
 
             <p className={styles.heroSubtitle}>
               Collaborate with designers, developers, and innovators shaping
@@ -241,15 +196,35 @@ export default function Home() {
 
           {/* Right visual content */}
           <div className={styles.heroVisual}>
-            <div className={styles.imageWrapper}>
-              <div className={styles.imageBgDecor} />
-              {heroImages.map((src, index) => (
-                <img
-                  key={src}
-                  src={src}
-                  alt={`GDGOC LASU community ${index + 1}`}
-                  className={`${styles.heroImage} ${index === currentImageIndex ? styles.activeImage : ''}`}
-                />
+            <div className={styles.photoMosaic}>
+              <Sparkle size={30} className={`${styles.sparkle} ${styles.sparkleTop}`} />
+              <Sparkle size={22} className={`${styles.sparkle} ${styles.sparkleBottom}`} />
+
+              {[0, 1, 2, 3].map((i) => (
+                <figure key={i} className={`${styles.tile} ${styles[`tile${i + 1}`]}`}>
+                  <div className={styles.tileFrame}>
+                    <Image
+                      src={heroImages[i]}
+                      alt={`GDGOC LASU community ${i + 1}`}
+                      fill
+                      sizes="(max-width: 900px) 50vw, 240px"
+                      priority={i < 2}
+                      className={`${styles.tileImg} ${!flipped ? styles.tileImgActive : ''}`}
+                    />
+                    <Image
+                      src={heroImages[i + 4]}
+                      alt={`GDGOC LASU community ${i + 5}`}
+                      fill
+                      sizes="(max-width: 900px) 50vw, 240px"
+                      className={`${styles.tileImg} ${flipped ? styles.tileImgActive : ''}`}
+                    />
+                  </div>
+                  {(i === 0 || i === 3) && (
+                    <span className={styles.tileSticker}>
+                      <GDGMark size={22} />
+                    </span>
+                  )}
+                </figure>
               ))}
             </div>
           </div>
@@ -278,6 +253,95 @@ export default function Home() {
       <div className={styles.marqueeSection}>
         <Marquee items={marqueeItems} />
       </div>
+
+
+      {/* ── CAMPUSES ── */}
+      <section id="campuses" className={styles.campusSection}>
+        <div className={styles.campusDots} aria-hidden="true" />
+        <div className="container">
+          <ScrollReveal>
+            <div className={styles.campusHeader}>
+              <p className={`${styles.sectionEyebrow} ${styles.eyebrowDark}`}>Where we are</p>
+              <h2 className={`${styles.sectionTitle} ${styles.titleDark} heading-font`}>
+                One chapter.<br />Three campuses.
+              </h2>
+              <Squiggle className={styles.campusSquiggle} />
+              <p className={styles.campusIntro}>
+                GDG on Campus LASU runs across Ojo, Epe and Ikeja. Whichever one you&apos;re at,
+                you&apos;re in the same community — same tracks, same mentors, one WhatsApp group
+                away from the rest.
+              </p>
+            </div>
+          </ScrollReveal>
+
+          <div className={styles.campusRow}>
+            <div className={styles.routeLine} aria-hidden="true" />
+
+            {campuses.map((campus, i) => {
+              const lead = teamMembers.find((m) => m.name === campus.leadName);
+              return (
+                <ScrollReveal key={campus.id} delay={i * 90}>
+                  <article
+                    className={styles.campusCard}
+                    style={
+                      {
+                        '--campus-color': campus.color,
+                        '--campus-tint': campus.tint,
+                      } as CSSProperties
+                    }
+                  >
+                    <span className={styles.campusPin}>
+                      <span>{String(i + 1).padStart(2, '0')}</span>
+                    </span>
+
+                    <p className={styles.campusStatus}>{campus.status}</p>
+                    <h3 className={styles.campusName}>{campus.name}</h3>
+                    <p className={styles.campusDesc}>{campus.description}</p>
+
+                    <ul className={styles.campusHighlights}>
+                      {campus.highlights.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+
+                    {lead && (
+                      <div className={styles.campusLead}>
+                        <div className={styles.campusLeadPhoto}>
+                          {lead.image ? (
+                            <Image
+                              src={lead.image}
+                              alt={lead.name}
+                              fill
+                              sizes="56px"
+                              className={styles.campusLeadImg}
+                            />
+                          ) : (
+                            <span className={styles.campusLeadInitials}>
+                              {lead.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <p className={styles.campusLeadLabel}>Your lead here</p>
+                          <p className={styles.campusLeadName}>{lead.name}</p>
+                        </div>
+                      </div>
+                    )}
+                  </article>
+                </ScrollReveal>
+              );
+            })}
+          </div>
+
+          <ScrollReveal>
+            <p className={styles.campusFootnote}>
+              <Sparkle className={styles.campusSparkle} />
+              Not sure which one you belong to? Join the community page and tell us your
+              campus — we&apos;ll point you at the right group.
+            </p>
+          </ScrollReveal>
+        </div>
+      </section>
 
       {/* ── WHY JOIN ── */}
       <section id="why-join" className={`${styles.whySection} section-dark`}>
@@ -308,56 +372,44 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── TRACKS ── */}
+
+      {/* ── TRACKS TEASER ── */}
       <section id="tracks" className={`${styles.tracksSection} section-cream`}>
         <div className="container">
           <ScrollReveal>
-            <div className={styles.sectionHeader}>
-              <p className={`${styles.sectionEyebrow} ${styles.eyebrowDark}`}>Learning Pathways</p>
-              <h2 className={`${styles.sectionTitle} ${styles.titleDark} heading-font`}>
-                Choose Your Path — Our 4 Tracks
-              </h2>
-              <p className={`${styles.sectionSubtitle} ${styles.subtitleDark}`}>
-                Streamlined structure for focused, high-quality learning experiences
-              </p>
+            <div className={styles.teaserHeader}>
+              <div>
+                <p className={`${styles.sectionEyebrow} ${styles.eyebrowDark}`}>Learning Pathways</p>
+                <h2 className={`${styles.sectionTitle} ${styles.titleDark} heading-font`}>
+                  Four tracks. Pick your direction.
+                </h2>
+              </div>
+              <Link href="/tracks" className="btn-outline">
+                View all learning paths
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
             </div>
           </ScrollReveal>
 
-          <div className={styles.tracksGrid}>
+          <div className={styles.teaserGrid}>
             {tracks.map((track, i) => (
-              <ScrollReveal key={track.id} delay={i * 80}>
-                <div
-                  className={styles.trackCard}
-                  style={{ '--track-color': track.color, '--track-bg': track.bgColor } as React.CSSProperties}
+              <ScrollReveal key={track.id} delay={i * 70}>
+                <Link
+                  href="/tracks"
+                  className={styles.teaserCard}
+                  style={{ '--track-bg': track.bgColor } as CSSProperties}
                 >
-                  {/* Card header */}
-                  <div className={styles.trackHeader}>
-                    <div className={styles.trackIconBox}>
-                      {track.icon}
-                    </div>
-                    <h3 className={styles.trackTitle}>{track.title}</h3>
+                  <div className={styles.teaserIcon}>{track.icon}</div>
+                  <div className={styles.teaserBody}>
+                    <h3 className={styles.teaserTitle}>{track.shortTitle}</h3>
+                    <p className={styles.teaserText}>{track.description}</p>
+                    <span className={styles.teaserMeta}>
+                      {track.specialists.length} specialist areas
+                    </span>
                   </div>
-
-                  {/* Description */}
-                  <p className={styles.trackDesc}>{track.description}</p>
-
-                  {/* Tags */}
-                  <div className={styles.trackTags}>
-                    {track.tags.map((tag) => (
-                      <span key={tag} className={styles.trackTag}>{tag}</span>
-                    ))}
-                  </div>
-
-                  {/* Specialists */}
-                  <div className={styles.trackSpecialists}>
-                    <p className={styles.specialistsLabel}>SPECIALIST AREAS</p>
-                    <ul>
-                      {track.specialists.map((s) => (
-                        <li key={s}>{s}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                </Link>
               </ScrollReveal>
             ))}
           </div>
@@ -368,68 +420,128 @@ export default function Home() {
       <section id="events" className={`${styles.eventsSection} section-dark`}>
         <div className="container">
           <ScrollReveal>
-            <div className={styles.sectionHeader}>
-              <p className={styles.sectionEyebrow}>Bootcamp 2026</p>
-              <h2 className={`${styles.sectionTitle} heading-font`}>One Intensive Program. Four Career Tracks.</h2>
-              <p className={styles.sectionSubtitle}>
-                A focused learning sprint for LASU students ready to build practical projects,
-                collaborate in teams, and get mentorship from the GDGOC LASU community.
-              </p>
+            <div className={styles.teaserHeader}>
+              <div>
+                <p className={styles.sectionEyebrow}>What&apos;s happening</p>
+                <h2 className={`${styles.sectionTitle} heading-font`}>
+                  Come build something with us
+                </h2>
+              </div>
+              <Link href="/events" className="btn-primary-cream">
+                See all events
+              </Link>
             </div>
           </ScrollReveal>
 
-          <ScrollReveal delay={120}>
-            <div className={styles.bootcampPanel}>
-              <div className={styles.bootcampGlowBlue} aria-hidden="true" />
-              <div className={styles.bootcampGlowGreen} aria-hidden="true" />
+          <div className={styles.eventTeaserGrid}>
+            {events.map((event, i) => (
+              <ScrollReveal key={event.id} delay={i * 80}>
+                <article
+                  className={styles.eventTeaserCard}
+                  style={{ '--event-color': event.color } as CSSProperties}
+                >
+                  <p className={styles.eventTeaserLabel}>{event.label}</p>
+                  <h3 className={styles.eventTeaserTitle}>{event.title}</h3>
+                  <p className={styles.eventTeaserText}>{event.summary}</p>
+                  <div className={styles.eventTeaserMeta}>
+                    <span>{event.duration}</span>
+                    <span>{event.format}</span>
+                    <span>{event.venue}</span>
+                  </div>
+                  <Link href={event.cta.href} className="btn-primary-cream">
+                    {event.cta.label}
+                  </Link>
+                </article>
+              </ScrollReveal>
+            ))}
 
-              <div className={styles.bootcampSummary}>
-                <p className={styles.bootcampLabel}>Flagship Program</p>
-                <h3 className={styles.bootcampTitle}>GDGOC LASU Career Bootcamp</h3>
-                <p className={styles.bootcampText}>
-                  Learn in cohorts, ship a real mini-project, and finish with a strong portfolio-ready
-                  outcome. Perfect for beginners and intermediate learners who want direction.
+            <ScrollReveal delay={160}>
+              <div className={styles.eventTeaserAside}>
+                <Sparkle size={26} className={styles.asideSparkle} />
+                <h3 className={styles.eventTeaserTitle}>More than the bootcamp</h3>
+                <p className={styles.eventTeaserText}>
+                  Workshops, study jams, speaker sessions and hackathons run across the Ojo and
+                  Epe campuses through the year.
                 </p>
-
-                <div className={styles.bootcampMetaGrid}>
-                  <div className={styles.bootcampMetaItem}>
-                    <span>Duration</span>
-                    <strong>4 Weeks</strong>
-                  </div>
-                  <div className={styles.bootcampMetaItem}>
-                    <span>Format</span>
-                    <strong>Hybrid</strong>
-                  </div>
-                  <div className={styles.bootcampMetaItem}>
-                    <span>Venue</span>
-                    <strong>LASU Campuses</strong>
-                  </div>
-                  <div className={styles.bootcampMetaItem}>
-                    <span>Seats</span>
-                    <strong>Limited Intake</strong>
-                  </div>
-                </div>
+                <Link href="/events" className={styles.textLink}>
+                  Browse the formats →
+                </Link>
               </div>
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>
 
-              <div className={styles.bootcampDetails}>
-                <div className={styles.bootcampDateBlock}>
-                  <p className={styles.bootcampDateEyebrow}>Applications Open</p>
-                  <p className={styles.bootcampDateMain}>Now</p>
-                  <p className={styles.bootcampDateNote}>Priority review for early registrants</p>
-                </div>
-
-                <ul className={styles.bootcampList}>
-                  <li>Weekly mentor-led sessions and accountability check-ins.</li>
-                  <li>Hands-on tasks across Software, Cloud, AI, and Design tracks.</li>
-                  <li>Final demo day with project showcase and feedback.</li>
-                </ul>
-
-                <a href="/register" className="btn-primary-cream">
-                  Secure Your Bootcamp Spot
-                </a>
+      {/* ── TEAM PREVIEW ── */}
+      <section className={styles.teamPreviewSection}>
+        <div className="container">
+          <ScrollReveal>
+            <div className={styles.teaserHeader}>
+              <div>
+                <p className={`${styles.sectionEyebrow} ${styles.eyebrowDark}`}>The people</p>
+                <h2 className={`${styles.sectionTitle} ${styles.titleDark} heading-font`}>
+                  Run by students, for students
+                </h2>
               </div>
+              <Link href="/team" className="btn-outline">
+                Meet the full team
+              </Link>
             </div>
           </ScrollReveal>
+
+          <div className={styles.leadGrid}>
+            {leads.map((member, i) => (
+              <ScrollReveal key={member.name} delay={i * 70}>
+                <figure className={styles.leadCard}>
+                  <div className={styles.leadPhoto}>
+                    {member.image ? (
+                      <Image
+                        src={member.image}
+                        alt={member.name}
+                        fill
+                        sizes="(max-width: 900px) 50vw, 25vw"
+                        className={styles.leadImg}
+                      />
+                    ) : (
+                      <span className={styles.leadInitials}>
+                        {member.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
+                      </span>
+                    )}
+                  </div>
+                  <figcaption>
+                    <p className={styles.leadName}>{member.name}</p>
+                    <p className={styles.leadRole}>{member.role}</p>
+                  </figcaption>
+                </figure>
+              </ScrollReveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section id="faq" className={`${styles.faqSection} section-dark`}>
+        <div className="container">
+          <ScrollReveal>
+            <div className={styles.sectionHeader}>
+              <p className={styles.sectionEyebrow}>Questions</p>
+              <h2 className={`${styles.sectionTitle} heading-font`}>Before you join</h2>
+            </div>
+          </ScrollReveal>
+
+          <div className={styles.faqList}>
+            {faqs.map((faq, i) => (
+              <ScrollReveal key={faq.q} delay={i * 60}>
+                <details className={styles.faqItem}>
+                  <summary className={styles.faqQuestion}>
+                    {faq.q}
+                    <span className={styles.faqIcon} aria-hidden="true" />
+                  </summary>
+                  <p className={styles.faqAnswer}>{faq.a}</p>
+                </details>
+              </ScrollReveal>
+            ))}
+          </div>
         </div>
       </section>
 

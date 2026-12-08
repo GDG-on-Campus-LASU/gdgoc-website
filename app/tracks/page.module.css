@@ -1,0 +1,253 @@
+.main {
+  min-height: 100vh;
+}
+
+/* ── Track list ── */
+.tracksSection {
+  padding: 5.5rem 0 6rem;
+  background-color: var(--cream);
+  color: var(--text-on-cream);
+}
+
+.trackList {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+
+.trackCard {
+  background-color: var(--track-bg);
+  border: var(--outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard);
+  padding: 2.75rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  color: #fff;
+}
+
+.trackIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.trackHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.trackIconBox {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  background: var(--black);
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  border-radius: var(--radius-md);
+  color: #fff;
+}
+
+.trackNumber {
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.75);
+  margin-bottom: 0.4rem;
+}
+
+.trackTitle {
+  font-family: var(--font-heading);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.trackDesc {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.88);
+  background: var(--black);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.3rem;
+}
+
+.panel {
+  background: var(--black);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.4rem;
+}
+
+.panelLabel {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 0.85rem;
+}
+
+.outcomeList,
+.specialistList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.outcomeList li,
+.specialistList li {
+  position: relative;
+  padding-left: 1.6rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.outcomeList li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+}
+
+.specialistList li::before {
+  content: '●';
+  position: absolute;
+  left: 0.25rem;
+  font-size: 0.6rem;
+  top: 0.35rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.trackDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  background: var(--black);
+  border: 1.5px solid rgba(0, 0, 0, 0.3);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.32rem 0.8rem;
+  border-radius: var(--radius-pill);
+}
+
+/* ── How it works ── */
+.howSection {
+  padding: 5.5rem 0 6.5rem;
+  background-color: var(--black);
+  color: var(--text-on-dark);
+  border-top: var(--outline);
+}
+
+.sectionHeader {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 3rem;
+}
+
+.sectionEyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.9rem;
+}
+
+.sectionTitle {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+
+.sectionSubtitle {
+  color: var(--text-on-dark-muted);
+  line-height: 1.7;
+}
+
+.stepGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.stepCard {
+  background: var(--black-card);
+  border: var(--outline-width) solid var(--step-color);
+  box-shadow: 6px 6px 0 var(--step-color);
+  border-radius: var(--radius-lg);
+  padding: 1.9rem 1.6rem;
+}
+
+.stepNumber {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--step-color);
+  line-height: 1;
+  margin-bottom: 0.9rem;
+}
+
+.stepTitle {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+
+.stepText {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-on-dark-muted);
+}
+
+.howActions {
+  display: flex;
+  justify-content: center;
+  gap: 0.875rem;
+  flex-wrap: wrap;
+  margin-top: 3rem;
+}
+
+@media (max-width: 900px) {
+  .trackCard {
+    grid-template-columns: 1fr;
+    padding: 2rem;
+  }
+
+  .stepGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .stepGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .trackCard {
+    padding: 1.5rem;
+  }
+}

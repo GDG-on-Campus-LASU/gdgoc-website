@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import styles from './Footer.module.css';
+import GDGMark from './GDGMark';
+import { GDG_COMMUNITY_URL, activeSocials } from '../data/contact';
 
 const TwitterIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -19,8 +21,16 @@ const InstagramIcon = () => (
   </svg>
 );
 
+/** Icons we have artwork for, keyed by the ids in app/data/contact.ts. */
+const socialIcons: Record<string, () => React.ReactElement> = {
+  x: TwitterIcon,
+  linkedin: LinkedInIcon,
+  instagram: InstagramIcon,
+};
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const socials = activeSocials();
 
   return (
     <footer className={styles.footer}>
@@ -28,12 +38,7 @@ export default function Footer() {
         {/* Brand */}
         <div className={styles.brand}>
           <div className={styles.logoRow}>
-            <div className={styles.logoMark}>
-              <span style={{ background: 'var(--google-blue)' }} />
-              <span style={{ background: 'var(--google-red)' }} />
-              <span style={{ background: 'var(--google-yellow)' }} />
-              <span style={{ background: 'var(--google-green)' }} />
-            </div>
+            <GDGMark size={32} />
             <div>
               <div className={styles.logoMain}>GDGOC</div>
               <div className={styles.logoSub}>LASU</div>
@@ -42,28 +47,38 @@ export default function Footer() {
           <p className={styles.brandDesc}>
             Building the future, one line of code at a time. Join Lagos State University&apos;s premier tech community.
           </p>
-          {/* Social Icons */}
-          <div className={styles.socialRow}>
-            <a href="#" className={styles.socialIcon} target="_blank" rel="noopener noreferrer" aria-label="Twitter">
-              <TwitterIcon />
-            </a>
-            <a href="#" className={styles.socialIcon} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-              <LinkedInIcon />
-            </a>
-            <a href="#" className={styles.socialIcon} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-              <InstagramIcon />
-            </a>
-          </div>
+          {/* Social icons — only the accounts filled in at app/data/contact.ts */}
+          {socials.length > 0 && (
+            <div className={styles.socialRow}>
+              {socials.map((social) => {
+                const Icon = socialIcons[social.id];
+                if (!Icon) return null;
+                return (
+                  <a
+                    key={social.id}
+                    href={social.url}
+                    className={styles.socialIcon}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.label}
+                  >
+                    <Icon />
+                  </a>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Quick Links */}
+        {/* Explore */}
         <div className={styles.linksCol}>
-          <h3 className={styles.colTitle}>Quick Links</h3>
+          <h3 className={styles.colTitle}>Explore</h3>
           <ul className={styles.linkList}>
             <li><Link href="/">Home</Link></li>
-            <li><Link href="#tracks">Tracks</Link></li>
-            <li><Link href="#events">Events</Link></li>
-            <li><Link href="/register">Register</Link></li>
+            <li><Link href="/about">About us</Link></li>
+            <li><Link href="/communities">Communities</Link></li>
+            <li><Link href="/tracks">Learning paths</Link></li>
+            <li><Link href="/events">Events</Link></li>
             <li><Link href="/team">Team</Link></li>
           </ul>
         </div>
@@ -72,10 +87,11 @@ export default function Footer() {
         <div className={styles.linksCol}>
           <h3 className={styles.colTitle}>Resources</h3>
           <ul className={styles.linkList}>
-            <li><a href="#">Projects</a></li>
-            <li><a href="#">Blog</a></li>
-            <li><a href="#">FAQs</a></li>
-            <li><a href="#">Contact</a></li>
+            <li><Link href="/blog">Blog</Link></li>
+            <li><Link href="/dp">DP generator</Link></li>
+            <li><Link href="/register">Bootcamp registration</Link></li>
+            <li><Link href="/#faq">FAQs</Link></li>
+            <li><Link href="/contact">Contact</Link></li>
           </ul>
         </div>
 
@@ -83,10 +99,19 @@ export default function Footer() {
         <div className={styles.linksCol}>
           <h3 className={styles.colTitle}>Community</h3>
           <ul className={styles.linkList}>
-            <li><a href="https://gdg.community.dev/gdg-on-campus-lagos-state-university-ojo-nigeria/" target="_blank" rel="noopener noreferrer">GDG Platform</a></li>
-            <li><a href="#">Discord</a></li>
-            <li><a href="#">WhatsApp</a></li>
-            <li><a href="#">Newsletter</a></li>
+            <li><Link href="/join">Join the community</Link></li>
+            <li>
+              <a href={GDG_COMMUNITY_URL} target="_blank" rel="noopener noreferrer">
+                GDG Platform
+              </a>
+            </li>
+            {socials.map((social) => (
+              <li key={social.id}>
+                <a href={social.url} target="_blank" rel="noopener noreferrer">
+                  {social.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
@@ -96,8 +121,8 @@ export default function Footer() {
         <div className={`container ${styles.bottomContent}`}>
           <p>© {currentYear} Google Developer Groups On Campus LASU. All rights reserved.</p>
           <div className={styles.bottomLinks}>
-            <a href="#">Privacy Policy</a>
-            <a href="#">Terms of Use</a>
+            <Link href="/join">Join us</Link>
+            <Link href="/contact">Contact</Link>
           </div>
         </div>
       </div>

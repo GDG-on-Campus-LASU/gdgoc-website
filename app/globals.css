@@ -17,6 +17,29 @@
   --black-card: #1A1A1A;
   --black-border: rgba(255, 255, 255, 0.08);
 
+  /* Accent + Tints */
+  --gold: #F6B51E;
+  --gold-soft: #FFE7A5;
+  --tint-blue: #C3ECF6;
+  --tint-green: #CCF6C5;
+  --tint-red: #F8D8D8;
+  --tint-yellow: #FDE293;
+
+  /* Graphic treatment — concrete surfaces, ink outlines, solid offset plates.
+     Nothing here uses blur: a shadow is a stacked plate, not a glow. */
+  --outline-width: 2.5px;
+  --outline: var(--outline-width) solid var(--black);
+  --shadow-hard: 6px 6px 0 var(--black);
+  --shadow-hard-sm: 4px 4px 0 var(--black);
+  --shadow-hard-lg: 10px 10px 0 var(--black);
+
+  /* Double-shaded: a coloured plate, then an ink plate behind it. Set --shade
+     on the element to pick the colour layer. */
+  --shade: var(--google-blue);
+  --shadow-double-sm: 4px 4px 0 var(--shade), 8px 8px 0 var(--black);
+  --shadow-double: 6px 6px 0 var(--shade), 12px 12px 0 var(--black);
+  --shadow-double-lg: 9px 9px 0 var(--shade), 18px 18px 0 var(--black);
+
   /* Text */
   --text-on-cream: #0F0F0F;
   --text-on-cream-muted: #6B6860;
@@ -30,12 +53,14 @@
   /* Spacing */
   --section-padding: 7rem 0;
 
-  /* Radii */
-  --radius-sm: 0.5rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;
-  --radius-xl: 2.5rem;
-  --radius-pill: 9999px;
+  /* Radii — the concrete theme is square-edged, so these are all 0. They stay
+     as named tokens so call sites never change; soften the theme by raising
+     the numbers here and nowhere else. */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-pill: 0;
 }
 
 /* ============================================================
@@ -110,67 +135,81 @@ svg {
 /* ============================================================
    Button System
    ============================================================ */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: var(--black);
-  color: var(--text-on-dark);
-  padding: 0.85rem 1.75rem;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  font-size: 0.95rem;
-  font-family: var(--font-heading);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  border: 2px solid transparent;
-}
-
-.btn-primary:hover {
-  transform: scale(1.04);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-.btn-primary-cream {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background-color: var(--cream);
-  color: var(--text-on-cream);
-  padding: 0.85rem 1.75rem;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  font-size: 0.95rem;
-  font-family: var(--font-heading);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  cursor: pointer;
-}
-
-.btn-primary-cream:hover {
-  transform: scale(1.04);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-}
-
+.btn-primary,
+.btn-primary-cream,
 .btn-outline {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background-color: transparent;
-  color: var(--text-on-cream);
-  padding: 0.85rem 1.75rem;
+  padding: 0.9rem 1.85rem;
   border-radius: var(--radius-pill);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.95rem;
   font-family: var(--font-heading);
-  border: 2px solid rgba(15, 15, 15, 0.3);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  letter-spacing: 0.06em;
   cursor: pointer;
+  text-transform: uppercase;
+  border: var(--outline);
+  box-shadow: 3px 3px 0 var(--black);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+/* Press into the shadow instead of floating above it. */
+.btn-primary:hover,
+.btn-primary-cream:hover,
 .btn-outline:hover {
-  border-color: var(--black);
-  background-color: rgba(15, 15, 15, 0.05);
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--black);
+}
+
+.btn-primary:active,
+.btn-primary-cream:active,
+.btn-outline:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--black);
+}
+
+.btn-primary {
+  background-color: var(--black);
+  color: var(--text-on-dark);
+}
+
+.btn-primary-cream {
+  background-color: var(--cream);
+  color: var(--text-on-cream);
+}
+
+.btn-outline {
+  background-color: #fff;
+  color: var(--text-on-cream);
+}
+
+/* On dark sections the offset shadow has to read against black.
+   `.on-dark` applies the same treatment to a dark card that sits inside an
+   otherwise light section. */
+.section-dark .btn-primary,
+.section-dark .btn-primary-cream,
+.section-dark .btn-outline,
+.on-dark .btn-primary,
+.on-dark .btn-primary-cream,
+.on-dark .btn-outline {
+  border-color: #fff;
+  box-shadow: 3px 3px 0 #fff;
+}
+
+.section-dark .btn-primary:hover,
+.section-dark .btn-primary-cream:hover,
+.section-dark .btn-outline:hover,
+.on-dark .btn-primary:hover,
+.on-dark .btn-primary-cream:hover,
+.on-dark .btn-outline:hover {
+  box-shadow: 0 0 0 #fff;
+}
+
+/* A solid-black primary disappears on a dark card — invert it there. */
+.on-dark .btn-primary {
+  background-color: var(--gold);
+  color: var(--black);
 }
 
 /* ============================================================
