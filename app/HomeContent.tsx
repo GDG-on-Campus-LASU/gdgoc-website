@@ -9,7 +9,7 @@ import GDGMark from './components/GDGMark';
 import { Squiggle, Sparkle } from './components/Doodles';
 import { tracks } from './data/tracks';
 import { events } from './data/events';
-import { teamMembers } from './data/team';
+import { useTeamMembers } from './lib/api/hooks';
 import { campuses } from './data/campuses';
 import styles from './page.module.css';
 import { GraduationCap, Rocket, Users, Trophy } from 'lucide-react';
@@ -104,9 +104,6 @@ const heroImages = [
   '/HeroBg7.jpg',
 ];
 
-/* ─── Team leads shown on the landing page ─── */
-const leads = teamMembers.filter((m) => m.category === 'leads').slice(0, 4);
-
 /* ─── FAQ ─── */
 const faqs = [
   {
@@ -134,8 +131,20 @@ const faqs = [
 /* ════════════════════════════════════════
    MAIN PAGE
    ════════════════════════════════════════ */
-export default function Home() {
+export default function HomeContent() {
   const [flipped, setFlipped] = useState(false);
+
+  /**
+   * The committee, live from the content API.
+   *
+   * app/page.tsx prefetches this on the server and hands over the cache, so
+   * this resolves during the server render too — the lead names end up in the
+   * HTML, and the browser needs no request of its own. The placeholders below
+   * are only reached if that prefetch failed.
+   */
+  const { data: teamMembers = [], isPending: teamPending } = useTeamMembers();
+
+  const leads = teamMembers.filter((m) => m.category === 'leads').slice(0, 4);
 
   useEffect(() => {
     const interval = setInterval(() => setFlipped((f) => !f), 5000);
@@ -490,8 +499,15 @@ export default function Home() {
           </ScrollReveal>
 
           <div className={styles.leadGrid}>
+            {teamPending &&
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className={styles.leadCard} aria-hidden="true">
+                  <div className={`${styles.leadPhoto} ${styles.leadSkeleton}`} />
+                </div>
+              ))}
+
             {leads.map((member, i) => (
-              <ScrollReveal key={member.name} delay={i * 70}>
+              <ScrollReveal key={member.id} delay={i * 70}>
                 <figure className={styles.leadCard}>
                   <div className={styles.leadPhoto}>
                     {member.image ? (

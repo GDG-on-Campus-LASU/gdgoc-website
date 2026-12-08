@@ -7,7 +7,7 @@ import ScrollReveal from '../components/ScrollReveal';
 import { Sparkle } from '../components/Doodles';
 import { tracks } from '../data/tracks';
 import { campuses } from '../data/campuses';
-import { teamMembers } from '../data/team';
+import { fetchTeamMembers } from '../lib/api/resources';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ const objectives = [
   },
 ];
 
-/* Departments, derived from the roles in app/data/team.ts. */
+/* Departments. The counts are derived from the roles the API returns. */
 const departments = [
   {
     name: 'Technical',
@@ -71,7 +71,20 @@ const departments = [
 
 const galleryImages = ['/HeroBg3.jpg', '/HeroBg5.jpg', '/HeroBg7.jpg'];
 
-export default function AboutPage() {
+/** Rebuilt every 5 minutes, so the counts follow the directory. */
+export const revalidate = 300;
+
+export default async function AboutPage() {
+  /**
+   * A server component, so it reads the API directly rather than through
+   * React Query — there is no client-side cache to share here, and fetching
+   * on the server keeps these counts in the HTML.
+   *
+   * An empty list on failure is deliberate: the page is mostly prose about
+   * the chapter, and it is better to render it with a count of zero than to
+   * fail the whole route because the API blinked.
+   */
+  const teamMembers = await fetchTeamMembers().catch(() => []);
   const memberCount = teamMembers.length;
 
   return (

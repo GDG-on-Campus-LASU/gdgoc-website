@@ -1419,3 +1419,30 @@
     box-shadow: var(--shadow-hard-sm);
   }
 }
+
+/* Placeholder for the leads strip while the API answers. */
+.leadSkeleton {
+  background: linear-gradient(
+    100deg,
+    rgba(0, 0, 0, 0.05) 30%,
+    rgba(0, 0, 0, 0.08) 50%,
+    rgba(0, 0, 0, 0.05) 70%
+  );
+  background-size: 220% 100%;
+  animation: leadShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes leadShimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leadSkeleton {
+    animation: none;
+  }
+}

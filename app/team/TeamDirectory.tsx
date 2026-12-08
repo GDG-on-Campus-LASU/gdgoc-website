@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { teamMembers } from '../data/team';
+import { useTeamMembers } from '../lib/api/hooks';
 import styles from './page.module.css';
 
 const AvatarPlaceholder = () => (
@@ -44,18 +44,32 @@ const tints = ['var(--tint-blue)', 'var(--tint-red)', 'var(--tint-yellow)', 'var
 export default function TeamDirectory() {
   const [activeCategory, setActiveCategory] = useState('all');
 
+  /**
+   * Live from the content API. The team page prefetches this on the server, so
+   * on a normal visit the data is already in the cache and this renders
+   * filled in on the first paint rather than flashing a skeleton.
+   */
+  const { data, isPending, isError, error, refetch } = useTeamMembers();
+
+  const members = data ?? [];
   const filteredMembers =
     activeCategory === 'all'
-      ? teamMembers
-      : teamMembers.filter((m) => m.category === activeCategory);
+      ? members
+      : members.filter((m) => m.category === activeCategory);
 
   return (
     <section className={styles.directorySection}>
       <div className="container">
         <div className={styles.toolbar}>
           <p className={styles.count}>
-            <strong>{filteredMembers.length}</strong>
-            {filteredMembers.length === 1 ? ' person' : ' people'}
+            {isPending ? (
+              'Loading the team…'
+            ) : (
+              <>
+                <strong>{filteredMembers.length}</strong>
+                {filteredMembers.length === 1 ? ' person' : ' people'}
+              </>
+            )}
           </p>
 
           <div className={styles.filterContainer} role="tablist" aria-label="Filter team by area">
@@ -74,10 +88,31 @@ export default function TeamDirectory() {
           </div>
         </div>
 
+        {isPending && (
+          <div className={styles.teamGrid} aria-busy="true" aria-label="Loading team members">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className={styles.cardSkeleton} />
+            ))}
+          </div>
+        )}
+
+        {isError && (
+          <div className={styles.loadError} role="alert">
+            <p className={styles.loadErrorText}>{error.message}</p>
+            <button type="button" className="btn-outline" onClick={() => void refetch()}>
+              Try again
+            </button>
+          </div>
+        )}
+
+        {!isPending && !isError && filteredMembers.length === 0 && (
+          <p className={styles.loadErrorText}>Nobody in this area yet.</p>
+        )}
+
         <div className={styles.teamGrid}>
           {filteredMembers.map((member, i) => (
             <article
-              key={member.name}
+              key={member.id}
               className={styles.teamCard}
               style={
                 {

@@ -276,3 +276,50 @@
     box-shadow: var(--shadow-hard-sm);
   }
 }
+
+/* ── directory loading + failure states ──────────────────────────────────── */
+
+.cardSkeleton {
+  border-radius: var(--radius-lg);
+  min-height: 310px;
+  background: linear-gradient(
+    100deg,
+    rgba(0, 0, 0, 0.045) 30%,
+    rgba(0, 0, 0, 0.075) 50%,
+    rgba(0, 0, 0, 0.045) 70%
+  );
+  background-size: 220% 100%;
+  animation: cardShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes cardShimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+/* Someone who prefers less motion still gets the placeholder, just still. */
+@media (prefers-reduced-motion: reduce) {
+  .cardSkeleton {
+    animation: none;
+  }
+}
+
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.loadErrorText {
+  color: var(--text-on-cream-muted);
+  line-height: 1.6;
+  max-width: 46ch;
+  margin: 0 auto;
+}
