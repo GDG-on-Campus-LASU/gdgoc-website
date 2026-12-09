@@ -1,0 +1,76 @@
+.header {
+  position: relative;
+  overflow: hidden;
+  padding: 11rem 0 5rem;
+  background-color: var(--gold-soft);
+  color: var(--text-on-cream);
+  border-bottom: var(--outline);
+}
+
+.dotGrid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(15, 15, 15, 0.13) 1.4px, transparent 1.4px);
+  background-size: 26px 26px;
+  pointer-events: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hard-sm);
+  padding: 0.45rem 1rem;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.6rem, 6.5vw, 4.6rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  margin-bottom: 0;
+}
+
+.squiggle {
+  display: block;
+  width: clamp(130px, 18vw, 190px);
+  height: auto;
+  margin: 0.4rem 0 1.4rem;
+  color: var(--google-red);
+}
+
+.subtitle {
+  font-size: clamp(1.02rem, 1.8vw, 1.18rem);
+  line-height: 1.7;
+  color: rgba(15, 15, 15, 0.74);
+  max-width: 620px;
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+  margin-top: 2.25rem;
+}
+
+@media (max-width: 600px) {
+  .header {
+    padding: 9rem 0 3.5rem;
+  }
+}

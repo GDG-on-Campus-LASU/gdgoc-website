@@ -235,8 +235,6 @@ export default function RegisterPage() {
   return (
     <main className={styles.main}>
       <section className={styles.registerSection}>
-        <div className={styles.blueGlow} aria-hidden="true" />
-        <div className={styles.greenGlow} aria-hidden="true" />
         <div className="container">
           <div className={styles.heroHeader}>
             <p className={styles.heroEyebrow}>Bootcamp Registration</p>

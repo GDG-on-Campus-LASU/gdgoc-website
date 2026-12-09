@@ -1,0 +1,343 @@
+.main {
+  min-height: 100vh;
+}
+
+.studioSection {
+  padding: 4rem 0 6rem;
+  background-color: var(--cream);
+  color: var(--text-on-cream);
+}
+
+.studio {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+/* ── Controls panel ── */
+.panel {
+  background: #fff;
+  border: var(--outline);
+  --shade: var(--google-blue);
+  box-shadow: var(--shadow-double);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: var(--outline);
+}
+
+.tab {
+  padding: 0.95rem 1rem;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--cream-dark);
+  color: var(--text-on-cream-muted);
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.tab + .tab {
+  border-left: var(--outline);
+}
+
+.tab:hover {
+  background: var(--gold-soft);
+  color: var(--black);
+}
+
+.tabActive,
+.tabActive:hover {
+  background: var(--black);
+  color: var(--gold);
+}
+
+.fields {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.75rem;
+}
+
+.field {
+  display: block;
+  position: relative;
+}
+
+.label {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--black);
+  margin-bottom: 0.55rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--black);
+  background: var(--cream);
+  border: var(--outline);
+  transition: box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.input:focus {
+  outline: none;
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--google-blue);
+}
+
+.counter {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-on-cream-muted);
+}
+
+/* ── File input ── */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fileButton {
+  display: block;
+  text-align: center;
+  padding: 0.85rem 1rem;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--gold);
+  border: var(--outline);
+  box-shadow: 3px 3px 0 var(--black);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.fileButton:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--black);
+}
+
+.fileInput:focus-visible + .fileButton {
+  box-shadow: 0 0 0 3px var(--google-blue);
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.7rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--tint-green);
+  border: 2px solid var(--black);
+}
+
+.fileName {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--black);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clearBtn {
+  flex-shrink: 0;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--black);
+  background: #fff;
+  border: 2px solid var(--black);
+  padding: 0.25rem 0.55rem;
+}
+
+.clearBtn:hover {
+  background: var(--google-red);
+}
+
+.hint {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-on-cream-muted);
+  margin-top: 0.7rem;
+}
+
+.error {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--black);
+  background: var(--tint-red);
+  border: 2px solid var(--black);
+}
+
+/* ── Style tab ── */
+.templateGrid {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.templateBtn {
+  display: block;
+  text-align: left;
+  padding: 0.8rem 0.95rem;
+  background: var(--cream);
+  border: var(--outline);
+  transition: background-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+}
+
+.templateBtn:hover {
+  background: var(--gold-soft);
+}
+
+.templateActive,
+.templateActive:hover {
+  background: var(--black);
+  box-shadow: 4px 4px 0 var(--gold);
+}
+
+.templateName {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.templateHint {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-on-cream-muted);
+  margin-top: 0.15rem;
+}
+
+.templateActive .templateName {
+  color: var(--gold);
+}
+
+.templateActive .templateHint {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.swatchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.swatch {
+  width: 46px;
+  height: 46px;
+  background: var(--swatch);
+  border: var(--outline);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.swatch:hover {
+  transform: translateY(-2px);
+}
+
+.swatchActive {
+  box-shadow: 4px 4px 0 var(--black);
+  transform: translateY(-2px);
+}
+
+/* ── Preview ── */
+.previewColumn {
+  position: sticky;
+  top: 7rem;
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+
+.previewFrame {
+  width: min(100%, 460px);
+  background: var(--cream-dark);
+  border: var(--outline);
+  --shade: var(--google-red);
+  box-shadow: var(--shadow-double);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.downloadBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: min(100%, 460px);
+  padding: 1rem 1.5rem;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--black);
+  border: var(--outline);
+  box-shadow: 4px 4px 0 var(--google-green);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.downloadBtn:hover {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--google-green);
+}
+
+.previewNote {
+  font-family: var(--font-heading);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-on-cream-muted);
+}
+
+/* ── Responsive ── */
+@media (max-width: 980px) {
+  .studio {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .previewColumn {
+    position: static;
+    order: -1;
+  }
+
+  .panel {
+    box-shadow: var(--shadow-double-sm);
+  }
+
+  .previewFrame {
+    box-shadow: var(--shadow-double-sm);
+  }
+}

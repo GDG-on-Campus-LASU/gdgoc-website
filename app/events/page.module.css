@@ -1,0 +1,321 @@
+.main {
+  min-height: 100vh;
+}
+
+/* ── Upcoming ── */
+.upcomingSection {
+  padding: 5.5rem 0 6rem;
+  background-color: var(--cream);
+  color: var(--text-on-cream);
+}
+
+.sectionHeader {
+  max-width: 680px;
+  margin-bottom: 2.75rem;
+}
+
+.sectionHeaderCenter {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sectionEyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-on-cream-muted);
+  margin-bottom: 0.9rem;
+}
+
+.sectionTitle {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+
+.sectionSubtitle {
+  line-height: 1.7;
+  color: rgba(15, 15, 15, 0.7);
+}
+
+/* ── Event card ── */
+.eventCard {
+  background: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+}
+
+.eventBody {
+  padding: 2.75rem;
+  border-right: var(--outline);
+}
+
+.eventLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--event-color);
+  color: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  padding: 0.32rem 0.9rem;
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 1.1rem;
+}
+
+.eventTitle {
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+
+.eventSummary {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: rgba(15, 15, 15, 0.74);
+  margin-bottom: 1.75rem;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.metaItem {
+  border: var(--outline);
+  border-radius: var(--radius-md);
+  padding: 0.75rem 0.85rem;
+  background: var(--cream);
+}
+
+.metaItem span {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-on-cream-muted);
+  margin-bottom: 0.3rem;
+}
+
+.metaItem strong {
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+}
+
+.eventAside {
+  padding: 2.75rem 2rem;
+  background: var(--black);
+  color: var(--text-on-dark);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.dateBlock {
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+}
+
+.dateEyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.4rem;
+}
+
+.dateMain {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
+}
+
+.dateNote {
+  font-size: 0.82rem;
+  color: var(--text-on-dark-muted);
+  line-height: 1.5;
+}
+
+.highlightList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: auto;
+}
+
+.highlightList li {
+  position: relative;
+  padding-left: 1.5rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.highlightList li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ── Empty state ── */
+.emptyState {
+  border: var(--outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard);
+  background: #fff;
+  padding: 3rem;
+  text-align: center;
+}
+
+/* ── Formats ── */
+.formatsSection {
+  padding: 5.5rem 0 6rem;
+  background-color: var(--black);
+  color: var(--text-on-dark);
+  border-top: var(--outline);
+}
+
+.formatsSection .sectionEyebrow {
+  color: var(--gold);
+}
+
+.formatsSection .sectionSubtitle {
+  color: var(--text-on-dark-muted);
+}
+
+.formatGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.formatCard {
+  background: var(--black-card);
+  border: var(--outline-width) solid var(--format-color);
+  box-shadow: 6px 6px 0 var(--format-color);
+  border-radius: var(--radius-lg);
+  padding: 1.9rem 1.6rem;
+}
+
+.formatTitle {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.65rem;
+  color: var(--format-color);
+}
+
+.formatText {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-on-dark-muted);
+}
+
+/* ── Gallery ── */
+.gallerySection {
+  padding: 5.5rem 0 6.5rem;
+  background-color: var(--gold-soft);
+  color: var(--text-on-cream);
+  border-top: var(--outline);
+}
+
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1rem;
+}
+
+.galleryItem {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard-sm);
+  overflow: hidden;
+  background: var(--cream-dark);
+}
+
+.galleryItem:nth-child(odd) {
+  transform: rotate(-1deg);
+}
+
+.galleryItem:nth-child(even) {
+  transform: rotate(1.2deg);
+}
+
+.galleryImg {
+  object-fit: cover;
+}
+
+@media (max-width: 900px) {
+  .eventCard {
+    grid-template-columns: 1fr;
+  }
+
+  .eventBody {
+    border-right: none;
+    border-bottom: var(--outline);
+    padding: 2rem;
+  }
+
+  .metaGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .formatGrid,
+  .galleryGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .formatGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .eventBody,
+  .eventAside {
+    padding: 1.5rem;
+  }
+}
+
+/* ── Calendar section ── */
+.calendarSection {
+  padding: 4.5rem 0 5rem;
+  background-color: var(--cream);
+  color: var(--text-on-cream);
+  border-bottom: var(--outline);
+}
+
+/* Each expanded card is an anchor target from the calendar popup, so it needs
+   to clear the fixed navbar when jumped to. */
+.eventCard {
+  scroll-margin-top: 7rem;
+}

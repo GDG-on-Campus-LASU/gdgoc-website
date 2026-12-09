@@ -1,9 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import styles from './Navbar.module.css';
+import GDGMark from './GDGMark';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -15,27 +15,26 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  /* The logo links home, so "Home" is not repeated here. */
   const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/#tracks', label: 'Tracks' },
-    { href: '/#events', label: 'Events' },
+    { href: '/about', label: 'About' },
+    { href: '/communities', label: 'Communities' },
+    { href: '/events', label: 'Events' },
+    { href: '/blog', label: 'Blog' },
+    { href: '/dp', label: 'DP Maker' },
     { href: '/team', label: 'Team' },
   ];
 
   return (
     <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}>
-      <div className={`container ${styles.navContainer}`}>
+      <div className={styles.navContainer}>
         {/* Logo */}
-        <Link href="/" className={styles.logo}>
-          <Image
-            src="/GDGLogo.png"
-            alt="GDGOC LASU Logo"
-            width={280}
-            height={50}
-            className={styles.logoImage}
-            style={{ width: 'auto', height: '36px', objectFit: 'contain' }}
-            priority
-          />
+        <Link href="/" className={styles.logo} aria-label="GDGOC LASU — home">
+          <GDGMark size={34} />
+          <span className={styles.logoText}>
+            <span className={styles.logoMain}>GDGOC</span>
+            <span className={styles.logoSub}>LASU</span>
+          </span>
         </Link>
 
         {/* Desktop Nav */}
@@ -49,17 +48,12 @@ export default function Navbar() {
 
         {/* CTA + Hamburger */}
         <div className={styles.navActions}>
-          <a
-            href="https://gdg.community.dev/gdg-on-campus-lagos-state-university-ojo-nigeria/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`btn-primary ${styles.joinBtn}`}
-          >
+          <Link href="/join" className={`btn-primary ${styles.joinBtn}`}>
             Join Us
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M2 7H12M12 7L8 3M12 7L8 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </a>
+          </Link>
           <button
             className={`${styles.hamburger} ${menuOpen ? styles.hamburgerOpen : ''}`}
             onClick={() => setMenuOpen(!menuOpen)}
@@ -83,15 +77,13 @@ export default function Navbar() {
             {link.label}
           </Link>
         ))}
-        <a
-          href="https://gdg.community.dev/gdg-on-campus-lagos-state-university-ojo-nigeria/"
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href="/join"
           className={`btn-primary ${styles.mobileCta}`}
           onClick={() => setMenuOpen(false)}
         >
           Join Us →
-        </a>
+        </Link>
       </div>
     </nav>
   );

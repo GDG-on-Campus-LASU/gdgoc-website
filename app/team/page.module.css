@@ -1,282 +1,418 @@
 /* ============================================================
-   Team Page Styles
+   Team Page — hard-edged graphic system
    ============================================================ */
 
 .main {
   min-height: 100vh;
 }
 
-.teamSection {
-  padding: 9rem 0 7rem;
-  min-height: 100vh;
-  position: relative;
-  overflow: hidden;
+/* ── Directory ── */
+.directorySection {
+  padding: 4.5rem 0 6rem;
   background-color: var(--cream);
-  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
-  background-size: 24px 24px;
+  color: var(--text-on-cream);
 }
 
-/* Background light glows */
-.blobBlueLight {
-  position: absolute;
-  top: 15%;
-  left: 5%;
-  width: 450px;
-  height: 450px;
-  background: var(--google-blue);
-  border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.07;
-  pointer-events: none;
-  z-index: 0;
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 3rem;
 }
 
-.blobGreenLight {
-  position: absolute;
-  top: 45%;
-  right: 5%;
-  width: 400px;
-  height: 400px;
-  background: var(--google-green);
-  border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.07;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.blobYellowLight {
-  position: absolute;
-  bottom: 15%;
-  left: 10%;
-  width: 350px;
-  height: 350px;
-  background: var(--google-yellow);
-  border-radius: 50%;
-  filter: blur(100px);
-  opacity: 0.05;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.heroHeader {
-  text-align: center;
-  margin-bottom: 3.5rem;
-  animation: fadeInDown 0.8s ease forwards;
-  position: relative;
-  z-index: 5;
-}
-
-.heroEyebrow {
+.count {
   font-family: var(--font-heading);
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.15em;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--google-blue);
-  margin-bottom: 1rem;
-}
-
-.heroTitle {
-  font-family: var(--font-heading);
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-  color: var(--black);
-  margin-bottom: 1.5rem;
-}
-
-.heroSubtitle {
-  font-size: 1.1rem;
   color: var(--text-on-cream-muted);
-  max-width: 600px;
-  margin: 0 auto;
-  line-height: 1.6;
+  white-space: nowrap;
 }
 
-/* Category Filters styling */
+.count strong {
+  font-size: 1.05rem;
+  color: var(--black);
+}
+
 .filterContainer {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 4rem;
-  position: relative;
-  z-index: 10;
-  animation: fadeInDown 0.8s 0.2s ease forwards;
-  opacity: 0;
+  gap: 0.6rem;
 }
 
 .filterTab {
   font-family: var(--font-heading);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  padding: 0.6rem 1.25rem;
+  letter-spacing: 0.01em;
+  padding: 0.55rem 1.1rem;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  color: var(--text-on-cream-muted);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  cursor: pointer;
+  background: #fff;
+  border: var(--outline);
+  box-shadow: var(--shadow-hard-sm);
+  color: var(--black);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease,
+    color 0.14s ease;
 }
 
 .filterTab:hover {
-  background: rgba(255, 255, 255, 0.85);
-  color: var(--black);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background: var(--gold-soft);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--black);
 }
 
-.activeTab {
-  background: var(--black);
-  color: var(--cream);
-  border-color: var(--black);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-}
-
+.activeTab,
 .activeTab:hover {
   background: var(--black);
   color: var(--cream);
-  transform: translateY(-2px);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--gold);
 }
 
 .teamGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 2rem;
-  position: relative;
-  z-index: 5;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 2.25rem;
 }
 
+/* ── Member card ── */
 .teamCard {
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: var(--outline);
   border-radius: var(--radius-lg);
+  box-shadow: 4px 4px 0 var(--card-accent), 8px 8px 0 var(--black);
   overflow: hidden;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.03);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.4s ease;
-  animation: fadeInUp 0.6s ease forwards;
-  opacity: 0;
-  transform: translateY(28px);
-  height: 100%;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .teamCard:hover {
-  transform: translateY(-10px) !important;
-  box-shadow: 0 20px 40px var(--accent-glow);
-  border-color: var(--card-accent);
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--card-accent), 4px 4px 0 var(--black);
 }
 
 .cardImageWrapper {
   position: relative;
-  width: 100%;
   aspect-ratio: 1 / 1;
-  background: var(--cream-dark);
+  display: grid;
+  place-items: center;
+  background: var(--card-tint, var(--cream-dark));
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.04);
-}
-
-.placeholderAvatar {
-  width: 50%;
-  height: 50%;
-  opacity: 0.2;
 }
 
 .cardImage {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
-  filter: grayscale(15%) contrast(102%);
+  filter: grayscale(12%) contrast(104%);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
 }
 
 .teamCard:hover .cardImage {
-  transform: scale(1.06);
+  transform: scale(1.05);
   filter: grayscale(0%) contrast(100%);
 }
 
+.placeholderAvatar {
+  width: 44%;
+  height: 44%;
+  color: var(--black);
+  opacity: 0.3;
+}
+
+.cardTag {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.6rem;
+  background: #fff;
+  color: var(--black);
+  border: 2px solid var(--black);
+  border-radius: var(--radius-pill);
+}
+
+.accentBar {
+  height: 10px;
+  background: var(--card-accent, var(--google-blue));
+  border-top: var(--outline);
+  border-bottom: var(--outline);
+}
+
 .cardContent {
-  padding: 1.75rem 1.5rem;
-  text-align: center;
-  border-top: 4px solid var(--card-accent, var(--google-blue));
-  background-color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.25rem 1.25rem 1.4rem;
 }
 
 .cardName {
   font-family: var(--font-heading);
-  font-size: 1.35rem;
+  font-size: 1.12rem;
   font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   color: var(--black);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.65rem;
 }
 
 .cardRole {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-on-cream-muted);
-  margin-bottom: 1.25rem;
+  align-self: flex-start;
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  /* Black on every brand accent clears contrast; white does not on yellow. */
+  color: var(--black);
+  background: var(--card-accent, var(--google-blue));
+  border: 2px solid var(--black);
+  border-radius: var(--radius-pill);
+  padding: 0.3rem 0.7rem;
+  margin-bottom: 1.1rem;
 }
 
 .socialLinks {
   display: flex;
-  justify-content: center;
-  gap: 1.25rem;
+  gap: 0.5rem;
+  margin-top: auto;
 }
 
 .socialLink {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
   color: var(--black);
-  opacity: 0.4;
-  transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
-  display: inline-flex;
+  background: #fff;
+  border: 2px solid var(--black);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 var(--black);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
 }
 
 .socialLink:hover {
-  opacity: 1;
-  transform: scale(1.15);
-  color: var(--card-accent, var(--google-blue));
+  background: var(--card-accent, var(--google-blue));
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--black);
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* ── Join the team ── */
+.joinSection {
+  padding: 5.5rem 0 6.5rem;
+  border-top: var(--outline);
 }
 
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
+.joinCard {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2.5rem;
+  background: var(--black-card);
+  border: var(--outline-width) solid #fff;
+  border-radius: var(--radius-xl);
+  box-shadow: 10px 10px 0 var(--gold);
+  padding: 3rem;
+}
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
+.joinEyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.9rem;
+}
+
+.joinTitle {
+  font-size: clamp(1.7rem, 3.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  margin-bottom: 1rem;
+}
+
+.joinText {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-on-dark-muted);
+  max-width: 54ch;
+}
+
+/* ── Responsive ── */
+@media (max-width: 860px) {
+  .joinCard {
+    grid-template-columns: 1fr;
+    padding: 2.25rem;
+    box-shadow: 6px 6px 0 var(--gold);
   }
 }
 
 @media (max-width: 768px) {
-  .teamSection {
-    padding: 7rem 0 5rem;
+  .directorySection {
+    padding: 3.5rem 0 4.5rem;
   }
 
-  .heroTitle {
-    font-size: 2.2rem;
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .teamGrid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .teamCard {
+    box-shadow: var(--shadow-hard-sm);
+  }
+}
+
+/* ── directory loading + failure states ──────────────────────────────────── */
+
+.cardSkeleton {
+  border-radius: var(--radius-lg);
+  min-height: 310px;
+  background: linear-gradient(
+    100deg,
+    rgba(0, 0, 0, 0.045) 30%,
+    rgba(0, 0, 0, 0.075) 50%,
+    rgba(0, 0, 0, 0.045) 70%
+  );
+  background-size: 220% 100%;
+  animation: cardShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes cardShimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+/* Someone who prefers less motion still gets the placeholder, just still. */
+@media (prefers-reduced-motion: reduce) {
+  .cardSkeleton {
+    animation: none;
+  }
+}
+
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.loadErrorText {
+  color: var(--text-on-cream-muted);
+  line-height: 1.6;
+  max-width: 46ch;
+  margin: 0 auto;
+}
+
+/* ── academic session switcher ───────────────────────────────────────────── */
+
+.tenureBar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+
+.tenureLabel {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-on-cream-muted);
+}
+
+/* The dropdown wears the same outline-and-hard-shadow treatment as the
+   category filter buttons beside it, so the two read as one toolbar. */
+.tenureSelectWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tenureSelect {
+  appearance: none;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  /* Room on the right for the chevron drawn over the top. */
+  padding: 0.55rem 2.4rem 0.55rem 1rem;
+  border-radius: var(--radius-pill);
+  border: var(--outline);
+  box-shadow: var(--shadow-hard-sm);
+  background: #fff;
+  color: var(--black);
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Press into the shadow, matching the site's buttons. */
+.tenureSelect:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--black);
+}
+
+.tenureSelect:disabled {
+  cursor: progress;
+  color: var(--text-on-cream-muted);
+  box-shadow: none;
+}
+
+.tenureChevron {
+  position: absolute;
+  right: 0.85rem;
+  width: 16px;
+  height: 16px;
+  color: var(--black);
+  /* The select underneath owns every click, chevron included. */
+  pointer-events: none;
+}
+
+.tenureSelect:disabled + .tenureChevron {
+  color: var(--text-on-cream-muted);
+}
+
+/* Shown only while a session other than the current one is selected: these
+   people are not the committee running things now, and a visitor landing on a
+   shared link should not have to infer that from a year. */
+.tenurePast {
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--black);
+  background: var(--tint-yellow);
+  color: var(--black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tenureSelect,
+  .tenureSelect:hover:not(:disabled) {
+    transition: none;
+    transform: none;
   }
 }

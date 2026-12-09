@@ -1,0 +1,391 @@
+.main {
+  min-height: 100vh;
+}
+
+/* ── Shared bits ── */
+.eyebrow {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--google-blue);
+  margin-bottom: 0.9rem;
+}
+
+.eyebrowLight {
+  color: var(--gold);
+}
+
+.sectionTitle {
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  color: var(--black);
+  max-width: 20ch;
+}
+
+.titleLight {
+  color: #fff;
+}
+
+.sectionHeader {
+  max-width: 680px;
+  margin-bottom: 3rem;
+}
+
+.sectionSubtitle {
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--text-on-cream-muted);
+  margin-top: 1rem;
+  max-width: 58ch;
+}
+
+/* ── Mission ── */
+.missionSection {
+  padding: 5.5rem 0;
+  background-color: var(--cream);
+  color: var(--text-on-cream);
+}
+
+.missionGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.missionBody {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  font-size: 1.02rem;
+  line-height: 1.78;
+  color: var(--text-on-cream-muted);
+  max-width: 54ch;
+}
+
+.photoStack {
+  position: relative;
+  height: 440px;
+}
+
+.photoFrame {
+  position: absolute;
+  overflow: hidden;
+  background: var(--cream-dark);
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+}
+
+.photoImg {
+  object-fit: cover;
+}
+
+.photo1 {
+  top: 0;
+  left: 0;
+  width: 62%;
+  height: 56%;
+  transform: rotate(-2deg);
+  z-index: 2;
+}
+
+.photo2 {
+  top: 18%;
+  right: 0;
+  width: 46%;
+  height: 44%;
+  transform: rotate(2.5deg);
+  z-index: 3;
+}
+
+.photo3 {
+  bottom: 0;
+  left: 12%;
+  width: 60%;
+  height: 46%;
+  transform: rotate(1.4deg);
+  z-index: 1;
+}
+
+.sparkle {
+  position: absolute;
+  top: -10px;
+  right: 8%;
+  width: 34px;
+  height: 34px;
+  color: var(--google-red);
+  z-index: 4;
+}
+
+/* ── Objectives ── */
+.objectivesSection {
+  padding: 6rem 0;
+  border-top: var(--outline);
+  border-bottom: var(--outline);
+}
+
+.objectiveGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.75rem;
+}
+
+.objectiveCard {
+  height: 100%;
+  padding: 2rem 1.75rem;
+  background: var(--black-card);
+  border: var(--outline-width) solid #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: 5px 5px 0 var(--objective-color), 10px 10px 0 #fff;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.objectiveCard:hover {
+  transform: translate(5px, 5px);
+  box-shadow: 2px 2px 0 var(--objective-color), 5px 5px 0 #fff;
+}
+
+.objectiveNumber {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--black);
+  background: var(--objective-color);
+  border: 2px solid #fff;
+  border-radius: var(--radius-md);
+  margin-bottom: 1.25rem;
+}
+
+.objectiveTitle {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: #fff;
+  margin-bottom: 0.7rem;
+}
+
+.objectiveBody {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-on-dark-muted);
+}
+
+/* ── What we do ── */
+.doSection {
+  padding: 6rem 0;
+  background-color: var(--gold-soft);
+  color: var(--text-on-cream);
+  border-bottom: var(--outline);
+}
+
+.trackStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2.75rem;
+}
+
+.trackChip {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  height: 100%;
+  padding: 1.1rem 1.3rem;
+  background: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.trackDot {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: var(--chip-color);
+  border: 2px solid var(--black);
+  border-radius: 0;
+}
+
+.trackName {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--black);
+}
+
+.trackTags {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-on-cream-muted);
+  margin-top: 0.2rem;
+}
+
+.doActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+/* ── Structure ── */
+.structureSection {
+  padding: 6rem 0 6.5rem;
+  background-color: var(--cream);
+  color: var(--text-on-cream);
+}
+
+.deptGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3.5rem;
+}
+
+.deptCard {
+  height: 100%;
+  padding: 1.6rem 1.5rem;
+  background: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard-sm);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.deptCard:hover {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--black);
+}
+
+.deptHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.deptName {
+  font-family: var(--font-heading);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--black);
+}
+
+.deptCount {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--black);
+  background: var(--gold-soft);
+  border: 2px solid var(--black);
+  border-radius: var(--radius-pill);
+}
+
+.deptBody {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-on-cream-muted);
+}
+
+/* ── Campus strip ── */
+.campusStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.5rem 1.75rem;
+  background: var(--black);
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  color: #fff;
+}
+
+.campusStripLabel {
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+}
+
+.campusPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.campusPill {
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--black);
+  background: var(--pill-color);
+  border: 2px solid #fff;
+  border-radius: var(--radius-pill);
+  padding: 0.35rem 0.95rem;
+}
+
+.campusStripLink {
+  margin-left: auto;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.campusStripLink:hover {
+  color: #fff;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .missionGrid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .photoStack {
+    height: 380px;
+  }
+
+  .campusStripLink {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .missionSection,
+  .objectivesSection,
+  .doSection,
+  .structureSection {
+    padding: 4rem 0;
+  }
+
+  .photoStack {
+    height: 300px;
+  }
+
+  .campusStrip {
+    box-shadow: var(--shadow-hard-sm);
+  }
+}
