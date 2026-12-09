@@ -13,16 +13,39 @@ import {
   fetchPost,
   fetchPosts,
   fetchTeamMembers,
+  fetchTenureSettings,
   submitTeamProfile,
   type TeamProfileSubmission,
 } from './resources';
 import type { ApiError } from './client';
-import type { GdgEvent, Post, PostMeta, TeamCategory, TeamMember } from './types';
+import type { GdgEvent, Post, PostMeta, TeamMember, TenureSettings } from './types';
 
-export function useTeamMembers(category?: TeamCategory): UseQueryResult<TeamMember[], ApiError> {
+/**
+ * Members for one session.
+ *
+ * Pass nothing and the API serves whichever session it considers current.
+ * That is the right default for the homepage and the directory's first paint:
+ * when the committee rolls over, the site follows the API setting without a
+ * code change.
+ */
+export function useTeamMembers(tenure?: string): UseQueryResult<TeamMember[], ApiError> {
   return useQuery({
-    queryKey: queryKeys.team.list(category),
-    queryFn: () => fetchTeamMembers(category),
+    queryKey: queryKeys.team.list(tenure),
+    queryFn: () => fetchTeamMembers(tenure ? { tenure } : {}),
+  });
+}
+
+/**
+ * Which sessions exist, which one is shown and which one is being collected.
+ *
+ * Longer staleness than the member lists: this changes once a year, when
+ * somebody flips a setting on the API.
+ */
+export function useTenureSettings(): UseQueryResult<TenureSettings, ApiError> {
+  return useQuery({
+    queryKey: queryKeys.tenure.settings(),
+    queryFn: fetchTenureSettings,
+    staleTime: 10 * 60_000,
   });
 }
 

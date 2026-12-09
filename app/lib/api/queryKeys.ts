@@ -11,13 +11,21 @@
  * `queryKeys.team.list(category)`, so invalidating the former clears every
  * team query, filtered ones included.
  */
-import type { TeamCategory } from './types';
 
 export const queryKeys = {
   team: {
     all: ['team'] as const,
-    list: (category?: TeamCategory) =>
-      category ? (['team', 'list', category] as const) : (['team', 'list'] as const),
+    /**
+     * `undefined` tenure is its own key, not a stand-in for the current one.
+     * The API decides what "current" means, so caching the default under a
+     * named year would serve stale members the day that setting changes.
+     */
+    list: (tenure?: string) =>
+      tenure ? (['team', 'list', tenure] as const) : (['team', 'list'] as const),
+  },
+  tenure: {
+    all: ['tenure'] as const,
+    settings: () => ['tenure', 'settings'] as const,
   },
   events: {
     all: ['events'] as const,

@@ -8,6 +8,7 @@
 import { api } from './client';
 import type {
   EventListResponse,
+  TenureSettings,
   GdgEvent,
   Post,
   PostListResponse,
@@ -18,11 +19,29 @@ import type {
   TeamMember,
 } from './types';
 
-export async function fetchTeamMembers(category?: TeamCategory): Promise<TeamMember[]> {
+/**
+ * Members for one session.
+ *
+ * Omit `tenure` and the API serves whichever session it considers current —
+ * deliberately, so the site does not hard-code a year that has to be chased
+ * every August.
+ */
+export async function fetchTeamMembers(
+  options: { tenure?: string; category?: TeamCategory } = {},
+): Promise<TeamMember[]> {
   const { data } = await api.get<TeamListResponse>('/team', {
-    params: category ? { category } : undefined,
+    params: {
+      ...(options.tenure ? { tenure: options.tenure } : {}),
+      ...(options.category ? { category: options.category } : {}),
+    },
   });
   return data.members;
+}
+
+/** Which sessions exist, which is shown, and which is being collected. */
+export async function fetchTenureSettings(): Promise<TenureSettings> {
+  const { data } = await api.get<TenureSettings>('/tenure');
+  return data;
 }
 
 export async function fetchEvents(): Promise<GdgEvent[]> {

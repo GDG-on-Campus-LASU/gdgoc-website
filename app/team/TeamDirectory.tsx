@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type CSSProperties } from 'react';
-import { useTeamMembers } from '../lib/api/hooks';
+import { useTeamMembers, useTenureSettings } from '../lib/api/hooks';
 import styles from './page.module.css';
 
 const AvatarPlaceholder = () => (
@@ -45,11 +45,27 @@ export default function TeamDirectory() {
   const [activeCategory, setActiveCategory] = useState('all');
 
   /**
+   * `undefined` means "whatever the API calls current" rather than a hard-coded
+   * year. When the committee rolls over, the default follows the API setting
+   * with no change here — and the switcher below lets anyone read back through
+   * previous sessions.
+   */
+  const [activeTenure, setActiveTenure] = useState<string | undefined>(undefined);
+
+  const { data: tenureSettings } = useTenureSettings();
+  const shownTenure = activeTenure ?? tenureSettings?.current;
+
+  /** Past sessions only; the current one is already the default button. */
+  const pastTenures = (tenureSettings?.tenures ?? [])
+    .filter((entry) => entry.tenure !== tenureSettings?.current)
+    .sort((a, b) => b.tenure.localeCompare(a.tenure));
+
+  /**
    * Live from the content API. The team page prefetches this on the server, so
    * on a normal visit the data is already in the cache and this renders
    * filled in on the first paint rather than flashing a skeleton.
    */
-  const { data, isPending, isError, error, refetch } = useTeamMembers();
+  const { data, isPending, isError, error, refetch } = useTeamMembers(activeTenure);
 
   const members = data ?? [];
   const filteredMembers =
@@ -60,6 +76,39 @@ export default function TeamDirectory() {
   return (
     <section className={styles.directorySection}>
       <div className="container">
+        {pastTenures.length > 0 && (
+          <div className={styles.tenureBar}>
+            <span className={styles.tenureLabel}>Session</span>
+
+            <div className={styles.tenureTabs} role="tablist" aria-label="Choose an academic session">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTenure === undefined}
+                onClick={() => setActiveTenure(undefined)}
+                className={`${styles.tenureTab} ${activeTenure === undefined ? styles.tenureTabActive : ''}`}
+              >
+                {tenureSettings?.current ?? 'Current'}
+                <span className={styles.tenureTag}>Current</span>
+              </button>
+
+              {pastTenures.map((entry) => (
+                <button
+                  key={entry.tenure}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTenure === entry.tenure}
+                  onClick={() => setActiveTenure(entry.tenure)}
+                  className={`${styles.tenureTab} ${activeTenure === entry.tenure ? styles.tenureTabActive : ''}`}
+                >
+                  {entry.tenure}
+                  <span className={styles.tenureCount}>{entry.members}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className={styles.toolbar}>
           <p className={styles.count}>
             {isPending ? (
@@ -106,7 +155,11 @@ export default function TeamDirectory() {
         )}
 
         {!isPending && !isError && filteredMembers.length === 0 && (
-          <p className={styles.loadErrorText}>Nobody in this area yet.</p>
+          <p className={styles.loadErrorText}>
+            {members.length === 0
+              ? `The ${shownTenure ?? 'current'} committee has not been published yet.`
+              : 'Nobody in this area yet.'}
+          </p>
         )}
 
         <div className={styles.teamGrid}>

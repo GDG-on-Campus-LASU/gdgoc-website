@@ -37,6 +37,8 @@ export interface TeamSocials {
 export interface TeamMember {
   id: string;
   slug: string;
+  /** Academic session the person served in, e.g. "2025/2026". */
+  tenure: string;
   name: string;
   role: string;
   category: string;
@@ -93,7 +95,27 @@ export interface Post extends PostMeta {
 // ── envelopes ───────────────────────────────────────────────────────────────
 
 export interface TeamListResponse {
+  /** Which session the API actually served — it decides, not the caller. */
+  tenure: string;
   members: TeamMember[];
+}
+
+/**
+ * The two tenures are not the same thing, and conflating them is the easy
+ * mistake here:
+ *
+ * - `current` is the committee the public site shows.
+ * - `openForSubmissions` is the committee being collected.
+ *
+ * They differ for most of the year: you keep showing this year's team while
+ * next year's is still being assembled. Both are settings on the API, so the
+ * site follows a rollover without needing a deploy.
+ */
+export interface TenureSettings {
+  current: string;
+  openForSubmissions: string;
+  /** Sessions that actually have members, newest first, with counts. */
+  tenures: { tenure: string; members: number }[];
 }
 
 export interface EventListResponse {

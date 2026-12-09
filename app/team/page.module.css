@@ -323,3 +323,70 @@
   max-width: 46ch;
   margin: 0 auto;
 }
+
+/* ── academic session switcher ───────────────────────────────────────────── */
+
+.tenureBar {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+
+.tenureLabel {
+  font-family: var(--font-heading);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-on-cream-muted);
+}
+
+.tenureTabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.tenureTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--black);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.tenureTab:hover {
+  border-color: var(--google-blue);
+}
+
+.tenureTabActive {
+  background: var(--black);
+  border-color: var(--black);
+  color: var(--cream);
+}
+
+.tenureTag,
+.tenureCount {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.12rem 0.42rem;
+  border-radius: var(--radius-pill);
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+}
+
+.tenureTabActive .tenureTag,
+.tenureTabActive .tenureCount {
+  background: rgba(255, 255, 255, 0.2);
+}

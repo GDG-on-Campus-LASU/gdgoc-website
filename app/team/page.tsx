@@ -5,7 +5,7 @@ import PageHeader from '../components/PageHeader';
 import TeamDirectory from './TeamDirectory';
 import { makeQueryClient } from '../lib/api/queryClient';
 import { queryKeys } from '../lib/api/queryKeys';
-import { fetchTeamMembers } from '../lib/api/resources';
+import { fetchTeamMembers, fetchTenureSettings } from '../lib/api/resources';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -31,10 +31,19 @@ export default async function TeamPage() {
    * coupled to the API being up.
    */
   const queryClient = makeQueryClient();
-  await queryClient.prefetchQuery({
-    queryKey: queryKeys.team.list(),
-    queryFn: () => fetchTeamMembers(),
-  });
+
+  // Both in parallel: the directory needs the members, the session switcher
+  // needs to know which sessions exist and which one counts as current.
+  await Promise.all([
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.team.list(),
+      queryFn: () => fetchTeamMembers(),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.tenure.settings(),
+      queryFn: fetchTenureSettings,
+    }),
+  ]);
 
   return (
     <main className={styles.main}>
