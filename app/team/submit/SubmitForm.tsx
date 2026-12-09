@@ -19,13 +19,23 @@ import { useSubmitTeamProfile, useTenureSettings } from '../../lib/api/hooks';
 import { isApiConfigured } from '../../lib/api/client';
 import styles from './page.module.css';
 
-/** Must match the API's `team_members.category` constraint. */
+/**
+ * The teams someone can put themselves down for.
+ *
+ * Values must match the API's `team_members.category` constraint exactly.
+ *
+ * Full team names here, not the directory's short pills: a person picking from
+ * this list is saying which team they are on, and "Content" on its own does
+ * not tell them whether the content creation team is what is meant.
+ */
 const CATEGORIES = [
-  { value: 'leads', label: 'Leads' },
-  { value: 'technical', label: 'Technical' },
-  { value: 'design', label: 'Design' },
-  { value: 'programs', label: 'Programs' },
-  { value: 'outreach', label: 'Outreach' },
+  { value: 'leads', label: 'Community Co-Lead' },
+  { value: 'programs', label: 'Programs Team' },
+  { value: 'technical', label: 'Technical Team' },
+  { value: 'community', label: 'Community Management Team' },
+  { value: 'content', label: 'Content Creation Team' },
+  { value: 'mentorship', label: 'Mentorship Team' },
+  { value: 'design', label: 'Design Team' },
 ] as const;
 
 const SOCIAL_FIELDS = [

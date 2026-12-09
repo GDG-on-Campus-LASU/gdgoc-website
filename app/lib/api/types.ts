@@ -11,12 +11,21 @@
  * surface is small enough that a mismatch shows up immediately in a page.
  */
 
+/**
+ * The committee's teams, in the order the site lists them.
+ *
+ * Mirrors the API's enum (src/modules/team/repo.ts). `leads` is the campus
+ * leadership rather than a team, so the Campus Lead and Community Co-Leads are
+ * not filed under whichever team they also help with.
+ */
 export const TEAM_CATEGORIES = [
   'leads',
-  'technical',
-  'design',
   'programs',
-  'outreach',
+  'technical',
+  'community',
+  'content',
+  'mentorship',
+  'design',
 ] as const;
 
 export type TeamCategory = (typeof TEAM_CATEGORIES)[number];

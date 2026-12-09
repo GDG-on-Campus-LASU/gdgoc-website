@@ -20,26 +20,47 @@ const AvatarPlaceholder = () => (
   </svg>
 );
 
+/**
+ * The filter pills. Order and ids match the API's TEAM_CATEGORIES.
+ *
+ * Labels are the short form: these sit in a row of pills, so "Community
+ * Management Team" would wrap and push the row onto three lines. The full team
+ * names are on the submission form, where someone is choosing which team they
+ * are on and the precision earns its space.
+ */
 const categories = [
   { id: 'all', label: 'All minds' },
   { id: 'leads', label: 'Leads' },
+  { id: 'programs', label: 'Programs' },
   { id: 'technical', label: 'Technical' },
+  { id: 'community', label: 'Community' },
+  { id: 'content', label: 'Content' },
+  { id: 'mentorship', label: 'Mentorship' },
   { id: 'design', label: 'Design' },
-  { id: 'programs', label: 'Programs & Events' },
-  { id: 'outreach', label: 'Community & Mentorship' },
 ];
 
 /* Short labels for the corner tag on each card. */
 const tagLabels: Record<string, string> = {
   leads: 'Lead',
-  technical: 'Technical',
-  design: 'Design',
   programs: 'Programs',
-  outreach: 'Community',
+  technical: 'Technical',
+  community: 'Community',
+  content: 'Content',
+  mentorship: 'Mentorship',
+  design: 'Design',
 };
 
 /* Rotating tints so the photo frames read as a set rather than a repeat. */
 const tints = ['var(--tint-blue)', 'var(--tint-red)', 'var(--tint-yellow)', 'var(--tint-green)'];
+
+/**
+ * The dropdown value standing for "whatever the API calls current".
+ *
+ * A sentinel rather than the year itself, so the default keeps following the
+ * API's `current` setting across a rollover. It cannot collide with a real
+ * option: every other value matches ^\d{4}/\d{4}$.
+ */
+const CURRENT_SESSION = 'current';
 
 export default function TeamDirectory() {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -55,10 +76,21 @@ export default function TeamDirectory() {
   const { data: tenureSettings } = useTenureSettings();
   const shownTenure = activeTenure ?? tenureSettings?.current;
 
-  /** Past sessions only; the current one is already the default button. */
-  const pastTenures = (tenureSettings?.tenures ?? [])
+  /**
+   * Every session the API knows about, newest first.
+   *
+   * The current one is not in this list: it is the first option in the
+   * dropdown under the CURRENT sentinel, so that choosing "current" keeps
+   * following whatever the API calls current rather than pinning a year.
+   */
+  const otherSessions = (tenureSettings?.tenures ?? [])
     .filter((entry) => entry.tenure !== tenureSettings?.current)
     .sort((a, b) => b.tenure.localeCompare(a.tenure));
+
+  /** How many are on the current committee, when the API has said. */
+  const currentCount = (tenureSettings?.tenures ?? []).find(
+    (entry) => entry.tenure === tenureSettings?.current,
+  )?.members;
 
   /**
    * Live from the content API. The team page prefetches this on the server, so
@@ -76,38 +108,70 @@ export default function TeamDirectory() {
   return (
     <section className={styles.directorySection}>
       <div className="container">
-        {pastTenures.length > 0 && (
-          <div className={styles.tenureBar}>
-            <span className={styles.tenureLabel}>Session</span>
+        {/*
+          Always rendered, even with one session on record and even before the
+          API has answered. It used to appear only once a *past* session
+          existed, which meant it vanished whenever the tenure request failed —
+          and a control that comes and goes reads as a bug rather than as
+          "there is nothing to switch to".
+        */}
+        <div className={styles.tenureBar}>
+          <label className={styles.tenureLabel} htmlFor="team-session">
+            Session
+          </label>
 
-            <div className={styles.tenureTabs} role="tablist" aria-label="Choose an academic session">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTenure === undefined}
-                onClick={() => setActiveTenure(undefined)}
-                className={`${styles.tenureTab} ${activeTenure === undefined ? styles.tenureTabActive : ''}`}
-              >
-                {tenureSettings?.current ?? 'Current'}
-                <span className={styles.tenureTag}>Current</span>
-              </button>
+          <div className={styles.tenureSelectWrap}>
+            <select
+              id="team-session"
+              className={styles.tenureSelect}
+              value={activeTenure ?? CURRENT_SESSION}
+              disabled={!tenureSettings}
+              onChange={(event) =>
+                setActiveTenure(
+                  event.target.value === CURRENT_SESSION ? undefined : event.target.value,
+                )
+              }
+            >
+              {tenureSettings ? (
+                <>
+                  <option value={CURRENT_SESSION}>
+                    {tenureSettings.current} — current
+                    {typeof currentCount === 'number' ? ` (${currentCount})` : ''}
+                  </option>
 
-              {pastTenures.map((entry) => (
-                <button
-                  key={entry.tenure}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTenure === entry.tenure}
-                  onClick={() => setActiveTenure(entry.tenure)}
-                  className={`${styles.tenureTab} ${activeTenure === entry.tenure ? styles.tenureTabActive : ''}`}
-                >
-                  {entry.tenure}
-                  <span className={styles.tenureCount}>{entry.members}</span>
-                </button>
-              ))}
-            </div>
+                  {otherSessions.map((entry) => (
+                    <option key={entry.tenure} value={entry.tenure}>
+                      {entry.tenure} ({entry.members})
+                    </option>
+                  ))}
+                </>
+              ) : (
+                <option value={CURRENT_SESSION}>Loading sessions…</option>
+              )}
+            </select>
+
+            {/* The native arrow is inconsistent across browsers, so the select
+                is unstyled-but-bare and this draws the chevron instead. */}
+            <svg
+              className={styles.tenureChevron}
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 6L8 10L12 6"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </div>
-        )}
+
+          {activeTenure !== undefined && (
+            <span className={styles.tenurePast}>Not the current committee</span>
+          )}
+        </div>
 
         <div className={styles.toolbar}>
           <p className={styles.count}>

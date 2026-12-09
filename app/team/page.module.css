@@ -343,50 +343,76 @@
   color: var(--text-on-cream-muted);
 }
 
-.tenureTabs {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.tenureTab {
+/* The dropdown wears the same outline-and-hard-shadow treatment as the
+   category filter buttons beside it, so the two read as one toolbar. */
+.tenureSelectWrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+}
+
+.tenureSelect {
+  appearance: none;
   font-family: var(--font-heading);
   font-size: 0.85rem;
-  font-weight: 600;
-  padding: 0.5rem 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  /* Room on the right for the chevron drawn over the top. */
+  padding: 0.55rem 2.4rem 0.55rem 1rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(0, 0, 0, 0.16);
-  background: rgba(255, 255, 255, 0.9);
+  border: var(--outline);
+  box-shadow: var(--shadow-hard-sm);
+  background: #fff;
   color: var(--black);
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.tenureTab:hover {
-  border-color: var(--google-blue);
+/* Press into the shadow, matching the site's buttons. */
+.tenureSelect:hover:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--black);
 }
 
-.tenureTabActive {
-  background: var(--black);
-  border-color: var(--black);
-  color: var(--cream);
+.tenureSelect:disabled {
+  cursor: progress;
+  color: var(--text-on-cream-muted);
+  box-shadow: none;
 }
 
-.tenureTag,
-.tenureCount {
+.tenureChevron {
+  position: absolute;
+  right: 0.85rem;
+  width: 16px;
+  height: 16px;
+  color: var(--black);
+  /* The select underneath owns every click, chevron included. */
+  pointer-events: none;
+}
+
+.tenureSelect:disabled + .tenureChevron {
+  color: var(--text-on-cream-muted);
+}
+
+/* Shown only while a session other than the current one is selected: these
+   people are not the committee running things now, and a visitor landing on a
+   shared link should not have to infer that from a year. */
+.tenurePast {
+  font-family: var(--font-heading);
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 0.12rem 0.42rem;
-  border-radius: var(--radius-pill);
-  background: rgba(0, 0, 0, 0.08);
-  color: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+  border: 2px solid var(--black);
+  background: var(--tint-yellow);
+  color: var(--black);
 }
 
-.tenureTabActive .tenureTag,
-.tenureTabActive .tenureCount {
-  background: rgba(255, 255, 255, 0.2);
+@media (prefers-reduced-motion: reduce) {
+  .tenureSelect,
+  .tenureSelect:hover:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
 }
