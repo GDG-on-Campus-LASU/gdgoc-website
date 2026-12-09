@@ -20,14 +20,6 @@ const AvatarPlaceholder = () => (
   </svg>
 );
 
-/**
- * The filter pills. Order and ids match the API's TEAM_CATEGORIES.
- *
- * Labels are the short form: these sit in a row of pills, so "Community
- * Management Team" would wrap and push the row onto three lines. The full team
- * names are on the submission form, where someone is choosing which team they
- * are on and the precision earns its space.
- */
 const categories = [
   { id: 'all', label: 'All minds' },
   { id: 'leads', label: 'Leads' },
@@ -39,7 +31,6 @@ const categories = [
   { id: 'design', label: 'Design' },
 ];
 
-/* Short labels for the corner tag on each card. */
 const tagLabels: Record<string, string> = {
   leads: 'Lead',
   programs: 'Programs',
@@ -50,53 +41,23 @@ const tagLabels: Record<string, string> = {
   design: 'Design',
 };
 
-/* Rotating tints so the photo frames read as a set rather than a repeat. */
 const tints = ['var(--tint-blue)', 'var(--tint-red)', 'var(--tint-yellow)', 'var(--tint-green)'];
 
-/**
- * The dropdown value standing for "whatever the API calls current".
- *
- * A sentinel rather than the year itself, so the default keeps following the
- * API's `current` setting across a rollover. It cannot collide with a real
- * option: every other value matches ^\d{4}/\d{4}$.
- */
 const CURRENT_SESSION = 'current';
 
 export default function TeamDirectory() {
   const [activeCategory, setActiveCategory] = useState('all');
 
-  /**
-   * `undefined` means "whatever the API calls current" rather than a hard-coded
-   * year. When the committee rolls over, the default follows the API setting
-   * with no change here — and the switcher below lets anyone read back through
-   * previous sessions.
-   */
+
   const [activeTenure, setActiveTenure] = useState<string | undefined>(undefined);
 
   const { data: tenureSettings } = useTenureSettings();
   const shownTenure = activeTenure ?? tenureSettings?.current;
 
-  /**
-   * Every session the API knows about, newest first.
-   *
-   * The current one is not in this list: it is the first option in the
-   * dropdown under the CURRENT sentinel, so that choosing "current" keeps
-   * following whatever the API calls current rather than pinning a year.
-   */
   const otherSessions = (tenureSettings?.tenures ?? [])
     .filter((entry) => entry.tenure !== tenureSettings?.current)
     .sort((a, b) => b.tenure.localeCompare(a.tenure));
 
-  /** How many are on the current committee, when the API has said. */
-  const currentCount = (tenureSettings?.tenures ?? []).find(
-    (entry) => entry.tenure === tenureSettings?.current,
-  )?.members;
-
-  /**
-   * Live from the content API. The team page prefetches this on the server, so
-   * on a normal visit the data is already in the cache and this renders
-   * filled in on the first paint rather than flashing a skeleton.
-   */
   const { data, isPending, isError, error, refetch } = useTeamMembers(activeTenure);
 
   const members = data ?? [];
@@ -108,13 +69,7 @@ export default function TeamDirectory() {
   return (
     <section className={styles.directorySection}>
       <div className="container">
-        {/*
-          Always rendered, even with one session on record and even before the
-          API has answered. It used to appear only once a *past* session
-          existed, which meant it vanished whenever the tenure request failed —
-          and a control that comes and goes reads as a bug rather than as
-          "there is nothing to switch to".
-        */}
+
         <div className={styles.tenureBar}>
           <label className={styles.tenureLabel} htmlFor="team-session">
             Session
@@ -134,10 +89,7 @@ export default function TeamDirectory() {
             >
               {tenureSettings ? (
                 <>
-                  <option value={CURRENT_SESSION}>
-                    {tenureSettings.current} — current
-                    {typeof currentCount === 'number' ? ` (${currentCount})` : ''}
-                  </option>
+                  <option value={CURRENT_SESSION}>{tenureSettings.current}</option>
 
                   {otherSessions.map((entry) => (
                     <option key={entry.tenure} value={entry.tenure}>
@@ -149,9 +101,6 @@ export default function TeamDirectory() {
                 <option value={CURRENT_SESSION}>Loading sessions…</option>
               )}
             </select>
-
-            {/* The native arrow is inconsistent across browsers, so the select
-                is unstyled-but-bare and this draws the chevron instead. */}
             <svg
               className={styles.tenureChevron}
               viewBox="0 0 16 16"

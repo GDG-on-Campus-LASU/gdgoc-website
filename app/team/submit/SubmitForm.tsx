@@ -29,7 +29,7 @@ import styles from './page.module.css';
  * not tell them whether the content creation team is what is meant.
  */
 const CATEGORIES = [
-  { value: 'leads', label: 'Community Co-Lead' },
+  { value: 'leads', label: 'Community Lead / Co-Lead' },
   { value: 'programs', label: 'Programs Team' },
   { value: 'technical', label: 'Technical Team' },
   { value: 'community', label: 'Community Management Team' },
