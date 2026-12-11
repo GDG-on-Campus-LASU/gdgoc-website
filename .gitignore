@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/.impeccable/review/
 
 # next.js
 /.next/
@@ -32,6 +33,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+
+# Local Supabase CLI state (may contain generated credentials)
+/supabase/.branches/
+/supabase/.temp/
 
 # vercel
 .vercel
