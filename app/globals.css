@@ -58,7 +58,7 @@ a { color: inherit; text-decoration: none; }
   z-index: -1;
   pointer-events: none;
 }
-.hero::before { background: url("/lasu/campus-2-wide.webp") center 64% / cover no-repeat; }
+.hero::before { background: url("/lasu/campus-2-wide.webp") center / contain no-repeat; }
 .hero::after { background-color: color-mix(in srgb, var(--yellow) 85%, transparent); }
 .hero-inner { position: relative; max-width: 1600px; min-height: clamp(650px, 52.4vw, 805px); margin: auto; padding: 72px var(--gutter) 72px; display: grid; grid-template-columns: 1fr .925fr; gap: 4.5vw; align-items: start; }
 .hero-copy { position: relative; z-index: 1; }

@@ -12,7 +12,10 @@
 
 # testing
 /coverage
-/.impeccable/review/
+
+# Local design artifacts and Markdown
+/.impeccable/
+*.md
 
 # next.js
 /.next/
