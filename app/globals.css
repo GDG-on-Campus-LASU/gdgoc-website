@@ -88,14 +88,9 @@ a { color: inherit; text-decoration: none; }
 .plate-b { --size: 44%; right: 0; top: 24%; animation-delay: 110ms; }
 .plate-c { --size: 46%; left: 8%; bottom: 0; animation-delay: 190ms; }
 @keyframes settle { from { transform: translateY(20px) rotate(-3deg); } to { transform: none; } }
-.plate-art { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 5%; padding: 24% 10% 12%; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; font-size: clamp(9px, 2cqw, 13px); font-weight: 850; letter-spacing: .055em; }
-.plate-art b { font-size: clamp(20px, 8.1cqw, 58px); line-height: .95; font-weight: 900; letter-spacing: -.04em; }
-.plate-art small { font-size: .78em; }
-.plate-a .plate-art { background: var(--green); }
-.plate-a .tech-x { color: #24743c; }
-.plate-b .plate-art { background: var(--ink); color: var(--yellow); }
-.plate-b .plate-art .sticker { width: 20%; margin-left: auto; color: #80aaff; }
-.plate-c .plate-art { background: #8ab4f8; }
+.plate-art { position: relative; height: 100%; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--ink); }
+.plate-art img { object-fit: cover; }
+.plate-a .plate-art img, .plate-b .plate-art img { object-position: center 35%; }
 @supports (animation-timeline: scroll()) {
   .collage { animation: collage-drift linear both; animation-timeline: scroll(); animation-range: 0 700px; }
   @keyframes collage-drift { to { transform: translateY(42px); } }

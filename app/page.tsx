@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -179,51 +180,24 @@ export default function Home() {
             <div className="collage" aria-hidden="true">
               <div className="plate plate-a">
                 <div className="plate-art">
-                  <span>GDGOC LASU</span>
-                  <b>
-                    LASU
-                    <br />
-                    TECH<span className="tech-x">X</span>
-                  </b>
-                  <small>BUILD TOGETHER</small>
+                  <Image src="/lasu/tech-x-3-group.webp" alt="" fill sizes="(max-width: 760px) 45vw, (max-width: 1600px) 23vw, 350px" />
                 </div>
-                <span className="plate-mark">
-                  <Mark />
-                </span>
-                <span className="plate-corner">
-                  <Sticker type="star" />
-                </span>
+                <span className="plate-mark"><Mark /></span>
+                <span className="plate-corner"><Sticker type="star" /></span>
               </div>
               <div className="plate plate-b">
                 <div className="plate-art">
-                  <Sticker type="code" />
-                  <b>
-                    Build
-                    <br />
-                    with AI.
-                  </b>
+                  <Image src="/lasu/tech-x-3-students.webp" alt="" fill sizes="(max-width: 760px) 40vw, (max-width: 1600px) 21vw, 310px" />
                 </div>
-                <span className="plate-mark">
-                  <Mark />
-                </span>
+                <span className="plate-mark"><Mark /></span>
                 <span className="plate-corner slashes">{"//"}</span>
               </div>
               <div className="plate plate-c">
                 <div className="plate-art">
-                  <span>GDGOC LASU</span>
-                  <b>
-                    Build with
-                    <br />
-                    Gemma.
-                  </b>
-                  <small>COMMUNITY AI HACKATHON</small>
+                  <Image src="/lasu/tech-x-3-crowd.webp" alt="" fill sizes="(max-width: 760px) 42vw, (max-width: 1600px) 22vw, 330px" />
                 </div>
-                <span className="plate-mark">
-                  <Mark />
-                </span>
-                <span className="plate-corner">
-                  <Sticker type="orbit" />
-                </span>
+                <span className="plate-mark"><Mark /></span>
+                <span className="plate-corner"><Sticker type="orbit" /></span>
               </div>
             </div>
           </div>
