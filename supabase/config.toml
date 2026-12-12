@@ -19,6 +19,6 @@ enable_signup = true
 
 # Enable Google locally after configuring a dedicated development OAuth client.
 [auth.external.google]
-enabled = false
+enabled = true
 client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"

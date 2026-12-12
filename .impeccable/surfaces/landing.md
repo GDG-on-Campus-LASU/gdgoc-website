@@ -6,7 +6,7 @@ Target: `app/page.tsx`. Mode: Persuade.
 
 THESIS: A campus noticeboard inviting LASU students to learn and build together, not a generic technology homepage.
 
-OWN-WORLD: The OAU reference's butter yellow, near-black outlines, Figtree, rounded notched collage and contrasting blue and pink sections. LASU event art and the supplied campus illustration give the page local identity. The illustration spans the hero as an architectural backdrop, beneath a single translucent butter-yellow layer.
+OWN-WORLD: The OAU reference's butter yellow, near-black outlines, Figtree, rounded notched collage and contrasting blue and pink sections. LASU event art and the supplied campus illustration give the page local identity. The entire illustration fits inside the hero as a centered backdrop, beneath a single translucent butter-yellow layer. Butter yellow fills any space outside the image.
 
 STORY: Meet the chapter, see ways to get involved, browse the pinned topic cards, discover upcoming chapter events, see an evergreen chapter feature and visit the official chapter to join.
 
