@@ -16,7 +16,7 @@ export function Mark({ className }: { className?: string }) {
   );
 }
 
-type PublicPage = "home" | "teams" | "events" | "blog";
+type PublicPage = "home" | "teams" | "events" | "blog" | "gallery";
 
 function NavigationLinks({ page }: { page: PublicPage }) {
   const prefix = page === "home" ? "" : "/";
@@ -28,6 +28,7 @@ function NavigationLinks({ page }: { page: PublicPage }) {
       <Link href="/events" aria-current={page === "events" ? "page" : undefined}>Events</Link>
       <Link href={`${prefix}#featured`}>Featured</Link>
       <Link href="/blog" aria-current={page === "blog" ? "page" : undefined}>Blog</Link>
+      <Link href="/gallery" aria-current={page === "gallery" ? "page" : undefined}>Gallery</Link>
     </>
   );
 }

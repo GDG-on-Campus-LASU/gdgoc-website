@@ -16,6 +16,10 @@ Reference: [GDG on Campus OAU](https://gdgoau.com/). Adapt the layout and motion
 
 `/teams` adapts the [DevFest Lagos 2025 schedule](https://2025.devfestlagos.com/schedule): a dark canvas, oversized heading, pastel folder tabs and white surfaces. The rosters use photo-first cards inspired by the supplied speaker-card reference: a square, full-width portrait on a pastel plate, a narrow dark seam, and a white name and role block with bold uppercase names. The grid has five columns at wide desktop widths and steps down to one on narrow phones. Yellow identifies the Current team tab and panel; sky blue identifies the Past core teams tab and panel. The dark outer canvas stays fixed. Both rosters use chapter-supplied entries managed in `/admin`, with optional uploaded portraits. Past teams are grouped by academic year, newest first. Cards without a photo show initials. X, Instagram, LinkedIn and GitHub appear on every card; only manually supplied URLs are linked. Either roster shows Coming soon until the chapter adds its entries. A short fade and four-pixel settle animate the content without fading the tab panel background, while pointer hover or keyboard focus nudges the card details by two pixels on desktop. Reduced motion keeps the change instant and preserves the selected-tab styling.
 
+## Gallery
+
+`/gallery` keeps its contact sheet and photo viewer on a near-black canvas. Desktop pointer motion emphasizes the closest tiles without moving their click targets. Album previews dim unrelated photos. Opening and closing connects the print to its thumbnail; the ruler, dial and counter mark position within the album. The viewer offers full-height and 2× inspection with a visible Exit zoom control. Touch visitors can swipe, and reduced-motion visitors keep browsing and zoom controls without the animated flights.
+
 ## Admin, events and blog
 
 `/admin` uses the chapter palette with high-contrast white form surfaces and short section links. Each form has labeled controls, a field-level error, pending feedback and a result message. Deletion reveals its confirmation beside the selected row.

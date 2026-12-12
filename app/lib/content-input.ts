@@ -1,5 +1,6 @@
 export type FieldErrors = Record<string, string>;
 export type ContentResult = { ok: true } | { ok: false; code: "unauthenticated" | "forbidden" | "invalid" | "not_found" | "unavailable"; fieldErrors?: FieldErrors };
+export type GalleryResult = ContentResult | { ok: false; code: "not_empty"; fieldErrors?: FieldErrors };
 type Input<T> = { ok: true; value: T } | { ok: false; fieldErrors: FieldErrors };
 
 function validated<T>(value: T, fieldErrors: FieldErrors): Input<T> {
@@ -51,7 +52,7 @@ export function memberInput(form: FormData) {
   }, errors);
 }
 
-const MAX_PORTRAIT_BYTES = 2 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const portraitSignatures = {
   "image/jpeg": (bytes: Uint8Array) => bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255,
   "image/png": (bytes: Uint8Array) => [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte),
@@ -62,6 +63,12 @@ export function portraitMime(value: string): value is keyof typeof portraitSigna
   return Object.hasOwn(portraitSignatures, value);
 }
 
+async function imageProblem(file: File) {
+  if (file.size > MAX_IMAGE_BYTES) return "too-large";
+  if (!portraitMime(file.type) || !portraitSignatures[file.type](new Uint8Array(await file.slice(0, 12).arrayBuffer()))) return "format";
+  return null;
+}
+
 export async function portraitInput(form: FormData): Promise<Input<File | "remove" | null>> {
   const values = form.getAll("portrait");
   const file = values[0];
@@ -70,11 +77,31 @@ export async function portraitInput(form: FormData): Promise<Input<File | "remov
   if (values.length > 1 || (file !== undefined && !(file instanceof File))) return failure("Choose one image file.");
   if (!file || (file.size === 0 && !file.name)) return { ok: true, value: remove ? "remove" : null };
   if (remove) return failure("Choose either a replacement portrait or remove the current portrait.");
-  if (file.size > MAX_PORTRAIT_BYTES) return failure("The portrait must be 2 MB or smaller.");
-  if (!portraitMime(file.type) || !portraitSignatures[file.type](new Uint8Array(await file.slice(0, 12).arrayBuffer()))) {
-    return failure("Choose a JPEG, PNG or WebP image.");
-  }
+  const problem = await imageProblem(file);
+  if (problem === "too-large") return failure("The portrait must be 2 MB or smaller.");
+  if (problem === "format") return failure("Choose a JPEG, PNG or WebP image.");
   return { ok: true, value: file };
+}
+
+export function galleryAlbumInput(form: FormData) {
+  const errors: FieldErrors = {};
+  return validated({ title: text(form, "title", 120, errors, true) }, errors);
+}
+
+export async function galleryPhotoInput(form: FormData): Promise<Input<{ albumId: string; altText: string; photo: File }>> {
+  const errors: FieldErrors = {};
+  const albumId = text(form, "albumId", 36, errors, true);
+  if (!recordId(albumId)) errors.albumId = "Choose an album.";
+  const altText = text(form, "altText", 160, errors, true);
+  const [photo, ...extra] = form.getAll("photo");
+  if (!(photo instanceof File) || !photo.size || extra.length) {
+    errors.photo = "Choose one photo.";
+    return { ok: false, fieldErrors: errors };
+  }
+  const problem = await imageProblem(photo);
+  if (problem === "too-large") errors.photo = "The photo must be 2 MB or smaller.";
+  if (problem === "format") errors.photo = "Choose a JPEG, PNG or WebP image.";
+  return validated({ albumId, altText, photo }, errors);
 }
 
 const LAGOS = "Africa/Lagos";

@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useId, useState, type ReactNode } from "react";
-import type { ContentResult, FieldErrors } from "../lib/content-input";
+import type { GalleryResult, FieldErrors } from "../lib/content-input";
 import { addEvent, deleteArticle, deleteEvent, deleteMember, publishArticle, saveMember } from "./content-actions";
+import { createGalleryAlbum, deleteGalleryAlbum, publishGalleryPhoto, removeGalleryPhoto } from "./gallery-actions";
 
-type Action = (state: ContentResult | null, form: FormData) => Promise<ContentResult>;
+type Action = (state: null, form: FormData) => Promise<GalleryResult>;
 type Member = { id: string; name: string; role: string; academicYearStart: number | null; portrait?: string; socials: { x?: string; instagram?: string; linkedin?: string; github?: string } };
 const control = "w-full rounded-lg border border-neutral-500 bg-white px-3 py-2 text-base aria-invalid:border-red-700";
 const primary = "min-h-11 w-fit cursor-pointer rounded-full bg-[var(--ink)] px-5 py-2 font-bold text-white hover:bg-neutral-700 disabled:cursor-wait disabled:opacity-60";
@@ -15,6 +16,7 @@ const failureCopy = {
   forbidden: "Your account no longer has admin access.",
   invalid: "Check the highlighted fields and try again.",
   not_found: "This record is no longer available. Reload the page and try again.",
+  not_empty: "Remove the album’s photos before deleting it.",
   unavailable: "The change could not be confirmed. Reload the page before trying again.",
 };
 
@@ -38,8 +40,8 @@ function ContentForm({ action, submit, success, clear, children }: {
   action: Action; submit: string; success: string; clear?: boolean; children: (errors: FieldErrors) => ReactNode;
 }) {
   const [version, setVersion] = useState(0);
-  const [result, run, pending] = useActionState(async (previous: ContentResult | null, data: FormData) => {
-    const next = await action(previous, data);
+  const [result, run, pending] = useActionState(async (_: GalleryResult | null, data: FormData) => {
+    const next = await action(null, data);
     if (next.ok && clear) setVersion((value) => value + 1);
     return next;
   }, null);
@@ -109,13 +111,40 @@ export function BlogForm() {
   </ContentForm>;
 }
 
-export function DeleteContent({ id, name, kind }: { id: string; name: string; kind: "member" | "event" | "article" }) {
+export function AlbumForm() {
+  return <ContentForm action={createGalleryAlbum} submit="Create album" success="Album created." clear>
+    {(errors) => <Field name="title" label="Album name" error={errors.title} required maxLength={120} />}
+  </ContentForm>;
+}
+
+export function GalleryPhotoForm({ albums }: { albums: { id: string; title: string }[] }) {
+  const id = useId();
+  return <ContentForm action={publishGalleryPhoto} submit="Publish photo" success="Photo published." clear>
+    {(errors) => <>
+      <label className="grid gap-1 font-bold" htmlFor={`${id}-album`}>Album
+        <select className={control} id={`${id}-album`} name="albumId" required defaultValue="" aria-invalid={Boolean(errors.albumId)} aria-describedby={errors.albumId ? `${id}-album-error` : undefined}>
+          <option value="" disabled>Choose an album</option>
+          {albums.map((album) => <option value={album.id} key={album.id}>{album.title}</option>)}
+        </select>
+      </label>
+      {errors.albumId && <p id={`${id}-album-error`} className="text-sm font-semibold text-red-800">{errors.albumId}</p>}
+      <Field name="altText" label="Photo description" error={errors.altText} required maxLength={160} hint="Describe what’s in the photo for people who can’t see it." />
+      <div className="grid gap-1">
+        <label className="font-bold" htmlFor={`${id}-file`}>Photo</label>
+        <input className={control} id={`${id}-file`} name="photo" type="file" accept="image/jpeg,image/png,image/webp" required aria-invalid={Boolean(errors.photo)} aria-describedby={`${id}-file-help`} />
+        <p id={`${id}-file-help`} className={`text-sm ${errors.photo ? "font-semibold text-red-800" : "text-neutral-700"}`}>{errors.photo ?? "JPEG, PNG or WebP, up to 2 MB. Upload only approved photos and remove private location data before publishing."}</p>
+      </div>
+    </>}
+  </ContentForm>;
+}
+
+export function DeleteContent({ id, name, kind }: { id: string; name: string; kind: "member" | "event" | "article" | "album" | "photo" }) {
   const [confirming, setConfirming] = useState(false);
   if (!confirming) return <button className={secondary} type="button" onClick={() => setConfirming(true)}>Delete {kind}</button>;
-  const action = { member: deleteMember, event: deleteEvent, article: deleteArticle }[kind];
+  const action = { member: deleteMember, event: deleteEvent, article: deleteArticle, album: deleteGalleryAlbum, photo: removeGalleryPhoto }[kind];
   return (
     <div className="grid gap-3 rounded-xl bg-[var(--pink)] p-4">
-      <p><strong>Delete {name}?</strong> It will no longer appear on the public site.</p>
+      <p><strong>Delete {name}?</strong> {kind === "album" ? " Only empty albums can be deleted." : " It will no longer appear on the public site."}</p>
       <ContentForm action={action} submit="Confirm deletion" success="Deleted.">
         {() => <input type="hidden" name="id" value={id} />}
       </ContentForm>

@@ -7,13 +7,23 @@ type ValidValue<T> = T extends { ok: true; value: infer V } ? V : never;
 type MemberFields = ValidValue<ReturnType<typeof memberInput>>;
 type EventFields = ValidValue<ReturnType<typeof eventInput>>;
 type ArticleFields = ValidValue<ReturnType<typeof articleInput>>;
-type Table<Row, Insert> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: [] };
+type Table<Row, Insert, Relationships = []> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: Relationships };
+type AlbumFields = { title: string };
+type GalleryPhotoFields = { album_id: string; storage_key: string; alt_text: string };
 type Database = {
   public: {
     Tables: {
       team_members: Table<MemberFields & { id: string; portrait_key: string | null; created_at: string }, MemberFields & { portrait_key?: string | null }>;
       chapter_events: Table<EventFields & { id: string }, EventFields>;
       student_articles: Table<ArticleFields & { id: string; published_at: string }, ArticleFields>;
+      gallery_albums: Table<AlbumFields & { id: string; created_at: string }, AlbumFields>;
+      gallery_photos: Table<GalleryPhotoFields & { id: string; created_at: string }, GalleryPhotoFields, [{
+        foreignKeyName: "gallery_photos_album_fkey";
+        columns: ["album_id"];
+        isOneToOne: false;
+        referencedRelation: "gallery_albums";
+        referencedColumns: ["id"];
+      }]>;
     };
     Views: Record<never, never>;
     Functions: Record<never, never>;

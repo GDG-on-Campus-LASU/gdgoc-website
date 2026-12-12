@@ -2,12 +2,14 @@ import { type NextRequest, NextResponse } from "next/server";
 import { createAdminAuth, isAdminCookie } from "./app/lib/admin-session";
 import { recordId } from "./app/lib/content-input";
 import { articleExists } from "./app/lib/content-store";
+import { galleryAlbumIsPublic } from "./app/lib/gallery-store";
 
 export async function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/blog/")) {
-    const id = request.nextUrl.pathname.slice("/blog/".length);
+  const [area, id] = request.nextUrl.pathname.slice(1).split("/");
+  if (area === "blog" || area === "gallery") {
+    const exists = area === "blog" ? articleExists : galleryAlbumIsPublic;
     // Once a page starts streaming, Next.js cannot turn its status from 200 into 404.
-    if (!recordId(id) || await articleExists(id) === false) {
+    if (!recordId(id) || await exists(id) === false) {
       return NextResponse.rewrite(new URL("/404", request.url), { status: 404, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.next();
@@ -34,4 +36,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*", "/blog/:id"] };
+export const config = { matcher: ["/admin/:path*", "/blog/:id", "/gallery/:id"] };

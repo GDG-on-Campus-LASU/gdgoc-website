@@ -2,7 +2,8 @@ import Link from "next/link";
 import { RetryButton } from "../RetryButton";
 import { listArticles, listEvents, listMembers } from "../lib/content-store";
 import { signOutAdmin } from "./auth-actions";
-import { BlogForm, DeleteContent, EventForm, MemberForm } from "./AdminForms";
+import { listManagedAlbums } from "../lib/gallery-store";
+import { AlbumForm, BlogForm, DeleteContent, EventForm, GalleryPhotoForm, MemberForm } from "./AdminForms";
 
 const section = "grid scroll-mt-6 gap-6 rounded-2xl border-2 bg-white p-5 sm:p-8";
 const listItem = "grid gap-3 border-t border-neutral-300 py-4 first:border-t-0 first:pt-0";
@@ -13,7 +14,7 @@ function ListUnavailable() {
 }
 
 export async function AdminDashboard() {
-  const [members, events, articles] = await Promise.all([listMembers(), listEvents(), listArticles()]);
+  const [members, events, articles, albums] = await Promise.all([listMembers(), listEvents(), listArticles(), listManagedAlbums()]);
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -24,7 +25,7 @@ export async function AdminDashboard() {
         <form action={signOutAdmin}><button className="min-h-11 cursor-pointer rounded-full border-2 px-5 font-bold hover:bg-white" type="submit">Sign out</button></form>
       </header>
       <nav aria-label="Manage chapter content" className="flex flex-wrap gap-2">
-        {["Teams", "Events", "Blog"].map((name) => <a key={name} href={`#${name.toLowerCase()}`} className="rounded-full bg-white px-5 py-2.5 font-bold hover:underline">{name}</a>)}
+        {["Teams", "Events", "Blog", "Gallery"].map((name) => <a key={name} href={`#${name.toLowerCase()}`} className="rounded-full bg-white px-5 py-2.5 font-bold hover:underline">{name}</a>)}
       </nav>
       <section id="teams" className={section} aria-labelledby="admin-teams">
         <h2 id="admin-teams" className="text-3xl font-black">Teams</h2>
@@ -68,6 +69,30 @@ export async function AdminDashboard() {
             </li>
           ))}</ul> : <p>No articles yet.</p> : <ListUnavailable />}
         </div>
+      </section>
+      <section id="gallery" className={section} aria-labelledby="admin-gallery">
+        <h2 id="admin-gallery" className="text-3xl font-black">Gallery</h2>
+        {albums === null ? <ListUnavailable /> : <>
+          <AlbumForm />
+          {albums.length ? <>
+            <div className="grid gap-4 border-t-2 border-neutral-300 pt-5">
+              <h3 className="text-xl font-extrabold">Publish a photo</h3>
+              <GalleryPhotoForm albums={albums.map(({ id, title }) => ({ id, title }))} />
+            </div>
+            <ul className="grid gap-4" aria-label="Albums">
+              {albums.map((album) => <li key={album.id} className={listItem}>
+                <h3 className="text-xl font-extrabold [overflow-wrap:anywhere]">{album.title}</h3>
+                {album.gallery_photos.length ? <ul className="grid gap-3">
+                  {album.gallery_photos.map((photo) => <li key={photo.id} className="grid gap-2 rounded-xl border border-neutral-300 p-3">
+                    <a href={`/gallery/photos/${photo.id}`} className="w-fit font-semibold underline [overflow-wrap:anywhere]">{photo.alt_text}</a>
+                    <DeleteContent id={photo.id} name={photo.alt_text} kind="photo" />
+                  </li>)}
+                </ul> : <p>No photos yet. This album is not public.</p>}
+                <DeleteContent id={album.id} name={album.title} kind="album" />
+              </li>)}
+            </ul>
+          </> : <p>Create an album before publishing your first photo.</p>}
+        </>}
       </section>
     </div>
   );
