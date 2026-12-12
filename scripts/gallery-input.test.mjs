@@ -3,7 +3,8 @@ import test from "node:test";
 import { galleryAlbumInput, galleryPhotoInput } from "../app/lib/content-input.ts";
 
 const albumId = "00000000-0000-4000-8000-000000000081";
-const image = new File([new Uint8Array([255, 216, 255, 224])], "example.jpg", { type: "image/jpeg" });
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l5cAAAAASUVORK5CYII=", "base64");
+const image = new File([png], "example.png", { type: "image/png" });
 
 function form(values) {
   const form = new FormData();
@@ -35,7 +36,8 @@ test("gallery rejects unsupported, mismatched and oversized uploads", async () =
   const files = [
     new File(["<svg/>"], "example.svg", { type: "image/svg+xml" }),
     new File(["not a PNG"], "example.png", { type: "image/png" }),
-    new File([new Uint8Array(2 * 1024 * 1024 + 1)], "example.jpg", { type: "image/jpeg" }),
   ];
-  for (const photo of files) assert.ok((await galleryPhotoInput(form({ albumId, altText: "Example", photo }))).fieldErrors.photo);
+  for (const photo of files) assert.equal((await galleryPhotoInput(form({ albumId, altText: "Example", photo }))).fieldErrors.photo, "Choose a JPEG, PNG or WebP image.");
+  const oversized = new File([png, new Uint8Array(2 * 1024 * 1024 + 1 - png.length)], "large.png", { type: "image/png" });
+  assert.equal((await galleryPhotoInput(form({ albumId, altText: "Example", photo: oversized }))).fieldErrors.photo, "The photo must be 2 MB or smaller.");
 });

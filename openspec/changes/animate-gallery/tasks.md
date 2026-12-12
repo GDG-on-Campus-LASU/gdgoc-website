@@ -4,13 +4,15 @@
 - [x] 1.2 FE: Connect the dialog flight, category indicator, ruler, dial and counter; verify return after scrubbing (AC2–AC3).
 - [x] 1.3 FE: Add full-height and anchored zoom with a keyboard/touch exit (AC4).
 
-- [ ] 1.4 FE: Replace the text-and-arrow close control with the chapter logo, keep the dial beside the counter, and verify that clicking the logo returns focus to the current thumbnail.
+- [x] 1.4 FE: Replace the text-and-arrow close control with the chapter logo, keep the dial beside the counter, and verify that clicking the logo returns focus to the current thumbnail.
 
 ## 2. Validation
 
 - [ ] 2.1 FE: Run scoped lint, type checks, tests and build; exercise normal and reduced motion, keyboard and touch in the browser.
 
 ## Validation
+
+- Touch follow-up: Chromium at a 390px mobile viewport, using the current gallery component with fixture images, waited for React hydration, tapped the first photo, swiped to the second, then tapped the logo. The viewer closed and focus returned to the second thumbnail (2.70 s).
 
 - Photo fill refinement: strict OpenSpec validation passed; `tsc --noEmit` passed (2.58 s); Chromium on the populated local gallery confirmed transparent backgrounds in the tile, viewer, full-height zoom, and 2× zoom (0.90 s); `npm run build` passed (7.84 s). Diff and dash checks passed. Same-session review confirmed only photo fills and fallback text contrast changed; the page canvas and photo files are unchanged.
 

@@ -60,7 +60,7 @@ export async function publishGalleryPhoto(_: GalleryResult | null, form: FormDat
   if (uploaded.error) return unavailable;
   const { error } = await db.from("gallery_photos").insert({ album_id: albumId, storage_key: key, alt_text: altText });
   if (error) {
-    if (error.code) await removeObject(db, key);
+    if (error.code === "23503") await removeObject(db, key);
     else console.warn("Could not confirm gallery publication. Check private storage references.");
     return error.code === "23503" ? notFound : unavailable;
   }

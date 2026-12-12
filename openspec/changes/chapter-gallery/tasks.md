@@ -10,10 +10,20 @@
 
 ## 3. Validation and review
 
+- [x] 3.3 BE: Verify an unsafe existing bucket stops migration and the correct private bucket is accepted. Preserve private objects on ambiguous publication errors.
+
 - [ ] 3.1 BE/FE: Run focused tests on local Supabase, changed-file lint, type check and build; record elapsed times and browser checks for approved, unapproved and anonymous flows.
 - [ ] 3.2 BE/FE: Get fresh-context review of storage authorization, permission chokepoint, migration, UI and test coverage before any hosted rollout.
 
 ## Validation
+
+- Fresh-context round 2: all three lanes passed for a local-only staging merge. They confirmed the strict bucket guard, narrow insert cleanup, stronger size test, and local action and touch evidence. Hosted rollout remains pending: apply both migrations, verify live Google sign-in, and confirm admin form pending and retry behavior.
+
+- Final hardening checks: both strict specs passed (1.61 s and 1.60 s), scoped lint (7.60 s), TypeScript (4.04 s), 7/7 unit and bucket tests (1.96 s), 1/1 local HTTP integration test (4.06 s), and production build with local-only configuration (13.47 s). Diff check passed. The oversized-image test now starts with a valid image signature and requires the size-specific error.
+
+- Real action probe (4.08 s): ran the four actual gallery action functions through a temporary loopback-only Next route in an isolated checkout. Eight signed-out and signed-in non-admin calls returned the expected denial without changing any rows or objects. A synthetic verified Google identity from local Supabase exercised approved album create, upload validation, publication, populated-album protection, photo removal (old URL 404), and empty album deletion. Fixtures were cleaned up. This does not validate a live Google OAuth sign-in or the admin form pending state.
+
+- Rollout hardening: `node --test scripts/gallery-bucket-local.test.mjs` first failed on the missing forward migration and then passed (0.87 s), proving public, missing size limit, and mismatched MIME settings are each rejected and the private configuration remains unchanged after rollback. With `NODE_ENV` unset, `supabase migration up --local` confirmed `127.0.0.1:54322` and applied only `20260831000002_verify_gallery_bucket.sql` (3.71 s). Strict OpenSpec (1.06 s), scoped ESLint (3.52 s), TypeScript (2.25 s), local gallery HTTP (1.69 s), and role SQL (0.22 s) passed. The insert-error change cleans up only on a foreign key rejection; ambiguous errors preserve the private object. These migration and public HTTP checks are separate from the action probe above.
 
 - Pre-push cleanup removed 107 demo photos and their storage objects from 23 sample albums in local Supabase only. Confirmed `/gallery` shows the empty state and a removed photo URL returns 404. Strict OpenSpec validation, scoped ESLint, TypeScript, six gallery input and motion tests, and the local gallery HTTP integration test passed. This does not replace the pending signed-in checks or fresh-context review before hosted rollout.
 
