@@ -196,7 +196,7 @@
 .stepCard {
   background: var(--black-card);
   border: var(--outline-width) solid var(--step-color);
-  box-shadow: 6px 6px 0 var(--step-color);
+  box-shadow: 0 6px 0 var(--step-color);
   border-radius: var(--radius-lg);
   padding: 1.9rem 1.6rem;
 }

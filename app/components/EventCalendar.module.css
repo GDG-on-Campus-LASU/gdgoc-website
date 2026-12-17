@@ -177,7 +177,7 @@
   padding: 0.4rem 0.45rem;
   background: var(--event-color);
   border: 2px solid var(--black);
-  box-shadow: 3px 3px 0 var(--black);
+  box-shadow: 0 3px 0 var(--black);
   color: var(--black);
   font-family: var(--font-heading);
   font-size: 0.72rem;
@@ -269,8 +269,7 @@
 }
 
 .eventBlock:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--black);
+  transform: translateY(-3px);
 }
 
 .eventBlockLabel {
@@ -306,7 +305,7 @@
   padding: 0.5rem 0.9rem;
   background: #fff;
   border: var(--outline);
-  box-shadow: 3px 3px 0 var(--black);
+  box-shadow: 0 3px 0 var(--black);
   font-family: var(--font-heading);
   font-size: 0.82rem;
   font-weight: 700;
@@ -408,7 +407,7 @@
   padding: 2.25rem 2rem 2rem;
   background: var(--gold-soft);
   border: var(--outline);
-  box-shadow: 6px 6px 0 var(--event-color), 12px 12px 0 var(--black);
+  box-shadow: 0 6px 0 var(--event-color), 0 12px 0 var(--black);
   color: var(--black);
 }
 
@@ -492,7 +491,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border: var(--outline);
-  box-shadow: 3px 3px 0 var(--black);
+  box-shadow: 0 3px 0 var(--black);
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
@@ -508,8 +507,7 @@
 
 .rsvpBtn:hover,
 .expandBtn:hover {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--black);
+  transform: translateY(-3px);
 }
 
 /* ── Responsive ── */
@@ -527,7 +525,7 @@
   .eventBlock {
     font-size: 0;
     padding: 0.3rem;
-    box-shadow: 2px 2px 0 var(--black);
+    box-shadow: 0 2px 0 var(--black);
   }
 
   .eventBlock.holiday,
@@ -547,6 +545,6 @@
 
   .popup {
     padding: 2rem 1.35rem 1.5rem;
-    box-shadow: 4px 4px 0 var(--event-color), 8px 8px 0 var(--black);
+    box-shadow: 0 4px 0 var(--event-color), 0 8px 0 var(--black);
   }
 }

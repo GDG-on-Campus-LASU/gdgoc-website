@@ -42,13 +42,12 @@
   padding: 2rem 1.9rem 1.75rem;
   background: var(--brick-tint, var(--cream-dark));
   border: var(--outline);
-  box-shadow: 6px 6px 0 var(--brick-color, var(--black)), 12px 12px 0 var(--black);
+  box-shadow: 0 6px 0 var(--brick-color, var(--black)), 0 12px 0 var(--black);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .brick:hover {
-  transform: translate(6px, 6px);
-  box-shadow: 3px 3px 0 var(--brick-color, var(--black)), 6px 6px 0 var(--black);
+  transform: translateY(-3px);
 }
 
 .brickOpen {
@@ -59,7 +58,7 @@
     #fff 12px,
     #fff 24px
   );
-  box-shadow: 4px 4px 0 var(--cream-dark), 8px 8px 0 var(--black);
+  box-shadow: 0 4px 0 var(--cream-dark), 0 8px 0 var(--black);
 }
 
 .brickTop {
@@ -129,13 +128,12 @@
   color: #fff;
   background: var(--black);
   border: var(--outline);
-  box-shadow: 3px 3px 0 var(--brick-color, var(--black));
+  box-shadow: 0 3px 0 var(--brick-color, var(--black));
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .joinLink:hover {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--brick-color, var(--black));
+  transform: translateY(-3px);
 }
 
 /* ── How it works ── */
@@ -204,7 +202,7 @@
   padding: 2.25rem;
   background: var(--black-card);
   border: var(--outline-width) solid #fff;
-  box-shadow: 8px 8px 0 var(--gold), 16px 16px 0 var(--google-blue);
+  box-shadow: 0 8px 0 var(--gold), 0 16px 0 var(--google-blue);
 }
 
 .howCardTitle {
@@ -248,7 +246,7 @@
   }
 
   .howCard {
-    box-shadow: 5px 5px 0 var(--gold), 10px 10px 0 var(--google-blue);
+    box-shadow: 0 5px 0 var(--gold), 0 10px 0 var(--google-blue);
   }
 }
 

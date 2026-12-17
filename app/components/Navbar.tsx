@@ -1,90 +1,76 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import styles from './Navbar.module.css';
 import GDGMark from './GDGMark';
+import { GDG_COMMUNITY_URL } from '../data/contact';
+
+/**
+ * The site navigation: one outlined pill on an ink plate.
+ *
+ * It sits in normal flow rather than fixed, so the landing page's hero
+ * begins immediately beneath it and nothing has to reserve space for it.
+ * The mobile menu is a native <details>, which means it opens before
+ * hydration and closes on Escape without any JS of ours.
+ */
+
+const navLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/tracks', label: 'Tracks' },
+  { href: '/events', label: 'Events' },
+  { href: '/team', label: 'Team' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/dp', label: 'DP Maker' },
+];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  /** Marks the current route, matching nested paths for everything but "/". */
+  const isCurrent = (href: string) =>
+    href === '/' ? pathname === '/' : pathname.startsWith(href);
 
-  /* The logo links home, so "Home" is not repeated here. */
-  const navLinks = [
-    { href: '/about', label: 'About' },
-    { href: '/communities', label: 'Communities' },
-    { href: '/events', label: 'Events' },
-    { href: '/blog', label: 'Blog' },
-    { href: '/dp', label: 'DP Maker' },
-    { href: '/team', label: 'Team' },
-  ];
+  const links = navLinks.map((link) => (
+    <Link
+      key={link.href}
+      href={link.href}
+      aria-current={isCurrent(link.href) ? 'page' : undefined}
+    >
+      {link.label}
+    </Link>
+  ));
 
   return (
-    <nav className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}>
-      <div className={styles.navContainer}>
-        {/* Logo */}
-        <Link href="/" className={styles.logo} aria-label="GDGOC LASU — home">
-          <GDGMark size={34} />
-          <span className={styles.logoText}>
-            <span className={styles.logoMain}>GDGOC</span>
-            <span className={styles.logoSub}>LASU</span>
+    <header className={styles.masthead}>
+      <nav className={styles.nav} aria-label="Main navigation">
+        <Link href="/" className={styles.brand} aria-label="GDGOC LASU — home">
+          <GDGMark size={44} />
+          <span>
+            GDGOC LASU
+            <span className={styles.brandSub}>
+              Google Developer Groups on Campus
+            </span>
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <div className={styles.navLinks}>
-          {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className={styles.link}>
-              {link.label}
-            </Link>
-          ))}
-        </div>
+        <div className={`${styles.navLinks} ${styles.desktopLinks}`}>{links}</div>
 
-        {/* CTA + Hamburger */}
-        <div className={styles.navActions}>
-          <Link href="/join" className={`btn-primary ${styles.joinBtn}`}>
-            Join Us
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M2 7H12M12 7L8 3M12 7L8 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
-          <button
-            className={`${styles.hamburger} ${menuOpen ? styles.hamburgerOpen : ''}`}
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={menuOpen}
-          >
-            <span /><span /><span />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      <div className={`${styles.mobileMenu} ${menuOpen ? styles.mobileMenuOpen : ''}`}>
-        {navLinks.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={styles.mobileLink}
-            onClick={() => setMenuOpen(false)}
-          >
-            {link.label}
-          </Link>
-        ))}
-        <Link
-          href="/join"
-          className={`btn-primary ${styles.mobileCta}`}
-          onClick={() => setMenuOpen(false)}
+        <a
+          className={styles.joinBtn}
+          href={GDG_COMMUNITY_URL}
+          target="_blank"
+          rel="noopener noreferrer"
         >
-          Join Us →
-        </Link>
-      </div>
-    </nav>
+          Join us
+        </a>
+
+        <details className={styles.mobileMenu}>
+          <summary>Menu</summary>
+          <div className={`${styles.navLinks} ${styles.mobileLinks}`}>{links}</div>
+        </details>
+      </nav>
+    </header>
   );
 }

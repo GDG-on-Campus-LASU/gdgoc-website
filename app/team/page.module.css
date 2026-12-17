@@ -60,16 +60,14 @@
 
 .filterTab:hover {
   background: var(--gold-soft);
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--black);
+  transform: translateY(-3px);
 }
 
 .activeTab,
 .activeTab:hover {
   background: var(--black);
   color: var(--cream);
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--gold);
+  transform: translateY(-3px);
 }
 
 .teamGrid {
@@ -85,14 +83,13 @@
   background: #fff;
   border: var(--outline);
   border-radius: var(--radius-lg);
-  box-shadow: 4px 4px 0 var(--card-accent), 8px 8px 0 var(--black);
+  box-shadow: 0 4px 0 var(--card-accent), 0 8px 0 var(--black);
   overflow: hidden;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .teamCard:hover {
-  transform: translate(4px, 4px);
-  box-shadow: 2px 2px 0 var(--card-accent), 4px 4px 0 var(--black);
+  transform: translateY(-3px);
 }
 
 .cardImageWrapper {
@@ -195,14 +192,13 @@
   background: #fff;
   border: 2px solid var(--black);
   border-radius: 0;
-  box-shadow: 2px 2px 0 var(--black);
+  box-shadow: 0 2px 0 var(--black);
   transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
 }
 
 .socialLink:hover {
   background: var(--card-accent, var(--google-blue));
-  transform: translate(2px, 2px);
-  box-shadow: 0 0 0 var(--black);
+  transform: translateY(-3px);
 }
 
 /* ── Join the team ── */
@@ -219,7 +215,7 @@
   background: var(--black-card);
   border: var(--outline-width) solid #fff;
   border-radius: var(--radius-xl);
-  box-shadow: 10px 10px 0 var(--gold);
+  box-shadow: 0 10px 0 var(--gold);
   padding: 3rem;
 }
 
@@ -253,7 +249,7 @@
   .joinCard {
     grid-template-columns: 1fr;
     padding: 2.25rem;
-    box-shadow: 6px 6px 0 var(--gold);
+    box-shadow: 0 6px 0 var(--gold);
   }
 }
 
@@ -370,8 +366,7 @@
 
 /* Press into the shadow, matching the site's buttons. */
 .tenureSelect:hover:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 var(--black);
+  transform: translateY(-3px);
 }
 
 .tenureSelect:disabled {

@@ -1,212 +1,233 @@
 /* ============================================================
-   Navbar Styles — floating outlined bar over the hero
+   Navbar — the poster pill
+   ============================================================
+   A single outlined pill sitting on a 5px ink plate, in normal
+   flow rather than fixed, so the hero starts right under it.
+   The pill carries its own paper background, which is what lets
+   it read the same way over the yellow landing page and over the
+   dark interior pages.
    ============================================================ */
 
-.navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 1000;
-  padding: 1.5rem 2rem;
-  transition: padding 0.35s ease;
+/* The band behind the pill is always paper. <body> is ink so the sticky
+   footer has something to sit against, and without a background of its
+   own the masthead let that ink show through as a black strip above
+   every page. Every page opens on a paper-coloured plate, so the band
+   matches whatever is directly beneath it. */
+.masthead {
+  position: relative;
+  z-index: 50;
+  padding: 28px var(--gutter) 0;
+  background: var(--paper);
+  font-family: var(--font-poster);
 }
 
-.navbar.scrolled {
-  padding: 0.75rem 2rem;
-}
-
-.navContainer {
+.nav {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  background-color: #fff;
-  border: var(--outline);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-hard-sm);
-  padding: 0.55rem 0.7rem 0.55rem 1.4rem;
-  transition: box-shadow 0.35s ease;
+  gap: 14px;
+  max-width: 1180px;
+  min-height: 68px;
+  margin: auto;
+  padding: 10px 12px 10px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 23px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 var(--ink);
+  color: var(--ink);
 }
 
-.navbar.scrolled .navContainer {
-  box-shadow: var(--shadow-hard);
-}
-
-/* ── Logo ── */
-.logo {
+/* ── Brand ── */
+.brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  flex-shrink: 0;
+  gap: 12px;
+  margin-right: auto;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.13;
 }
 
-.logoText {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.05;
+.brand svg {
+  flex: none;
+  width: 44px;
+  height: auto;
 }
 
-.logoMain {
-  font-family: var(--font-heading);
+.brandSub {
+  display: block;
+  color: #174ea6;
+  font-size: 12px;
   font-weight: 700;
-  font-size: 1rem;
-  color: var(--text-on-cream);
-  letter-spacing: -0.01em;
 }
 
-.logoSub {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: 0.62rem;
-  color: var(--text-on-cream-muted);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-/* ── Nav Links ── */
+/* ── Links ── */
 .navLinks {
   display: flex;
   align-items: center;
-  gap: 2.25rem;
+  gap: 3px;
 }
 
-.link {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: 0.9rem;
-  color: var(--text-on-cream);
-  transition: color 0.2s ease;
-  position: relative;
-  letter-spacing: 0.01em;
-}
-
-.link::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: var(--google-blue);
-  transition: width 0.25s ease;
-  border-radius: 0;
-}
-
-.link:hover::after {
-  width: 100%;
-}
-
-.link:hover {
-  color: var(--black);
-}
-
-/* ── Nav Actions ── */
-.navActions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
+.navLinks a,
 .joinBtn {
-  font-size: 0.88rem;
-  padding: 0.6rem 1.35rem;
-  background-color: var(--gold);
-  color: var(--black);
-  box-shadow: var(--shadow-hard-sm);
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 750;
+  white-space: nowrap;
 }
 
-/* ── Hamburger ── */
-.hamburger {
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  padding: 4px;
-  cursor: pointer;
-  background: none;
-  border: none;
+.navLinks a:hover,
+.navLinks a[aria-current='page'] {
+  border-color: var(--ink);
+  background: #fff;
 }
 
-.hamburger span {
-  display: block;
-  width: 24px;
-  height: 2px;
-  border-radius: 0;
-  background-color: var(--black);
-  transition: transform 0.3s ease, opacity 0.3s ease;
-  transform-origin: center;
+/* The one filled control in the bar: ink pill on a blue plate. */
+.joinBtn {
+  padding-inline: 20px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 3px 0 #4285f4;
 }
 
-.hamburgerOpen span:nth-child(1) {
-  transform: translateY(7px) rotate(45deg);
+.joinBtn:hover {
+  background: #353535;
 }
 
-.hamburgerOpen span:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-.hamburgerOpen span:nth-child(3) {
-  transform: translateY(-7px) rotate(-45deg);
-}
-
-/* ── Mobile Menu ── */
+/* ── Mobile disclosure ──
+   A <details> rather than JS state: it works before hydration and
+   closes on Escape for free. */
 .mobileMenu {
   display: none;
-  flex-direction: column;
-  gap: 0;
-  background-color: var(--cream);
-  padding: 0;
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-    padding 0.3s ease;
-  border-top: 1px solid rgba(0, 0, 0, 0.07);
 }
 
-.mobileMenuOpen {
-  max-height: 400px;
-  padding: 0.75rem 0 1.5rem;
+.mobileMenu summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 11px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  list-style: none;
+  cursor: pointer;
 }
 
-.mobileLink {
-  display: block;
-  padding: 0.9rem 2rem;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 1.05rem;
-  color: var(--black);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  transition: background-color 0.15s ease;
+.mobileMenu summary::-webkit-details-marker {
+  display: none;
 }
 
-.mobileLink:hover {
-  background-color: var(--cream-dark);
+.mobileMenu[open] summary {
+  background: var(--sun);
 }
 
-.mobileCta {
-  margin: 1rem 2rem 0;
-  text-align: center;
-  justify-content: center;
+.mobileMenu:not([open]) .mobileLinks {
+  display: none;
 }
 
 /* ── Responsive ── */
-@media (max-width: 768px) {
-  .navLinks {
-    display: none;
+@media (max-width: 1040px) {
+  .masthead {
+    padding: 18px 12px 0;
   }
 
-  .hamburger {
-    display: flex;
+  .nav {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 20px;
   }
 
-  .mobileMenu {
-    display: flex;
+  .brand {
+    gap: 8px;
+    font-size: clamp(12px, 3.5vw, 16px);
+  }
+
+  .brand svg {
+    width: 35px;
+  }
+
+  .brandSub {
+    font-size: 11px;
   }
 
   .joinBtn {
+    min-height: 44px;
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+
+  /* Links drop onto their own row under the brand. */
+  .desktopLinks {
+    order: 1;
+    width: 100%;
+    padding-top: 4px;
+    border-top: 1px solid var(--ink);
+    flex-wrap: wrap;
+  }
+
+  .navLinks a,
+  .navLinks a[aria-current='page'] {
+    min-height: 44px;
+    padding-inline: 9px;
+    border-color: transparent;
+    background: none;
+  }
+
+  .navLinks a:hover {
+    border-color: var(--ink);
+    background: #fff;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav {
+    position: relative;
+    flex-wrap: nowrap;
+    gap: 6px;
+    min-height: 62px;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .brandSub {
     display: none;
+  }
+
+  .brand svg {
+    width: 30px;
+  }
+
+  .desktopLinks {
+    display: none;
+  }
+
+  .mobileMenu {
+    display: block;
+  }
+
+  .mobileLinks {
+    position: absolute;
+    inset: calc(100% + 10px) 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    max-height: calc(100dvh - 100px);
+    padding: 8px;
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 8px 20px #1e1e1e22;
+    overflow: auto;
+    overscroll-behavior: contain;
   }
 }

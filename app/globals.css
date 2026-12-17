@@ -9,58 +9,97 @@
   --google-yellow: #FBBC05;
   --google-green: #34A853;
 
-  /* Surface Colors */
-  --cream: #FFF6DF;
-  --cream-dark: #F0EBE0;
-  --black: #0F0F0F;
-  --black-soft: #141414;
-  --black-card: #1A1A1A;
-  --black-border: rgba(255, 255, 255, 0.08);
+  /* ── Surfaces ──
+     These names date from the earlier "concrete" theme, which was dark
+     and square-edged. The whole site is now the poster theme instead, so
+     each one is re-pointed at its poster equivalent rather than renamed:
+     the ~600 call sites across the page stylesheets keep working, and
+     the theme is steered from here alone. `--cream` is the paper that
+     most pages sit on; `--black` is ink, which is near-black rather than
+     black so outlines read as drawn rather than printed. */
+  --cream: #FFFCF4;
+  --cream-dark: #F6EFDC;
+  --black: #1E1E1E;
+  --black-soft: #262626;
+  --black-card: #2A2A2A;
+  --black-border: rgba(255, 255, 255, 0.14);
 
-  /* Accent + Tints */
-  --gold: #F6B51E;
+  /* Accent + Tints. The tints already match the poster pastels, so the
+     interior pages' coloured cards needed no change. */
+  --gold: #FFD427;
   --gold-soft: #FFE7A5;
   --tint-blue: #C3ECF6;
   --tint-green: #CCF6C5;
   --tint-red: #F8D8D8;
   --tint-yellow: #FDE293;
 
-  /* Graphic treatment — concrete surfaces, ink outlines, solid offset plates.
-     Nothing here uses blur: a shadow is a stacked plate, not a glow. */
-  --outline-width: 2.5px;
+  /* ── Graphic treatment ──
+     Flat pastel plates with 2px ink outlines. Depth is an offset plate
+     dropped straight down — never diagonally, never blurred — which is
+     what keeps a card reading as paper lying on paper rather than as a
+     box floating above it. */
+  --outline-width: 2px;
   --outline: var(--outline-width) solid var(--black);
-  --shadow-hard: 6px 6px 0 var(--black);
-  --shadow-hard-sm: 4px 4px 0 var(--black);
-  --shadow-hard-lg: 10px 10px 0 var(--black);
+  --shadow-hard: 0 5px 0 var(--black);
+  --shadow-hard-sm: 0 3px 0 var(--black);
+  --shadow-hard-lg: 0 8px 0 var(--black);
 
   /* Double-shaded: a coloured plate, then an ink plate behind it. Set --shade
      on the element to pick the colour layer. */
   --shade: var(--google-blue);
-  --shadow-double-sm: 4px 4px 0 var(--shade), 8px 8px 0 var(--black);
-  --shadow-double: 6px 6px 0 var(--shade), 12px 12px 0 var(--black);
-  --shadow-double-lg: 9px 9px 0 var(--shade), 18px 18px 0 var(--black);
+  --shadow-double-sm: 0 3px 0 var(--shade), 0 6px 0 var(--black);
+  --shadow-double: 0 5px 0 var(--shade), 0 10px 0 var(--black);
+  --shadow-double-lg: 0 8px 0 var(--shade), 0 15px 0 var(--black);
+
+  /* A soft lift, for cards that sit on a coloured plate rather than on
+     paper. The one place the theme allows a blurred shadow. */
+  --shadow-lift: 0 5px 10px rgba(54, 43, 24, 0.1);
 
   /* Text */
-  --text-on-cream: #0F0F0F;
-  --text-on-cream-muted: #6B6860;
+  --text-on-cream: #1E1E1E;
+  --text-on-cream-muted: #645E50;
   --text-on-dark: #FFFFFF;
-  --text-on-dark-muted: #9A9A9A;
+  --text-on-dark-muted: #B4B0A6;
+
+  /* ── Poster palette ──────────────────────────────────────────
+     The landing page is built as a paper poster: flat pastel plates,
+     2px ink outlines, no gradients and no blur. `--ink` is the only
+     dark value — everything else is a tint that stays legible with
+     ink text on top. Keep these separate from the Google brand hues
+     above: those are for logo artwork, these are for surfaces. */
+  --ink: #1E1E1E;
+  --paper: #FFE7A5;
+  --paper-warm: #FFFCF4;
+  --poster-blue: #C3ECF6;
+  --poster-pink: #F8D8D8;
+  --poster-green: #CCF6C5;
+  --poster-periwinkle: #A8C7FA;
+  --sun: #FFD427;
+
+  /* Horizontal page inset. Every poster section pads by this, so the
+     content column lines up from the nav down to the footer. */
+  --gutter: clamp(20px, 4vw, 72px);
 
   /* Fonts */
-  --font-heading: var(--font-space-grotesk), 'Space Grotesk', sans-serif;
-  --font-body: var(--font-inter), 'Inter', sans-serif;
+  /* One typeface across the site. Figtree carries both roles: display
+     weights of 850-900 for headings, 550 for body copy. Space Grotesk
+     and Inter are still loaded by the layout and still reachable here if
+     a page wants to go back to two voices. */
+  --font-heading: var(--font-figtree), 'Figtree', sans-serif;
+  --font-body: var(--font-figtree), 'Figtree', sans-serif;
+  --font-poster: var(--font-figtree), 'Figtree', sans-serif;
 
   /* Spacing */
   --section-padding: 7rem 0;
 
-  /* Radii — the concrete theme is square-edged, so these are all 0. They stay
-     as named tokens so call sites never change; soften the theme by raising
-     the numbers here and nowhere else. */
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-pill: 0;
+  /* Radii. The poster theme rounds everything: cut-paper corners, not
+     printed boxes. Raising or lowering the theme's softness is done here
+     and nowhere else. */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
 }
 
 /* ============================================================
@@ -91,6 +130,23 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* The footer is sticky and sits *behind* the page, so the content
+   scrolls off to reveal it. That only works if every <main> is opaque
+   and stacked above it. This is an element selector, so any page's
+   own `.main` class still wins on colour — the landing page sets paper,
+   and pages that set nothing fall back to the body's black. */
+main {
+  position: relative;
+  z-index: 1;
+  background-color: var(--cream);
+  /* The page is a sheet of paper lying over the footer, so its bottom
+     corners are cut. `clip` rather than `hidden` keeps the corners from
+     turning <main> into a scroll container, which would break the
+     scroll-driven animations inside it. */
+  border-radius: 0 0 clamp(35px, 5vw, 82px) clamp(35px, 5vw, 82px);
+  overflow: clip;
 }
 
 button {
@@ -134,39 +190,45 @@ svg {
 
 /* ============================================================
    Button System
+   ============================================================
+   `.btn-*` and `.poster-button` are now the same control, kept as two
+   names because the interior pages call the first and the landing page
+   the second. A button is a tall ink pill that lifts 3px and turns sun
+   yellow on hover. The earlier theme pressed buttons diagonally down
+   into an offset plate; the poster theme lifts them instead, so the
+   whole site now shares one motion.
    ============================================================ */
 .btn-primary,
 .btn-primary-cream,
 .btn-outline {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.9rem 1.85rem;
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  font-size: 0.95rem;
-  font-family: var(--font-heading);
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  text-transform: uppercase;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 56px;
+  padding: 0.8rem clamp(1.4rem, 2.4vw, 2.2rem);
   border: var(--outline);
-  box-shadow: 3px 3px 0 var(--black);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
 }
 
-/* Press into the shadow instead of floating above it. */
 .btn-primary:hover,
 .btn-primary-cream:hover,
 .btn-outline:hover {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--black);
+  transform: translateY(-3px);
 }
 
 .btn-primary:active,
 .btn-primary-cream:active,
 .btn-outline:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--black);
+  transform: translateY(0);
 }
 
 .btn-primary {
@@ -174,42 +236,74 @@ svg {
   color: var(--text-on-dark);
 }
 
-.btn-primary-cream {
-  background-color: var(--cream);
-  color: var(--text-on-cream);
+.btn-primary:hover {
+  background-color: var(--gold);
+  color: var(--black);
 }
 
+/* The filled control for ink surfaces, where a black pill vanishes. */
+.btn-primary-cream {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: var(--black);
+}
+
+.btn-primary-cream:hover {
+  background-color: #fff;
+  border-color: #fff;
+}
+
+/* The quieter of two side-by-side actions. */
 .btn-outline {
   background-color: #fff;
   color: var(--text-on-cream);
 }
 
-/* On dark sections the offset shadow has to read against black.
-   `.on-dark` applies the same treatment to a dark card that sits inside an
-   otherwise light section. */
+.btn-outline:hover {
+  background-color: var(--gold);
+}
+
+/* On an ink section a white pill is the readable one, and the ink
+   primary has to invert or it disappears into the background.
+   `.on-dark` does the same for a dark card inside a light section. */
 .section-dark .btn-primary,
-.section-dark .btn-primary-cream,
-.section-dark .btn-outline,
-.on-dark .btn-primary,
-.on-dark .btn-primary-cream,
-.on-dark .btn-outline {
-  border-color: #fff;
-  box-shadow: 3px 3px 0 #fff;
+.on-dark .btn-primary {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: var(--black);
 }
 
 .section-dark .btn-primary:hover,
-.section-dark .btn-primary-cream:hover,
-.section-dark .btn-outline:hover,
-.on-dark .btn-primary:hover,
-.on-dark .btn-primary-cream:hover,
-.on-dark .btn-outline:hover {
-  box-shadow: 0 0 0 #fff;
+.on-dark .btn-primary:hover {
+  background-color: #fff;
+  border-color: #fff;
 }
 
-/* A solid-black primary disappears on a dark card — invert it there. */
-.on-dark .btn-primary {
-  background-color: var(--gold);
-  color: var(--black);
+.section-dark .btn-outline,
+.on-dark .btn-outline {
+  background-color: transparent;
+  border-color: #fff;
+  color: #fff;
+}
+
+.section-dark .btn-outline:hover,
+.on-dark .btn-outline:hover {
+  background-color: transparent;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .btn-primary,
+  .btn-primary-cream,
+  .btn-outline,
+  .btn-primary:hover,
+  .btn-primary-cream:hover,
+  .btn-outline:hover {
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ============================================================
@@ -356,4 +450,72 @@ svg {
 
 .stagger-6 {
   transition-delay: 0.6s;
+}
+/* ============================================================
+   Poster Button System
+   ============================================================
+   The landing page, the pill navbar and the footer all share these.
+   A poster button is a tall ink pill that lifts 3px and turns sun
+   yellow on hover — no offset plate, unlike `.btn-primary` above.
+   The two systems coexist: `.btn-*` belongs to the concrete theme
+   used by the interior pages, `.poster-button` to the landing page.
+   ============================================================ */
+.poster-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 12px clamp(24px, 2.9vw, 42px);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-poster);
+  font-size: clamp(16px, 1.4vw, 21px);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.poster-button:hover {
+  background: var(--sun);
+  color: var(--ink);
+  transform: translateY(-3px);
+}
+
+/* Sun-filled: for use on ink surfaces, where a black pill vanishes. */
+.poster-button-sun {
+  background: var(--sun);
+  border-color: var(--sun);
+  color: var(--ink);
+}
+
+.poster-button-sun:hover {
+  background: #fff;
+  border-color: #fff;
+}
+
+/* Outlined: the quieter of two side-by-side actions on ink. */
+.poster-button-outline {
+  background: transparent;
+  border-color: #fff;
+  color: #fff;
+}
+
+.poster-button-outline:hover {
+  background: transparent;
+  border-color: var(--sun);
+  color: var(--sun);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .poster-button,
+  .poster-button:hover {
+    transform: none;
+    transition: none;
+  }
 }

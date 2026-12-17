@@ -29,11 +29,11 @@ export const accents = [
   { id: 'red', label: 'Red', value: '#EA4335' },
   { id: 'yellow', label: 'Yellow', value: '#FBBC05' },
   { id: 'green', label: 'Green', value: '#34A853' },
-  { id: 'ink', label: 'Ink', value: '#0F0F0F' },
+  { id: 'ink', label: 'Ink', value: '#1E1E1E' },
 ];
 
-const INK = '#0F0F0F';
-const CREAM = '#FFF6DF';
+const INK = '#1E1E1E';
+const CREAM = '#FFFCF4';
 const GOOGLE = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
 
 /** Text colour that stays readable on a given accent. */
@@ -71,7 +71,7 @@ function drawPhotoPlaceholder(
   h: number,
 ) {
   ctx.save();
-  ctx.fillStyle = '#E8E2D4';
+  ctx.fillStyle = '#EFE7D3';
   ctx.fillRect(x, y, w, h);
 
   ctx.strokeStyle = 'rgba(15,15,15,0.35)';
@@ -91,7 +91,9 @@ function drawPhotoPlaceholder(
   ctx.restore();
 }
 
-/** The GDG mark — four strokes, same geometry as components/GDGMark.tsx. */
+/** The GDG mark, drawn as four strokes. A simplified stand-in for the
+    filled chevrons in components/GDGMark.tsx: stroking is far less code
+    on a canvas, and at DP sizes the two read the same. */
 function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, width: number) {
   const s = width / 100;
   const strokes: [string, number, number, number, number][] = [
@@ -123,10 +125,10 @@ function fitText(
   minSize = 24,
 ) {
   let size = startSize;
-  ctx.font = `${weight} ${size}px "Space Grotesk", sans-serif`;
+  ctx.font = `${weight} ${size}px "Figtree", sans-serif`;
   while (ctx.measureText(text).width > maxWidth && size > minSize) {
     size -= 2;
-    ctx.font = `${weight} ${size}px "Space Grotesk", sans-serif`;
+    ctx.font = `${weight} ${size}px "Figtree", sans-serif`;
   }
   return size;
 }
@@ -166,7 +168,7 @@ function drawWatermark(ctx: CanvasRenderingContext2D, color: string) {
   ctx.fillStyle = color;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
-  ctx.font = `700 ${S * 0.027}px "Space Grotesk", sans-serif`;
+  ctx.font = `700 ${S * 0.027}px "Figtree", sans-serif`;
   ctx.fillText('GDG ON CAMPUS · LASU', S * 0.5, y + markHeight + S * 0.016);
   ctx.textBaseline = 'alphabetic';
 }
@@ -218,7 +220,7 @@ export function drawDp(ctx: CanvasRenderingContext2D, opts: DpOptions) {
     ctx.fillText(displayName, S / 2, panelY + panelH * 0.46 + nameSize * 0.34);
 
     if (displayRole) {
-      ctx.fillStyle = accent === '#0F0F0F' ? '#4285F4' : accent;
+      ctx.fillStyle = accent === INK ? '#4285F4' : accent;
       const roleSize = fitText(ctx, displayRole.toUpperCase(), S - pad * 2 - S * 0.09, S * 0.034, '700');
       ctx.fillText(displayRole.toUpperCase(), S / 2, panelY + panelH * 0.82 + roleSize * 0.1);
     }
@@ -266,7 +268,7 @@ export function drawDp(ctx: CanvasRenderingContext2D, opts: DpOptions) {
 
     if (displayRole) {
       const label = displayRole.toUpperCase();
-      ctx.font = `700 ${S * 0.032}px "Space Grotesk", sans-serif`;
+      ctx.font = `700 ${S * 0.032}px "Figtree", sans-serif`;
       const tw = ctx.measureText(label).width;
       const chipW = tw + S * 0.07;
       const chipH = S * 0.062;
@@ -274,7 +276,7 @@ export function drawDp(ctx: CanvasRenderingContext2D, opts: DpOptions) {
       const chipY = S * 0.665;
       platedRect(ctx, chipX, chipY, chipW, chipH, accent, INK, S * 0.009);
       ctx.fillStyle = contrastOn(accent);
-      ctx.font = `700 ${S * 0.032}px "Space Grotesk", sans-serif`;
+      ctx.font = `700 ${S * 0.032}px "Figtree", sans-serif`;
       ctx.fillText(label, cx, chipY + chipH * 0.68);
     }
 
@@ -320,7 +322,7 @@ export function drawDp(ctx: CanvasRenderingContext2D, opts: DpOptions) {
 
   if (displayRole) {
     const label = displayRole.toUpperCase();
-    ctx.font = `700 ${S * 0.031}px "Space Grotesk", sans-serif`;
+    ctx.font = `700 ${S * 0.031}px "Figtree", sans-serif`;
     const tw = ctx.measureText(label).width;
     const chipW = tw + S * 0.062;
     const chipH = S * 0.058;
@@ -331,7 +333,7 @@ export function drawDp(ctx: CanvasRenderingContext2D, opts: DpOptions) {
     ctx.lineWidth = S * 0.006;
     ctx.strokeRect(pad, chipY, chipW, chipH);
     ctx.fillStyle = contrastOn(accent);
-    ctx.font = `700 ${S * 0.031}px "Space Grotesk", sans-serif`;
+    ctx.font = `700 ${S * 0.031}px "Figtree", sans-serif`;
     ctx.fillText(label, pad + S * 0.031, chipY + chipH * 0.68);
 
     if (displayTagline) {

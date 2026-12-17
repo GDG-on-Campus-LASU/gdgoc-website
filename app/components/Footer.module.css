@@ -1,164 +1,355 @@
 /* ============================================================
-   Footer Styles
+   Footer — the closing poster
+   ============================================================
+   Sticks to the bottom of the viewport and sits behind the page,
+   so scrolling to the end peels the content away to reveal it.
+   globals.css keeps every <main> opaque and on a higher layer,
+   which is what makes that work.
    ============================================================ */
 
 .footer {
-  background-color: var(--black);
-  color: var(--text-on-dark);
-  border-top: 1px solid var(--black-border);
+  position: sticky;
+  bottom: 0;
+  min-height: min(850px, 100svh);
+  padding: clamp(64px, 7.5vw, 116px) var(--gutter) 18px;
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--font-poster);
+  overflow: clip;
 }
 
-.footerGrid {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 3rem;
-  padding: 5rem 2rem 4rem;
+.inner {
+  position: relative;
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
 }
 
-/* Brand Column */
-.brand {}
-
-.logoRow {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
+.footer :focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 3px;
 }
 
-.logoMain {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--cream);
-  letter-spacing: -0.02em;
+.heading {
+  position: relative;
+  margin: 0;
+  font-size: clamp(41px, 5.7vw, 87px);
+  font-weight: 900;
   line-height: 1.1;
+  letter-spacing: -0.04em;
 }
 
-.logoSub {
-  font-family: var(--font-heading);
-  font-weight: 500;
-  font-size: 0.7rem;
-  color: var(--text-on-dark-muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.intro {
+  position: relative;
+  max-width: 53ch;
+  margin: 22px 0 40px;
+  font-size: clamp(17px, 1.55vw, 22px);
+  font-weight: 550;
+  line-height: 1.6;
 }
 
-.brandDesc {
-  font-size: 0.9rem;
-  color: var(--text-on-dark-muted);
-  line-height: 1.7;
-  max-width: 280px;
-  margin-bottom: 1.5rem;
+.actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ── Sticker shower ──
+   Scattered badges in the top-right corner. Positions are per-child
+   below rather than random, so the arrangement is the same every
+   visit and can be tuned by hand. Sizes are in `cqw` so the cluster
+   scales with its own box, not the viewport.
+   ──────────────────────────────────────────────────────────── */
+.art {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 33%;
+  height: clamp(185px, 21vw, 300px);
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.sticker {
+  --tilt: -15deg;
+  --lag: 0s;
+  --x: 50%;
+  --y: 50%;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  place-items: center;
+  width: 17cqw;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  translate: -50% -50%;
+  transform: rotate(var(--tilt));
+  /* Held back until the drop starts. Without this the cluster is sitting
+     in place by the time the footer is uncovered, so the animation reads
+     as a pop-then-jump-up rather than a fall. `visibility` rather than
+     `opacity` so there is nothing to fade and nothing to composite. */
+  visibility: hidden;
+}
+
+.dropped .sticker {
+  visibility: visible;
+}
+
+.sticker svg {
+  width: 61%;
+  height: auto;
+}
+
+.sticker:nth-child(1) {
+  --x: 11%;
+  --y: 23%;
+}
+
+.sticker:nth-child(2) {
+  --x: 89%;
+  --y: 31%;
+  --tilt: 17deg;
+  --lag: 0.15s;
+  background: var(--poster-blue);
+}
+
+/* The wide white lozenge the GDG mark sits in. */
+.sticker:nth-child(3) {
+  --x: 14%;
+  --y: 71%;
+  --tilt: -11deg;
+  --lag: 75ms;
+  width: 23cqw;
+  aspect-ratio: 1.7;
+  border-radius: 999px;
+  background: #fff;
+}
+
+/* The one word sticker. */
+.sticker:nth-child(4) {
+  --x: 69%;
+  --y: 83%;
+  --tilt: 8deg;
+  --lag: 0.36s;
+  width: auto;
+  aspect-ratio: auto;
+  padding: 0.42em 0.78em;
+  border-radius: 999px;
+  background: var(--poster-green);
+  font-size: 6cqw;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.sticker:nth-child(5) {
+  --x: 64%;
+  --y: 22%;
+  --tilt: 22deg;
+  --lag: 0.215s;
+  background: var(--poster-pink);
+}
+
+.sticker:nth-child(6) {
+  --x: 43%;
+  --y: 37%;
+  --tilt: 13deg;
+  --lag: 0.29s;
+  width: 14cqw;
+  background: var(--poster-green);
+}
+
+.sticker:nth-child(7) {
+  --x: 37%;
+  --y: 79%;
+  --tilt: -24deg;
+  --lag: 0.125s;
+  width: 14cqw;
+  background: var(--poster-pink);
+}
+
+.sticker:nth-child(8) {
+  --x: 91%;
+  --y: 66%;
+  --tilt: -12deg;
+  --lag: 0.31s;
+  width: 14cqw;
+}
+
+.sticker:nth-child(9) {
+  --x: 29%;
+  --y: 12%;
+  --tilt: -12deg;
+  --lag: 0.24s;
+  width: 14cqw;
+  background: var(--poster-blue);
+}
+
+/* Each sticker is flung in from above and bounces twice before
+   settling at its own tilt. Staggered by `--lag`, and only once the
+   footer has actually been scrolled to. */
+.dropped .sticker {
+  animation: stickerDrop 0.85s var(--lag) both;
+}
+
+@keyframes stickerDrop {
+  0% {
+    transform: translateY(-48svh) rotate(calc(var(--tilt) - 125deg));
+    animation-timing-function: cubic-bezier(0.55, 0.04, 0.8, 0.55);
+  }
+
+  54% {
+    transform: translateY(0) rotate(calc(var(--tilt) + 24deg));
+    animation-timing-function: ease-out;
+  }
+
+  70% {
+    transform: translateY(-32px) rotate(calc(var(--tilt) - 12deg));
+    animation-timing-function: ease-in;
+  }
+
+  85% {
+    transform: translateY(0) rotate(calc(var(--tilt) + 6deg));
+    animation-timing-function: ease-out;
+  }
+
+  93% {
+    transform: translateY(-7px) rotate(calc(var(--tilt) - 3deg));
+  }
+
+  100% {
+    transform: rotate(var(--tilt));
+  }
+}
+
+/* ── Link row ── */
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(16px, 3vw, 42px);
+  margin-top: clamp(76px, 12vw, 190px);
+  padding: 18px 0 24px;
+  border-top: 1px solid #777;
+  font-weight: 700;
+}
+
+.bottom a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .socialRow {
   display: flex;
-  gap: 0.75rem;
+  gap: 10px;
+  margin-left: auto;
 }
 
 .socialIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   width: 38px;
   height: 38px;
+  border: 2px solid #fff;
   border-radius: 50%;
-  border: 1px solid var(--black-border);
-  color: var(--text-on-dark-muted);
-  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .socialIcon:hover {
-  color: var(--cream);
-  border-color: rgba(255, 255, 255, 0.25);
-  background-color: var(--black-card);
+  border-color: var(--sun);
+  background: var(--sun);
+  color: var(--ink);
 }
 
-/* Link Columns */
-.linksCol {}
-
-.colTitle {
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-on-dark-muted);
-  margin-bottom: 1.25rem;
+/* ── The word ──
+   Set as large as the line allows and faded out downward, so it reads
+   as a printed edge rather than a headline. Decorative only; the real
+   wordmark is in the navbar.
+   ──────────────────────────────────────────────────────────── */
+.word {
+  color: var(--paper);
+  font-size: clamp(55px, 14.6vw, 250px);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  text-align: center;
+  white-space: nowrap;
+  mask-image: linear-gradient(#000 24%, transparent 100%);
+  -webkit-mask-image: linear-gradient(#000 24%, transparent 100%);
 }
 
-.linkList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+.caption {
+  margin: 12px 0 0;
+  color: #e0e0e0;
+  font-size: 14px;
+  text-align: center;
 }
 
-.linkList a {
-  font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.65);
-  transition: color 0.2s ease;
-}
+/* ── Responsive ── */
+@media (min-width: 681px) and (max-width: 920px) {
 
-.linkList a:hover {
-  color: var(--cream);
-}
-
-/* Bottom Bar */
-.bottomBar {
-  border-top: 1px solid var(--black-border);
-  padding: 1.25rem 0;
-}
-
-.bottomContent {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.bottomContent p {
-  font-size: 0.82rem;
-  color: var(--text-on-dark-muted);
-}
-
-.bottomLinks {
-  display: flex;
-  gap: 1.5rem;
-}
-
-.bottomLinks a {
-  font-size: 0.82rem;
-  color: var(--text-on-dark-muted);
-  transition: color 0.2s ease;
-}
-
-.bottomLinks a:hover {
-  color: var(--cream);
-}
-
-/* Responsive */
-@media (max-width: 900px) {
-  .footerGrid {
-    grid-template-columns: 1fr 1fr;
-    gap: 2.5rem;
-  }
-
-  .brand {
-    grid-column: 1 / -1;
+  .heading,
+  .intro {
+    max-width: 63%;
   }
 }
 
-@media (max-width: 550px) {
-  .footerGrid {
-    grid-template-columns: 1fr;
-    padding: 3rem 2rem;
+@media (max-width: 680px) {
+  .footer {
+    position: relative;
+    min-height: 0;
   }
 
-  .bottomContent {
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
+  /* Out of the corner and into the flow, above the heading. */
+  .art {
+    position: relative;
+    width: min(100%, 310px);
+    height: 140px;
+    margin: 0 0 24px auto;
+  }
+
+  .word {
+    font-size: clamp(40px, 13.2vw, 96px);
+  }
+
+  .bottom {
+    row-gap: 0;
+    padding-block: 8px 18px;
+  }
+
+  .bottom a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .socialRow {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .actions a {
+    width: 100%;
+  }
+}
+
+/* A short landscape viewport has no room to reveal a sticky footer. */
+@media (max-height: 560px) and (max-width: 1100px) {
+  .footer {
+    position: relative;
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer {
+    position: relative;
+  }
+
+  .dropped .sticker {
+    animation: none;
   }
 }

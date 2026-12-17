@@ -56,13 +56,12 @@
   background: #fff;
   border: var(--outline);
   border-radius: var(--radius-lg);
-  box-shadow: 4px 4px 0 var(--step-color), 8px 8px 0 var(--black);
+  box-shadow: 0 4px 0 var(--step-color), 0 8px 0 var(--black);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .stepCard:hover {
-  transform: translate(4px, 4px);
-  box-shadow: 2px 2px 0 var(--step-color), 8px 8px 0 var(--black);
+  transform: translateY(-3px);
 }
 
 .stepNumber {
@@ -146,7 +145,7 @@
   background: var(--black-card);
   border: var(--outline-width) solid #fff;
   border-radius: var(--radius-xl);
-  box-shadow: 10px 10px 0 var(--gold);
+  box-shadow: 0 10px 0 var(--gold);
 }
 
 .includedList li {
@@ -167,7 +166,7 @@
 /* ── Myths ── */
 .mythsSection {
   padding: 6rem 0;
-  background-color: var(--gold-soft);
+  background-color: var(--tint-red);
   color: var(--text-on-cream);
   border-bottom: var(--outline);
 }
@@ -221,7 +220,7 @@
   color: #fff;
   border: var(--outline);
   border-radius: var(--radius-xl);
-  box-shadow: 12px 12px 0 var(--gold);
+  box-shadow: 0 12px 0 var(--gold);
 }
 
 .ctaSparkle {
@@ -298,11 +297,11 @@
 
   .includedList {
     padding: 1.6rem;
-    box-shadow: 6px 6px 0 var(--gold);
+    box-shadow: 0 6px 0 var(--gold);
   }
 
   .ctaCard {
     padding: 2.25rem 1.5rem;
-    box-shadow: 6px 6px 0 var(--gold);
+    box-shadow: 0 6px 0 var(--gold);
   }
 }

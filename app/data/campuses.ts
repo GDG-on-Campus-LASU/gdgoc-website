@@ -2,8 +2,10 @@
  * The three LASU campuses our chapter runs across.
  *
  * Edit the blurbs and highlights here — the landing page section reads from
- * this list, and `leadName` is matched against `name` in ./team.ts so each
- * campus lead's photo lives in exactly one place.
+ * this list, and `leadName` is matched against the committee served by the
+ * content API, so each campus lead's name and photo live in exactly one
+ * place. These pins go stale when the chapter changes hands: check them
+ * against /team each new tenure.
  */
 export interface Campus {
   id: string;
@@ -15,6 +17,11 @@ export interface Campus {
   highlights: string[];
   color: string;
   tint: string;
+  /**
+   * The lead's name as the API spells it. Middle names are tolerated — the
+   * match needs every word here to appear in the API's name, not an exact
+   * string — so `Hasbiyallah Oyebo` still finds `Hasbiyallah Mojisola Oyebo`.
+   */
   leadName: string;
 }
 
@@ -28,7 +35,7 @@ export const campuses: Campus[] = [
     highlights: ['Workshops & study jams', 'Speaker sessions'],
     color: 'var(--google-blue)',
     tint: 'var(--tint-blue)',
-    leadName: 'Oluwasegun Ojo',
+    leadName: 'Hasbiyallah Oyebo',
   },
   {
     id: 'epe',
@@ -39,7 +46,7 @@ export const campuses: Campus[] = [
     highlights: ['Local study groups', 'Hybrid access to every track'],
     color: 'var(--google-red)',
     tint: 'var(--tint-red)',
-    leadName: 'Abdulmuiz Najeemdeen',
+    leadName: 'Abdullah Bolarinwa Olateju',
   },
   {
     id: 'ikeja',
@@ -50,6 +57,6 @@ export const campuses: Campus[] = [
     highlights: ['Meetups & check-ins', 'Project accountability'],
     color: 'var(--google-green)',
     tint: 'var(--tint-green)',
-    leadName: 'Akinwale Olamitunji',
+    leadName: 'Mustapha Yusuf',
   },
 ];

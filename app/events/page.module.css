@@ -219,7 +219,7 @@
 .formatCard {
   background: var(--black-card);
   border: var(--outline-width) solid var(--format-color);
-  box-shadow: 6px 6px 0 var(--format-color);
+  box-shadow: 0 6px 0 var(--format-color);
   border-radius: var(--radius-lg);
   padding: 1.9rem 1.6rem;
 }
@@ -241,7 +241,7 @@
 /* ── Gallery ── */
 .gallerySection {
   padding: 5.5rem 0 6.5rem;
-  background-color: var(--gold-soft);
+  background-color: var(--tint-green);
   color: var(--text-on-cream);
   border-top: var(--outline);
 }

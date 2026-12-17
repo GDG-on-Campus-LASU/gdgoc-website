@@ -1,7 +1,29 @@
+'use client';
+
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import styles from './Footer.module.css';
 import GDGMark from './GDGMark';
+import {
+  Arches,
+  Asterisk,
+  CloudMark,
+  CodeMark,
+  Globe,
+  PeopleMark,
+  WindowMark,
+} from './Doodles';
 import { GDG_COMMUNITY_URL, activeSocials } from '../data/contact';
+
+/**
+ * The closing poster.
+ *
+ * Sticky at the bottom of the viewport, behind the page, so the last
+ * scroll peels the content away to reveal it. The sticker cluster is
+ * flung in once — the drop is triggered by an IntersectionObserver
+ * rather than on mount, so it is not already over by the time anyone
+ * scrolls down to see it.
+ */
 
 const TwitterIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -28,26 +50,154 @@ const socialIcons: Record<string, () => React.ReactElement> = {
   instagram: InstagramIcon,
 };
 
+/** Where each link in the bottom row goes. */
+const footerLinks = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/tracks', label: 'Tracks' },
+  { href: '/events', label: 'Events' },
+  { href: '/team', label: 'Team' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/dp', label: 'DP generator' },
+  { href: '/contact', label: 'Contact' },
+];
+
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
+  const artRef = useRef<HTMLDivElement>(null);
+  const [dropped, setDropped] = useState(false);
+
+  /**
+   * Fires the sticker drop once the cluster is genuinely on screen.
+   *
+   * Two things make this harder than an IntersectionObserver call.
+   *
+   * First, the footer is sticky to the bottom of the viewport, so it is
+   * *geometrically* on screen from the first paint and hidden only
+   * because <main> is painted over it. An observer reports it visible
+   * immediately, and the drop would be over before anyone scrolled down.
+   *
+   * Second, a bottom-pinned footer is uncovered from its bottom edge
+   * upward: the gap <main> leaves behind grows up from the foot of the
+   * viewport. In content terms that means the big wordmark surfaces
+   * first and this cluster — which sits at the footer's top — surfaces
+   * last. So "a third of the footer is showing" is the wrong cue; it
+   * fires while the stickers are still behind <main>.
+   *
+   * What is left is to measure the cluster directly: it drops once any
+   * of it is inside the viewport and clear of <main>. That holds on
+   * narrow screens too, where the footer is static rather than sticky.
+   * A scrolled-to-the-end backstop covers the cases where the cluster
+   * never fully clears, so the drop cannot be skipped altogether.
+   */
+  useEffect(() => {
+    if (dropped) return;
+
+    const main = document.querySelector('main');
+    const art = artRef.current;
+
+    // Nothing to measure against. The stickers are hidden until `.dropped`
+    // lands, so bail out by dropping them on the next frame — an empty
+    // corner would be worse than an animation nobody asked for.
+    if (!main || !art) {
+      const id = requestAnimationFrame(() => setDropped(true));
+      return () => cancelAnimationFrame(id);
+    }
+
+    let frame = 0;
+
+    const check = () => {
+      frame = 0;
+
+      const cluster = art.getBoundingClientRect();
+      const mainBottom = main.getBoundingClientRect().bottom;
+
+      // Any part of the cluster clear of <main> and inside the viewport.
+      // Testing the bottom edge rather than the midpoint matters when the
+      // footer outgrows the viewport: the cluster is then clipped at the
+      // top, and a midpoint test would never come true.
+      const uncovered =
+        cluster.bottom > 0 &&
+        cluster.top < window.innerHeight &&
+        mainBottom <= cluster.bottom;
+
+      // Backstop. If the cluster somehow never clears <main> — a footer
+      // far taller than the viewport, an interior page with a short
+      // <main> — the drop still plays once the page has nowhere left to
+      // scroll, instead of silently never running.
+      const doc = document.documentElement;
+      const atEnd =
+        window.scrollY + window.innerHeight >= doc.scrollHeight - 120;
+
+      if (uncovered || atEnd) setDropped(true);
+    };
+
+    // Coalesce scroll bursts into one measurement per frame.
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+
+    // Covers a reload partway down the page, where no scroll event fires.
+    check();
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [dropped]);
+
   const socials = activeSocials();
 
   return (
-    <footer className={styles.footer}>
-      <div className={`container ${styles.footerGrid}`}>
-        {/* Brand */}
-        <div className={styles.brand}>
-          <div className={styles.logoRow}>
-            <GDGMark size={32} />
-            <div>
-              <div className={styles.logoMain}>GDGOC</div>
-              <div className={styles.logoSub}>LASU</div>
-            </div>
-          </div>
-          <p className={styles.brandDesc}>
-            Building the future, one line of code at a time. Join Lagos State University&apos;s premier tech community.
-          </p>
-          {/* Social icons — only the accounts filled in at app/data/contact.ts */}
+    <footer className={styles.footer} id="join">
+      <div className={styles.inner}>
+        <div
+          ref={artRef}
+          className={`${styles.art} ${dropped ? styles.dropped : ''}`}
+          aria-hidden="true"
+        >
+          <div className={styles.sticker}><Asterisk /></div>
+          <div className={styles.sticker}><CodeMark /></div>
+          <div className={styles.sticker}><GDGMark size={70} /></div>
+          <div className={styles.sticker}>Ship it!</div>
+          <div className={styles.sticker}><Globe /></div>
+          <div className={styles.sticker}><CloudMark /></div>
+          <div className={styles.sticker}><WindowMark /></div>
+          <div className={styles.sticker}><PeopleMark /></div>
+          <div className={styles.sticker}><Arches /></div>
+        </div>
+
+        <h2 className={styles.heading}>Come build with us.</h2>
+        <p className={styles.intro}>
+          Pick a track, come to a session and make something with other LASU
+          students.
+        </p>
+
+        <div className={styles.actions}>
+          <a
+            className="poster-button poster-button-sun"
+            href={GDG_COMMUNITY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Join our community
+          </a>
+          <Link className="poster-button poster-button-outline" href="/events">
+            View the calendar
+          </Link>
+        </div>
+
+        <nav className={styles.bottom} aria-label="Footer navigation">
+          {footerLinks.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
+            </Link>
+          ))}
+
+          {/* Only the accounts actually filled in at app/data/contact.ts. */}
           {socials.length > 0 && (
             <div className={styles.socialRow}>
               {socials.map((social) => {
@@ -68,63 +218,13 @@ export default function Footer() {
               })}
             </div>
           )}
-        </div>
+        </nav>
 
-        {/* Explore */}
-        <div className={styles.linksCol}>
-          <h3 className={styles.colTitle}>Explore</h3>
-          <ul className={styles.linkList}>
-            <li><Link href="/">Home</Link></li>
-            <li><Link href="/about">About us</Link></li>
-            <li><Link href="/communities">Communities</Link></li>
-            <li><Link href="/tracks">Learning paths</Link></li>
-            <li><Link href="/events">Events</Link></li>
-            <li><Link href="/team">Team</Link></li>
-          </ul>
-        </div>
-
-        {/* Resources */}
-        <div className={styles.linksCol}>
-          <h3 className={styles.colTitle}>Resources</h3>
-          <ul className={styles.linkList}>
-            <li><Link href="/blog">Blog</Link></li>
-            <li><Link href="/dp">DP generator</Link></li>
-            <li><Link href="/register">Bootcamp registration</Link></li>
-            <li><Link href="/#faq">FAQs</Link></li>
-            <li><Link href="/contact">Contact</Link></li>
-          </ul>
-        </div>
-
-        {/* Community */}
-        <div className={styles.linksCol}>
-          <h3 className={styles.colTitle}>Community</h3>
-          <ul className={styles.linkList}>
-            <li><Link href="/join">Join the community</Link></li>
-            <li>
-              <a href={GDG_COMMUNITY_URL} target="_blank" rel="noopener noreferrer">
-                GDG Platform
-              </a>
-            </li>
-            {socials.map((social) => (
-              <li key={social.id}>
-                <a href={social.url} target="_blank" rel="noopener noreferrer">
-                  {social.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div className={styles.bottomBar}>
-        <div className={`container ${styles.bottomContent}`}>
-          <p>© {currentYear} Google Developer Groups On Campus LASU. All rights reserved.</p>
-          <div className={styles.bottomLinks}>
-            <Link href="/join">Join us</Link>
-            <Link href="/contact">Contact</Link>
-          </div>
-        </div>
+        <div className={styles.word} aria-hidden="true">GDGOC LASU</div>
+        <p className={styles.caption}>
+          Google Developer Groups on Campus, Lagos State University ·
+          © {new Date().getFullYear()}
+        </p>
       </div>
     </footer>
   );

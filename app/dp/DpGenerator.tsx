@@ -52,7 +52,7 @@ export default function DpGenerator() {
     render();
   }, [render]);
 
-  /* Space Grotesk may still be loading on first paint — redraw once it lands,
+  /* Figtree may still be loading on first paint — redraw once it lands,
      otherwise the canvas bakes in the fallback font. */
   useEffect(() => {
     if (typeof document === 'undefined' || !document.fonts) return;

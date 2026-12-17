@@ -1,76 +1,166 @@
+/* ============================================================
+   PageHeader — the poster masthead for interior pages
+   ============================================================
+   A paper plate carrying the page title, cut off at the bottom
+   with the same rounded corners the landing page's last section
+   uses, so every page opens the way the landing page does.
+   ============================================================ */
+
 .header {
   position: relative;
-  overflow: hidden;
-  padding: 11rem 0 5rem;
-  background-color: var(--gold-soft);
+  padding: clamp(2.5rem, 4.4vw, 4rem) var(--gutter) clamp(3rem, 4.4vw, 4.5rem);
+  background: var(--paper);
   color: var(--text-on-cream);
-  border-bottom: var(--outline);
-}
-
-.dotGrid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(15, 15, 15, 0.13) 1.4px, transparent 1.4px);
-  background-size: 26px 26px;
-  pointer-events: none;
+  font-family: var(--font-poster);
+  overflow: clip;
 }
 
 .inner {
   position: relative;
   z-index: 1;
-  max-width: 760px;
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
 }
 
+/* No width cap here: 46ch is measured against this block's 16px font,
+   so it penned an 80px title into ~390px, which the title then
+   overflowed anyway. The title and the subtitle each cap themselves in
+   their own ch instead. */
+.copy {
+  max-width: 100%;
+}
+
+/* ── Eyebrow ──
+   A small outlined tag rather than the old shadowed pill: at this size
+   an offset plate reads as a misprint. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  background: #fff;
+  margin-bottom: 1.4rem;
+  padding: 0.48rem 1.05rem;
   border: var(--outline);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-hard-sm);
-  padding: 0.45rem 1rem;
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: 700;
+  background: #fff;
+  font-size: 0.93rem;
+  font-weight: 800;
   letter-spacing: 0.01em;
-  margin-bottom: 1.5rem;
 }
 
 .title {
-  font-family: var(--font-heading);
-  font-size: clamp(2.6rem, 6.5vw, 4.6rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  margin-bottom: 0;
+  margin: 0;
+  /* ~15 characters a line, so a page title lands on two lines rather
+     than four and the header stays a masthead instead of a screenful. */
+  max-width: 15ch;
+  font-size: clamp(44px, 5.4vw, 80px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
-.squiggle {
-  display: block;
-  width: clamp(130px, 18vw, 190px);
+/* Glues the arches to the opening words so they cannot wrap alone.
+   The lead is a nowrap span: as a bare text node it became an anonymous
+   flex item that wrapped inside the row, leaving the arches floating
+   against a two-line block. */
+.titleFirst {
+  display: inline-flex;
+  align-items: baseline;
+  gap: clamp(10px, 1.6vw, 24px);
+}
+
+.lead {
+  white-space: nowrap;
+}
+
+.arches {
+  flex: none;
+  align-self: center;
+  width: clamp(54px, 5.8vw, 94px);
   height: auto;
-  margin: 0.4rem 0 1.4rem;
-  color: var(--google-red);
 }
 
 .subtitle {
-  font-size: clamp(1.02rem, 1.8vw, 1.18rem);
-  line-height: 1.7;
-  color: rgba(15, 15, 15, 0.74);
-  max-width: 620px;
-  margin: 0;
+  max-width: 46ch;
+  margin: 26px 0 0;
+  font-size: clamp(18px, 1.75vw, 25px);
+  font-weight: 500;
+  line-height: 1.58;
+  text-wrap: pretty;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.875rem;
-  margin-top: 2.25rem;
+  align-items: center;
+  gap: 14px;
+  margin-top: 40px;
 }
 
-@media (max-width: 600px) {
-  .header {
-    padding: 9rem 0 3.5rem;
+/* ── Sticker cluster ──
+   Three badges parked in the top-right corner, tilted and pinned by
+   percentage so they scale with the header rather than the viewport.
+   Decorative: hidden from the accessibility tree and from narrow
+   screens, where they would crowd the title.
+   ──────────────────────────────────────────────────────────── */
+.art {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 30%;
+  height: 100%;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.sticker {
+  --tilt: -12deg;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  display: grid;
+  place-items: center;
+  width: 23cqw;
+  aspect-ratio: 1;
+  border: var(--outline);
+  border-radius: 50%;
+  background: var(--tint-blue);
+  color: var(--black);
+  translate: -50% -50%;
+  transform: rotate(var(--tilt));
+}
+
+.sticker svg {
+  width: 58%;
+  height: auto;
+}
+
+.sticker:nth-child(1) {
+  --x: 27%;
+  --y: 40%;
+}
+
+.sticker:nth-child(2) {
+  --x: 68%;
+  --y: 27%;
+  --tilt: 15deg;
+  background: var(--tint-green);
+}
+
+.sticker:nth-child(3) {
+  --x: 58%;
+  --y: 71%;
+  --tilt: -22deg;
+  width: 19cqw;
+  background: var(--tint-red);
+}
+
+@media (max-width: 900px) {
+  .art {
+    display: none;
+  }
+
+  .title {
+    max-width: none;
   }
 }

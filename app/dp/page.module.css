@@ -92,7 +92,7 @@
 .input:focus {
   outline: none;
   background: #fff;
-  box-shadow: 4px 4px 0 var(--google-blue);
+  box-shadow: 0 4px 0 var(--google-blue);
 }
 
 .counter {
@@ -126,14 +126,13 @@
   color: var(--black);
   background: var(--gold);
   border: var(--outline);
-  box-shadow: 3px 3px 0 var(--black);
+  box-shadow: 0 3px 0 var(--black);
   cursor: pointer;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .fileButton:hover {
-  transform: translate(3px, 3px);
-  box-shadow: 0 0 0 var(--black);
+  transform: translateY(-3px);
 }
 
 .fileInput:focus-visible + .fileButton {
@@ -216,7 +215,7 @@
 .templateActive,
 .templateActive:hover {
   background: var(--black);
-  box-shadow: 4px 4px 0 var(--gold);
+  box-shadow: 0 4px 0 var(--gold);
 }
 
 .templateName {
@@ -261,7 +260,7 @@
 }
 
 .swatchActive {
-  box-shadow: 4px 4px 0 var(--black);
+  box-shadow: 0 4px 0 var(--black);
   transform: translateY(-2px);
 }
 
@@ -303,13 +302,12 @@
   color: #fff;
   background: var(--black);
   border: var(--outline);
-  box-shadow: 4px 4px 0 var(--google-green);
+  box-shadow: 0 4px 0 var(--google-green);
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .downloadBtn:hover {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 var(--google-green);
+  transform: translateY(-3px);
 }
 
 .previewNote {

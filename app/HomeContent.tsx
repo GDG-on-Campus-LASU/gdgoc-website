@@ -1,110 +1,76 @@
 'use client';
 
-import { useState, useEffect, type CSSProperties } from 'react';
+/**
+ * The landing page body.
+ *
+ * Laid out as a paper poster: flat pastel sections stacked top to
+ * bottom, 2px ink outlines everywhere, photos pinned on as tilted
+ * plates. All of the styling lives in ./page.module.css — this file
+ * only decides what goes in which plate.
+ *
+ * It stays a client component for two reasons: the track rail scrolls
+ * via a ref, and the committee list comes from react-query. Everything
+ * else renders fine on the server, and app/page.tsx prefetches the
+ * committee so the lead names are in the HTML.
+ */
+
+import { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import ScrollReveal from './components/ScrollReveal';
-import AnimatedCounter from './components/AnimatedCounter';
 import GDGMark from './components/GDGMark';
-import { Squiggle, Sparkle } from './components/Doodles';
+import {
+  Arches,
+  Asterisk,
+  CloudMark,
+  CodeMark,
+  Globe,
+  LongArrow,
+  PeopleMark,
+  WindowMark,
+} from './components/Doodles';
 import { tracks } from './data/tracks';
 import { events } from './data/events';
-import { useTeamMembers } from './lib/api/hooks';
 import { campuses } from './data/campuses';
+import { GDG_COMMUNITY_URL } from './data/contact';
+import { useTeamMembers } from './lib/api/hooks';
 import styles from './page.module.css';
-import { GraduationCap, Rocket, Users, Trophy } from 'lucide-react';
 
+/* ────────────────────────────────────────────────
+   Content
+   ──────────────────────────────────────────────── */
 
-
-/* ─── Word-slide-up hero text ─── */
-function AnimatedHeroTitle({ text }: { text: string }) {
-  const words = text.split(' ');
-  return (
-    <h1 className={styles.heroTitle} aria-label={text}>
-      {words.map((word, i) => (
-        <span key={i} className={styles.wordWrapper}>
-          <span
-            className={styles.word}
-            style={{ animationDelay: `${0.15 + i * 0.12}s` }}
-          >
-            {word}
-          </span>
-        </span>
-      ))}
-    </h1>
-  );
-}
-
-/* ─── Infinite Marquee ─── */
-function Marquee({ items }: { items: string[] }) {
-  const content = [...items, ...items]; // duplicate for seamless loop
-  return (
-    <div className={styles.marqueeWrapper}>
-      <div className={styles.marqueeTrack}>
-        {content.map((item, i) => (
-          <span key={i} className={styles.marqueeItem}>
-            {item}
-            <span className={styles.marqueeDot} aria-hidden="true">✦</span>
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/* ─── Benefits data ─── */
-const benefits = [
+/** The four things the chapter actually does, in the order we say them. */
+const activities = [
   {
-    color: 'var(--google-blue)',
-    icon: <GraduationCap size={24} />,
-    title: 'Learn & Grow',
-    desc: 'Access to workshops, resources, and mentorship from industry professionals.',
+    title: 'Learn',
+    desc: 'Get hands-on with new tools and learn alongside other students.',
+    art: <Arches />,
   },
   {
-    color: 'var(--google-green)',
-    icon: <Rocket size={24} />,
-    title: 'Build Projects',
-    desc: 'Hands-on experience with real-world projects and cutting-edge technologies.',
+    title: 'Build',
+    desc: 'Find teammates, turn ideas into demos and learn by shipping.',
+    art: <CodeMark />,
   },
   {
-    color: 'var(--google-yellow)',
-    icon: <Users size={24} />,
-    title: 'Network',
-    desc: 'Connect with industry professionals, alumni, and passionate peers.',
+    title: 'Share',
+    desc: 'Show what you made and talk through what you learned along the way.',
+    art: <LongArrow />,
   },
   {
-    color: 'var(--google-red)',
-    icon: <Trophy size={24} />,
-    title: 'Get Recognized',
-    desc: 'Earn certificates, showcase achievements, and build your portfolio.',
+    title: 'Connect',
+    desc: 'Meet other builders on campus and find people to build with.',
+    art: <PeopleMark />,
   },
 ];
 
-/* ─── Stats ─── */
-const stats = [
-  { label: 'Active Members', value: 500, suffix: '+' },
-  { label: 'Events Hosted', value: 30, suffix: '+' },
-  { label: 'Learning Tracks', value: 4, suffix: '' },
-  { label: 'Projects Built', value: 20, suffix: '+' },
+/* Three photos for the hero collage. Swap the filenames to change the
+   pictures — they are the only place the hero touches /public. */
+const collage = [
+  { src: '/HeroBg.jpg', alt: 'GDGOC LASU members at a chapter session' },
+  { src: '/HeroBg2.jpg', alt: 'Students at a GDGOC LASU workshop' },
+  { src: '/HeroBg4.jpg', alt: 'The crowd at a GDGOC LASU event' },
 ];
 
-/* ─── Marquee items ─── */
-const marqueeItems = [
-  'LEARN', 'CONNECT', 'GROW', 'BUILD', 'INNOVATE', 'DESIGN', 'SHIP',
-];
-
-const heroImages = [
-  '/HeroBg.jpg',
-  '/HeroBg1.jpg',
-  '/HeroBg2.jpg',
-  '/HeroBg3.jpg',
-  '/HeroBg4.jpg',
-  '/HeroBg5.jpg',
-  '/HeroBg6.jpg',
-  '/HeroBg7.jpg',
-];
-
-/* ─── FAQ ─── */
 const faqs = [
   {
     q: 'Do I need coding experience to join?',
@@ -128,472 +94,477 @@ const faqs = [
   },
 ];
 
-/* ════════════════════════════════════════
-   MAIN PAGE
-   ════════════════════════════════════════ */
+/** Rotating sticker set for the track rail, one per card. */
+const trackArt = [<CodeMark key="code" />, <CloudMark key="cloud" />, <Globe key="globe" />, <WindowMark key="window" />];
+
+/** Big word printed on each event poster, keyed to the event id. */
+const eventPosterWord: Record<string, string> = {
+  'bootcamp-2026': 'BOOT\nCAMP',
+  'builders-jam-2026': 'BUILD\nDAY',
+  'builders-jam-preflight': 'PRE\nFLIGHT',
+};
+
+/**
+ * Splits an event's `startDate` into the day/month pair printed in the
+ * poster's corner tag. Rolling programmes have no single date, so they
+ * get a "SOON" tag instead of a fabricated one.
+ */
+function posterDate(startDate?: string) {
+  if (!startDate) return null;
+  const date = new Date(`${startDate}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return null;
+  return {
+    day: String(date.getDate()).padStart(2, '0'),
+    month: date.toLocaleString('en-GB', { month: 'short' }),
+  };
+}
+
+/* ════════════════════════════════════════════════
+   PAGE
+   ════════════════════════════════════════════════ */
 export default function HomeContent() {
-  const [flipped, setFlipped] = useState(false);
+  const railRef = useRef<HTMLUListElement>(null);
 
   /**
-   * The committee, live from the content API.
-   *
-   * app/page.tsx prefetches this on the server and hands over the cache, so
-   * this resolves during the server render too — the lead names end up in the
-   * HTML, and the browser needs no request of its own. The placeholders below
-   * are only reached if that prefetch failed.
+   * The committee, live from the content API. app/page.tsx prefetches
+   * this on the server and hands over the cache, so it resolves during
+   * the server render too and the browser needs no request of its own.
    */
   const { data: teamMembers = [], isPending: teamPending } = useTeamMembers();
-
   const leads = teamMembers.filter((m) => m.category === 'leads').slice(0, 4);
 
-  useEffect(() => {
-    const interval = setInterval(() => setFlipped((f) => !f), 5000);
-    return () => clearInterval(interval);
-  }, []);
+  /** Scrolls the rail by one card plus its gap. */
+  const scrollRail = (direction: -1 | 1) => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const card = rail.querySelector('li');
+    const step = card ? card.getBoundingClientRect().width + 24 : rail.clientWidth * 0.8;
+    rail.scrollBy({ left: step * direction, behavior: 'smooth' });
+  };
+
+  const bootcamp = events.find((e) => e.id === 'bootcamp-2026') ?? events[0];
+
+  /**
+   * Finds the lead for a campus by the name pinned in `campuses.ts`.
+   *
+   * Matched word by word rather than as an exact string, so a middle name
+   * the API carries and the pin does not still resolves. Deliberately no
+   * fallback to guessing from the role: roles like "Co-Lead Ojo" name a
+   * campus without being that campus's lead, and the chapter's own lead
+   * carries no campus in her title at all, so guessing filled the Ojo card
+   * with the wrong person. A pin that no longer matches anyone renders the
+   * card without a lead row — missing beats wrong.
+   */
+  const findCampusLead = (campus: (typeof campuses)[number]) => {
+    const wanted = campus.leadName.toLowerCase().split(/\s+/).filter(Boolean);
+    return teamMembers.find((m) => {
+      const has = m.name.toLowerCase().split(/\s+/);
+      return wanted.every((w) => has.includes(w));
+    });
+  };
 
   return (
-    <main className={styles.main}>
+    <main className={styles.main} id="main">
 
-      {/* ── HERO ── */}
-      <section id="home" className={styles.hero}>
-        <div className={styles.heroDotGrid} aria-hidden="true" />
+      {/* ══ HERO ══ */}
+      <section id="home" className={styles.hero} aria-labelledby="hero-title">
+        <div className={styles.heroInner}>
+          <div className={styles.heroCopy}>
+            <GDGMark size={172} className={styles.heroMark} />
 
-        <div className={`container ${styles.heroGrid}`}>
-          {/* Center content */}
-          <div className={styles.heroCenter}>
-
-            {/* Chapter badge */}
-            <div className={styles.heroBadge}>
-              <GDGMark size={18} />
-              Official Google Developer Group on Campus
+            <div className={styles.greeting} aria-hidden="true">
+              <span>
+                <i>H</i><i>e</i><i>l</i><i>l</i><i>o</i>
+              </span>
+              <LongArrow className={styles.longArrow} />
             </div>
 
-            {/* Word-reveal headline */}
-            <AnimatedHeroTitle text="Your tech journey starts here" />
+            <h1 id="hero-title" className={styles.heroTitle}>
+              <span className={styles.heroFirst}>
+                <Arches className={styles.arches} /> Learn, build
+              </span>{' '}
+              and ship together.
+            </h1>
 
-            <Squiggle className={styles.squiggle} />
-
-            <p className={styles.heroSubtitle}>
-              Collaborate with designers, developers, and innovators shaping
-              the future of tech at Lagos State University.
+            <p className={styles.heroText}>
+              GDGOC LASU is where students at Lagos State University learn new
+              tech, build real projects and share what they know.
             </p>
 
             <div className={styles.heroActions}>
-              <a href="/register" className="btn-primary">
+              <a href="/register" className="poster-button">
                 Register for Bootcamp
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
               </a>
-              <a href="#tracks" className="btn-outline">
-                Explore Tracks
-              </a>
-            </div>
-
-            {/* Social proof strip */}
-            <div className={styles.heroSocialProof}>
-              <div className={styles.avatarStack} aria-hidden="true">
-                {['#4285F4', '#EA4335', '#FBBC05', '#34A853', '#8B4EFF'].map((c, i) => (
-                  <span key={i} className={styles.avatar} style={{ background: c, zIndex: 5 - i }} />
-                ))}
-              </div>
-              <p>
-                <strong>500+ members</strong> already building the future
-              </p>
+              <span className={styles.dots} aria-hidden="true">
+                <i /><i /><i />
+              </span>
             </div>
           </div>
 
-          {/* Right visual content */}
-          <div className={styles.heroVisual}>
-            <div className={styles.photoMosaic}>
-              <Sparkle size={30} className={`${styles.sparkle} ${styles.sparkleTop}`} />
-              <Sparkle size={22} className={`${styles.sparkle} ${styles.sparkleBottom}`} />
-
-              {[0, 1, 2, 3].map((i) => (
-                <figure key={i} className={`${styles.tile} ${styles[`tile${i + 1}`]}`}>
-                  <div className={styles.tileFrame}>
+          {/* Three tilted photo plates, pinned at the corners. */}
+          <div className={styles.collage}>
+            {collage.map((photo, i) => {
+              const plateClass = [styles.plateA, styles.plateB, styles.plateC][i];
+              return (
+                <div key={photo.src} className={`${styles.plate} ${plateClass}`}>
+                  <div className={styles.plateArt}>
                     <Image
-                      src={heroImages[i]}
-                      alt={`GDGOC LASU community ${i + 1}`}
+                      src={photo.src}
+                      alt={photo.alt}
                       fill
-                      sizes="(max-width: 900px) 50vw, 240px"
-                      priority={i < 2}
-                      className={`${styles.tileImg} ${!flipped ? styles.tileImgActive : ''}`}
-                    />
-                    <Image
-                      src={heroImages[i + 4]}
-                      alt={`GDGOC LASU community ${i + 5}`}
-                      fill
-                      sizes="(max-width: 900px) 50vw, 240px"
-                      className={`${styles.tileImg} ${flipped ? styles.tileImgActive : ''}`}
+                      sizes="(max-width: 680px) 45vw, (max-width: 1600px) 23vw, 350px"
+                      priority={i === 0}
+                      className={styles.plateImg}
                     />
                   </div>
-                  {(i === 0 || i === 3) && (
-                    <span className={styles.tileSticker}>
-                      <GDGMark size={22} />
-                    </span>
-                  )}
-                </figure>
-              ))}
-            </div>
+                  <span className={styles.plateMark} aria-hidden="true">
+                    <GDGMark size={60} />
+                  </span>
+                  <span className={styles.plateCorner} aria-hidden="true">
+                    {i === 1 ? '//' : i === 0 ? <Asterisk /> : <Globe />}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* ── STATS BAR ── */}
-      <section className={`${styles.statsSection} section-dark`}>
-        <div className={`container ${styles.statsGrid}`}>
-          {stats.map((stat, i) => (
-            <div key={i} className={styles.statItem}>
-              <div className={styles.statNumber}>
-                <AnimatedCounter
-                  target={stat.value}
-                  suffix={stat.suffix}
-                  duration={1800}
-                />
-              </div>
-              <div className={styles.statLabel}>{stat.label}</div>
-            </div>
+      {/* ══ CAMPUS STRIP ══ */}
+      <div className={styles.campusStrip}>
+        <Asterisk />
+        <ul className={styles.campusStripList}>
+          {campuses.map((campus) => (
+            <li key={campus.id}>{campus.name} campus</li>
           ))}
+        </ul>
+        <Asterisk />
+      </div>
+
+      {/* ══ WHAT WE DO ══ */}
+      <section id="community" className={`${styles.section} ${styles.activities}`} aria-labelledby="community-title">
+        <div className={styles.inner}>
+          <div className={styles.communityHeading}>
+            <h2 id="community-title" className={styles.heading}>
+              Learn it. Build it.<br /> Share it.
+            </h2>
+            <div className={styles.communityLead}>
+              <p className={styles.intro}>
+                Start where you are. Bring a question, an idea or something
+                you&apos;ve been working on.
+              </p>
+              <Globe />
+            </div>
+          </div>
+
+          <div className={styles.activityGrid}>
+            {activities.map((activity) => (
+              <article key={activity.title} className={styles.activityCard}>
+                <div className={styles.activityCorner} aria-hidden="true">
+                  {activity.art}
+                </div>
+                <h3>{activity.title}</h3>
+                <p>{activity.desc}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ── MARQUEE ── */}
-      <div className={styles.marqueeSection}>
-        <Marquee items={marqueeItems} />
-      </div>
+      {/* ══ TRACKS ══ */}
+      <section id="tracks" className={`${styles.section} ${styles.tracks}`} aria-labelledby="tracks-title">
+        <div className={`${styles.inner} ${styles.tracksHeading}`}>
+          <h2 id="tracks-title" className={styles.heading}>
+            Pick a track.<br /> Find your people.
+          </h2>
+          <p className={styles.intro}>
+            Not sure where to start? Browse the four learning paths, then pick
+            the one that sounds most like the work you want to be doing.
+          </p>
+        </div>
 
+        <div className={styles.railFrame}>
+          <ul className={styles.rail} id="topics" ref={railRef} aria-label="Learning tracks">
+            {tracks.map((track, i) => (
+              <li key={track.id} className={styles.trackCard}>
+                <Link href="/tracks">
+                  <div className={styles.trackArt} aria-hidden="true">
+                    {trackArt[i % trackArt.length]}
+                  </div>
+                  <h3>{track.shortTitle}</h3>
+                  <p>{track.description}</p>
+                  <span className={styles.trackMeta}>
+                    {track.specialists.length} specialist areas
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      {/* ── CAMPUSES ── */}
-      <section id="campuses" className={styles.campusSection}>
-        <div className={styles.campusDots} aria-hidden="true" />
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.campusHeader}>
-              <p className={`${styles.sectionEyebrow} ${styles.eyebrowDark}`}>Where we are</p>
-              <h2 className={`${styles.sectionTitle} ${styles.titleDark} heading-font`}>
-                One chapter.<br />Three campuses.
-              </h2>
-              <Squiggle className={styles.campusSquiggle} />
-              <p className={styles.campusIntro}>
-                GDG on Campus LASU runs across Ojo, Epe and Ikeja. Whichever one you&apos;re at,
-                you&apos;re in the same community — same tracks, same mentors, one WhatsApp group
-                away from the rest.
-              </p>
-            </div>
-          </ScrollReveal>
+        <div className={`${styles.inner} ${styles.railControls}`}>
+          <div className={styles.railArrows}>
+            <button
+              type="button"
+              onClick={() => scrollRail(-1)}
+              aria-label="Previous track"
+              aria-controls="topics"
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollRail(1)}
+              aria-label="Next track"
+              aria-controls="topics"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <Link href="/tracks" className="poster-button">
+            View all learning paths
+          </Link>
+        </div>
+      </section>
 
-          <div className={styles.campusRow}>
-            <div className={styles.routeLine} aria-hidden="true" />
+      {/* ══ CAMPUSES ══ */}
+      <section id="campuses" className={`${styles.section} ${styles.campuses}`} aria-labelledby="campuses-title">
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <h2 id="campuses-title" className={styles.heading}>
+              One chapter.<br /> Three campuses.
+            </h2>
+            <Asterisk className={styles.headingSticker} />
+          </div>
 
+          <div className={styles.campusGrid}>
             {campuses.map((campus, i) => {
-              const lead = teamMembers.find((m) => m.name === campus.leadName);
+              const lead = findCampusLead(campus);
               return (
-                <ScrollReveal key={campus.id} delay={i * 90}>
-                  <article
-                    className={styles.campusCard}
-                    style={
-                      {
-                        '--campus-color': campus.color,
-                        '--campus-tint': campus.tint,
-                      } as CSSProperties
-                    }
-                  >
-                    <span className={styles.campusPin}>
-                      <span>{String(i + 1).padStart(2, '0')}</span>
-                    </span>
+                <article key={campus.id} className={styles.campusCard}>
+                  <span className={styles.campusPin} aria-hidden="true">
+                    <span>{String(i + 1).padStart(2, '0')}</span>
+                  </span>
 
-                    <p className={styles.campusStatus}>{campus.status}</p>
-                    <h3 className={styles.campusName}>{campus.name}</h3>
-                    <p className={styles.campusDesc}>{campus.description}</p>
+                  <p className={styles.campusStatus}>{campus.status}</p>
+                  <h3 className={styles.campusName}>{campus.name}</h3>
+                  <p className={styles.campusDesc}>{campus.description}</p>
 
-                    <ul className={styles.campusHighlights}>
-                      {campus.highlights.map((h) => (
-                        <li key={h}>{h}</li>
-                      ))}
-                    </ul>
+                  <ul className={styles.campusHighlights}>
+                    {campus.highlights.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
 
-                    {lead && (
-                      <div className={styles.campusLead}>
-                        <div className={styles.campusLeadPhoto}>
-                          {lead.image ? (
-                            <Image
-                              src={lead.image}
-                              alt={lead.name}
-                              fill
-                              sizes="56px"
-                              className={styles.campusLeadImg}
-                            />
-                          ) : (
-                            <span className={styles.campusLeadInitials}>
-                              {lead.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
-                            </span>
-                          )}
-                        </div>
-                        <div>
-                          <p className={styles.campusLeadLabel}>Your lead here</p>
-                          <p className={styles.campusLeadName}>{lead.name}</p>
-                        </div>
+                  {lead && (
+                    <div className={styles.campusLead}>
+                      <div className={styles.campusLeadPhoto}>
+                        {lead.image ? (
+                          <Image
+                            src={lead.image}
+                            alt={lead.name}
+                            fill
+                            sizes="54px"
+                            className={styles.campusLeadImg}
+                          />
+                        ) : (
+                          <span className={styles.campusLeadInitials}>
+                            {lead.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
+                          </span>
+                        )}
                       </div>
-                    )}
-                  </article>
-                </ScrollReveal>
+                      <div>
+                        <p className={styles.campusLeadLabel}>Your lead here</p>
+                        <p className={styles.campusLeadName}>{lead.name}</p>
+                      </div>
+                    </div>
+                  )}
+                </article>
               );
             })}
           </div>
 
-          <ScrollReveal>
-            <p className={styles.campusFootnote}>
-              <Sparkle className={styles.campusSparkle} />
-              Not sure which one you belong to? Join the community page and tell us your
-              campus — we&apos;ll point you at the right group.
-            </p>
-          </ScrollReveal>
+          <p className={styles.campusFootnote}>
+            <Asterisk />
+            Not sure which one you belong to? Join the community page and tell us
+            your campus — we&apos;ll point you at the right group.
+          </p>
         </div>
       </section>
 
-      {/* ── WHY JOIN ── */}
-      <section id="why-join" className={`${styles.whySection} section-dark`}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.sectionHeader}>
-              <p className={styles.sectionEyebrow}>Why GDGOC LASU?</p>
-              <h2 className={`${styles.sectionTitle} heading-font`}>
-                Because tech is better<br />when we build it together
-              </h2>
-            </div>
-          </ScrollReveal>
-
-          <div className={styles.benefitsGrid}>
-            {benefits.map((b, i) => (
-              <ScrollReveal key={i} delay={i * 100}>
-                <div
-                  className={styles.benefitCard}
-                  style={{ '--card-accent': b.color } as React.CSSProperties}
-                >
-                  <div className={styles.benefitIcon}>{b.icon}</div>
-                  <h3 className={styles.benefitTitle}>{b.title}</h3>
-                  <p className={styles.benefitDesc}>{b.desc}</p>
-                </div>
-              </ScrollReveal>
-            ))}
+      {/* ══ EVENTS ══ */}
+      <section id="events" className={`${styles.section} ${styles.events}`} aria-labelledby="events-title">
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <h2 id="events-title" className={styles.heading}>Come to the next one.</h2>
+            <Asterisk className={styles.headingSticker} />
           </div>
-        </div>
-      </section>
 
-
-      {/* ── TRACKS TEASER ── */}
-      <section id="tracks" className={`${styles.tracksSection} section-cream`}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.teaserHeader}>
-              <div>
-                <p className={`${styles.sectionEyebrow} ${styles.eyebrowDark}`}>Learning Pathways</p>
-                <h2 className={`${styles.sectionTitle} ${styles.titleDark} heading-font`}>
-                  Four tracks. Pick your direction.
-                </h2>
-              </div>
-              <Link href="/tracks" className="btn-outline">
-                View all learning paths
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          <div className={styles.teaserGrid}>
-            {tracks.map((track, i) => (
-              <ScrollReveal key={track.id} delay={i * 70}>
-                <Link
-                  href="/tracks"
-                  className={styles.teaserCard}
-                  style={{ '--track-bg': track.bgColor } as CSSProperties}
-                >
-                  <div className={styles.teaserIcon}>{track.icon}</div>
-                  <div className={styles.teaserBody}>
-                    <h3 className={styles.teaserTitle}>{track.shortTitle}</h3>
-                    <p className={styles.teaserText}>{track.description}</p>
-                    <span className={styles.teaserMeta}>
-                      {track.specialists.length} specialist areas
-                    </span>
-                  </div>
-                </Link>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── EVENTS TEASER ── */}
-      <section id="events" className={`${styles.eventsSection} section-dark`}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.teaserHeader}>
-              <div>
-                <p className={styles.sectionEyebrow}>What&apos;s happening</p>
-                <h2 className={`${styles.sectionTitle} heading-font`}>
-                  Come build something with us
-                </h2>
-              </div>
-              <Link href="/events" className="btn-primary-cream">
-                See all events
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          <div className={styles.eventTeaserGrid}>
-            {events.map((event, i) => (
-              <ScrollReveal key={event.id} delay={i * 80}>
-                <article
-                  className={styles.eventTeaserCard}
-                  style={{ '--event-color': event.color } as CSSProperties}
-                >
-                  <p className={styles.eventTeaserLabel}>{event.label}</p>
-                  <h3 className={styles.eventTeaserTitle}>{event.title}</h3>
-                  <p className={styles.eventTeaserText}>{event.summary}</p>
-                  <div className={styles.eventTeaserMeta}>
-                    <span>{event.duration}</span>
-                    <span>{event.format}</span>
-                    <span>{event.venue}</span>
-                  </div>
-                  <Link href={event.cta.href} className="btn-primary-cream">
-                    {event.cta.label}
+          <ul className={styles.eventList}>
+            {events.map((event) => {
+              const date = posterDate(event.startDate);
+              return (
+                <li key={event.id}>
+                  <Link href={event.cta.href} className={styles.eventCard}>
+                    <div className={styles.eventPoster}>
+                      <span className={styles.eventDate}>
+                        {date ? (
+                          <>
+                            <strong>{date.day}</strong>
+                            {date.month}
+                          </>
+                        ) : (
+                          <strong>Soon</strong>
+                        )}
+                      </span>
+                      <Asterisk className={styles.eventSticker} />
+                      <span className={styles.eventPosterLabel}>
+                        {(eventPosterWord[event.id] ?? event.label).split('\n').map((line) => (
+                          <span key={line} style={{ display: 'block' }}>{line}</span>
+                        ))}
+                      </span>
+                    </div>
+                    <div className={styles.eventBody}>
+                      <h3>{event.title}</h3>
+                      <p>{event.date}</p>
+                      <div className={styles.eventMeta}>
+                        <span>{event.duration}</span>
+                        <span>{event.format}</span>
+                        <span>{event.venue}</span>
+                      </div>
+                    </div>
                   </Link>
-                </article>
-              </ScrollReveal>
-            ))}
+                </li>
+              );
+            })}
+          </ul>
 
-            <ScrollReveal delay={160}>
-              <div className={styles.eventTeaserAside}>
-                <Sparkle size={26} className={styles.asideSparkle} />
-                <h3 className={styles.eventTeaserTitle}>More than the bootcamp</h3>
-                <p className={styles.eventTeaserText}>
-                  Workshops, study jams, speaker sessions and hackathons run across the Ojo and
-                  Epe campuses through the year.
-                </p>
-                <Link href="/events" className={styles.textLink}>
-                  Browse the formats →
-                </Link>
-              </div>
-            </ScrollReveal>
+          <div className={styles.calendarAction}>
+            <LongArrow className={styles.longArrow} />
+            <Link href="/events" className="poster-button poster-button-sun">
+              View all events
+            </Link>
+            <a
+              href={GDG_COMMUNITY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.textLink}
+            >
+              Official GDG calendar
+            </a>
           </div>
         </div>
       </section>
 
-      {/* ── TEAM PREVIEW ── */}
-      <section className={styles.teamPreviewSection}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.teaserHeader}>
-              <div>
-                <p className={`${styles.sectionEyebrow} ${styles.eyebrowDark}`}>The people</p>
-                <h2 className={`${styles.sectionTitle} ${styles.titleDark} heading-font`}>
-                  Run by students, for students
-                </h2>
+      {/* ══ FEATURED — the bootcamp ══ */}
+      <section id="featured" className={`${styles.section} ${styles.featured}`} aria-labelledby="featured-title">
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <h2 id="featured-title" className={styles.heading}>
+              Built at LASU.<br /> Shared with others.
+            </h2>
+            <Globe className={styles.headingSticker} />
+          </div>
+
+          <article className={styles.featureCard}>
+            <div className={styles.featureArt} aria-hidden="true">
+              <div className={styles.featurePlate}>
+                <GDGMark size={59} />
+                <span className={styles.featurePlateTitle}>
+                  CAREER
+                  <br />
+                  <span className={styles.featurePeriod}>BOOT&shy;CAMP</span>
+                </span>
+                <Asterisk className={styles.plateSticker} />
               </div>
-              <Link href="/team" className="btn-outline">
-                Meet the full team
+            </div>
+
+            <div className={styles.featureCopy}>
+              <h3>{bootcamp.title}</h3>
+              <p>{bootcamp.summary}</p>
+              <ul>
+                <li>{bootcamp.duration}</li>
+                <li>{bootcamp.format}</li>
+                <li>{bootcamp.venue}</li>
+                <li>{bootcamp.seats}</li>
+              </ul>
+              <Link href={bootcamp.cta.href} className="poster-button">
+                {bootcamp.cta.label}
               </Link>
             </div>
-          </ScrollReveal>
+          </article>
+        </div>
+      </section>
+
+      {/* ══ TEAM ══ */}
+      <section className={`${styles.section} ${styles.team}`} aria-labelledby="team-title">
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <h2 id="team-title" className={styles.heading}>
+              Run by students,<br /> for students.
+            </h2>
+            <PeopleMark className={styles.headingSticker} />
+          </div>
 
           <div className={styles.leadGrid}>
             {teamPending &&
               Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className={styles.leadCard} aria-hidden="true">
+                <figure key={i} className={styles.leadCard} aria-hidden="true">
                   <div className={`${styles.leadPhoto} ${styles.leadSkeleton}`} />
-                </div>
+                </figure>
               ))}
 
-            {leads.map((member, i) => (
-              <ScrollReveal key={member.id} delay={i * 70}>
-                <figure className={styles.leadCard}>
-                  <div className={styles.leadPhoto}>
-                    {member.image ? (
-                      <Image
-                        src={member.image}
-                        alt={member.name}
-                        fill
-                        sizes="(max-width: 900px) 50vw, 25vw"
-                        className={styles.leadImg}
-                      />
-                    ) : (
-                      <span className={styles.leadInitials}>
-                        {member.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
-                      </span>
-                    )}
-                  </div>
-                  <figcaption>
-                    <p className={styles.leadName}>{member.name}</p>
-                    <p className={styles.leadRole}>{member.role}</p>
-                  </figcaption>
-                </figure>
-              </ScrollReveal>
+            {leads.map((member) => (
+              <figure key={member.id} className={styles.leadCard}>
+                <div className={styles.leadPhoto}>
+                  {member.image ? (
+                    <Image
+                      src={member.image}
+                      alt={member.name}
+                      fill
+                      sizes="(max-width: 680px) 90vw, (max-width: 920px) 45vw, 23vw"
+                      className={styles.leadImg}
+                    />
+                  ) : (
+                    <span className={styles.leadInitials}>
+                      {member.name.split(' ').map((n) => n[0]).slice(0, 2).join('')}
+                    </span>
+                  )}
+                </div>
+                <figcaption>
+                  <p className={styles.leadName}>{member.name}</p>
+                  <p className={styles.leadRole}>{member.role}</p>
+                </figcaption>
+              </figure>
             ))}
           </div>
+
+          <p className={styles.campusFootnote}>
+            <LongArrow />
+            <Link href="/team" className={styles.textLink}>Meet the full team</Link>
+          </p>
         </div>
       </section>
 
-      {/* ── FAQ ── */}
-      <section id="faq" className={`${styles.faqSection} section-dark`}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.sectionHeader}>
-              <p className={styles.sectionEyebrow}>Questions</p>
-              <h2 className={`${styles.sectionTitle} heading-font`}>Before you join</h2>
-            </div>
-          </ScrollReveal>
+      {/* ══ FAQ ══ */}
+      <section id="faq" className={`${styles.section} ${styles.faq}`} aria-labelledby="faq-title">
+        <div className={styles.inner}>
+          <div className={styles.sectionHeading}>
+            <h2 id="faq-title" className={styles.heading}>Before you join.</h2>
+            <CodeMark className={styles.headingSticker} />
+          </div>
 
           <div className={styles.faqList}>
-            {faqs.map((faq, i) => (
-              <ScrollReveal key={faq.q} delay={i * 60}>
-                <details className={styles.faqItem}>
-                  <summary className={styles.faqQuestion}>
-                    {faq.q}
-                    <span className={styles.faqIcon} aria-hidden="true" />
-                  </summary>
-                  <p className={styles.faqAnswer}>{faq.a}</p>
-                </details>
-              </ScrollReveal>
+            {faqs.map((faq) => (
+              <details key={faq.q} className={styles.faqItem}>
+                <summary className={styles.faqQuestion}>
+                  {faq.q}
+                  <span className={styles.faqIcon} aria-hidden="true" />
+                </summary>
+                <p className={styles.faqAnswer}>{faq.a}</p>
+              </details>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ── CTA ── */}
-      <section id="join" className={`${styles.ctaSection} section-cream`}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.ctaCard}>
-              {/* Decorative elements */}
-              <div className={styles.ctaDecorLeft} aria-hidden="true" />
-              <div className={styles.ctaDecorRight} aria-hidden="true" />
-
-              <div className={styles.ctaContent}>
-                <h2 className={`${styles.ctaTitle} heading-font`}>
-                  Are you ready to start<br />your journey?
-                </h2>
-                <p className={styles.ctaDesc}>
-                  Join hundreds of students learning, building, and growing with GDGOC LASU.
-                </p>
-                <a
-                  href="https://gdg.community.dev/gdg-on-campus-lagos-state-university-ojo-nigeria/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                >
-                  Join The Community
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
-                <p className={styles.ctaNote}>
-                  Be sure to join our official Google Developer Groups platform page for event updates and member perks ✦
-                </p>
-              </div>
-            </div>
-          </ScrollReveal>
         </div>
       </section>
 
