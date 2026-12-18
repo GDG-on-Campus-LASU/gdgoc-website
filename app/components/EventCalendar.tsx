@@ -1,9 +1,15 @@
-'use client';
+"use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import Link from 'next/link';
-import type { GdgEvent } from '../data/events';
-import { calendarEntries } from '../data/calendar';
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
+import Link from "next/link";
+import type { GdgEvent } from "../data/events";
+import { calendarEntries } from "../data/calendar";
 import {
   MONTH_NAMES,
   WEEKDAY_INITIALS,
@@ -14,8 +20,8 @@ import {
   leadingBlanks,
   toISO,
   type CalendarItem,
-} from '../lib/calendar';
-import styles from './EventCalendar.module.css';
+} from "../lib/calendar";
+import styles from "./EventCalendar.module.css";
 
 /** At most this many items are drawn in a cell; the rest collapse into "+N more". */
 const MAX_PER_CELL = 2;
@@ -29,7 +35,7 @@ function getTodayISO() {
   const now = new Date();
   return toISO(now.getFullYear(), now.getMonth(), now.getDate());
 }
-
+/** null */
 function getServerToday() {
   return null;
 }
@@ -39,17 +45,21 @@ interface EventCalendarProps {
 }
 
 type Popup =
-  | { type: 'item'; item: CalendarItem }
-  | { type: 'day'; iso: string; items: CalendarItem[] };
+  | { type: "item"; item: CalendarItem }
+  | { type: "day"; iso: string; items: CalendarItem[] };
 
 export default function EventCalendar({ events }: EventCalendarProps) {
   const [view, setView] = useState(() => initialMonth(events, calendarEntries));
   const [popup, setPopup] = useState<Popup | null>(null);
-  const [showHolidays, setShowHolidays] = useState(true);
+  const [showHolidays, setShowHolidays] = useState(false);
 
   /* The server has no business guessing the visitor's date, so it renders no
      "today" at all and the client fills it in on hydration. */
-  const today = useSyncExternalStore(subscribeNoop, getTodayISO, getServerToday);
+  const today = useSyncExternalStore(
+    subscribeNoop,
+    getTodayISO,
+    getServerToday,
+  );
 
   const byDay = useMemo(
     () =>
@@ -67,10 +77,10 @@ export default function EventCalendar({ events }: EventCalendarProps) {
   useEffect(() => {
     if (!popup) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPopup(null);
+      if (e.key === "Escape") setPopup(null);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [popup]);
 
   const move = (delta: number) => {
@@ -93,7 +103,10 @@ export default function EventCalendar({ events }: EventCalendarProps) {
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const monthCount = [...byDay.values()].reduce((n, items) => n + items.length, 0);
+  const monthCount = [...byDay.values()].reduce(
+    (n, items) => n + items.length,
+    0,
+  );
 
   return (
     <div className={styles.wrapper}>
@@ -105,20 +118,46 @@ export default function EventCalendar({ events }: EventCalendarProps) {
               type="button"
               className={styles.navBtn}
               onClick={() => move(-1)}
+              title="Previous month"
               aria-label="Previous month"
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M10 3L5 8L10 13" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M10 3L5 8L10 13"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
             <button
               type="button"
               className={styles.navBtn}
               onClick={() => move(1)}
+              title="Next month"
               aria-label="Next month"
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M6 3L11 8L6 13" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 3L11 8L6 13"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
           </div>
@@ -132,73 +171,87 @@ export default function EventCalendar({ events }: EventCalendarProps) {
           </button>
         </div>
 
-        {/* Weekday header */}
-        <div className={styles.weekRow}>
-          {WEEKDAY_INITIALS.map((day, i) => (
-            <span key={i} className={styles.weekday}>{day}</span>
-          ))}
-        </div>
+        <div className={styles.calendarViewport}>
+          {/* Weekday header */}
+          <div className={styles.weekRow}>
+            {WEEKDAY_INITIALS.map((day, i) => (
+              <span key={i} className={styles.weekday}>
+                {day}
+              </span>
+            ))}
+          </div>
 
-        {/* Day grid */}
-        <div className={styles.grid}>
-          {cells.map((day, i) => {
-            if (day === null) {
-              return <div key={`blank-${i}`} className={styles.blankCell} aria-hidden="true" />;
-            }
+          {/* Day grid */}
+          <div className={styles.grid}>
+            {cells.map((day, i) => {
+              if (day === null) {
+                return (
+                  <div
+                    key={`blank-${i}`}
+                    className={styles.blankCell}
+                    aria-hidden="true"
+                  />
+                );
+              }
 
-            const iso = toISO(view.year, view.month, day);
-            const items = byDay.get(iso) ?? [];
-            const isToday = today === iso;
-            const isHoliday = items.some((item) => item.kind === 'holiday');
-            const shown = items.slice(0, MAX_PER_CELL);
-            const hidden = items.length - shown.length;
+              const iso = toISO(view.year, view.month, day);
+              const items = byDay.get(iso) ?? [];
+              const isToday = today === iso;
+              const isHoliday = items.some((item) => item.kind === "holiday");
+              const shown = items.slice(0, MAX_PER_CELL);
+              const hidden = items.length - shown.length;
 
-            return (
-              <div
-                key={iso}
-                className={[
-                  styles.cell,
-                  isToday ? styles.todayCell : '',
-                  isHoliday ? styles.holidayCell : '',
-                ].filter(Boolean).join(' ')}
-              >
-                {items.length > 0 ? (
-                  <button
-                    type="button"
-                    className={styles.dayNumberBtn}
-                    onClick={() => setPopup({ type: 'day', iso, items })}
-                    aria-label={`${items.length} on ${formatLongDate(iso)}`}
-                  >
-                    {day}
-                  </button>
-                ) : (
-                  <span className={styles.dayNumber}>{day}</span>
-                )}
+              return (
+                <div
+                  key={iso}
+                  className={[
+                    styles.cell,
+                    isToday ? styles.todayCell : "",
+                    isHoliday ? styles.holidayCell : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  {items.length > 0 ? (
+                    <button
+                      type="button"
+                      className={styles.dayNumberBtn}
+                      onClick={() => setPopup({ type: "day", iso, items })}
+                      aria-label={`${items.length} on ${formatLongDate(iso)}`}
+                    >
+                      {day}
+                    </button>
+                  ) : (
+                    <span className={styles.dayNumber}>{day}</span>
+                  )}
 
-                {shown.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    className={`${styles.eventBlock} ${styles[item.kind]}`}
-                    style={{ '--event-color': item.color } as CSSProperties}
-                    onClick={() => setPopup({ type: 'item', item })}
-                  >
-                    <span className={styles.eventBlockLabel}>{item.title}</span>
-                  </button>
-                ))}
+                  {shown.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`${styles.eventBlock} ${styles[item.kind]}`}
+                      style={{ "--event-color": item.color } as CSSProperties}
+                      onClick={() => setPopup({ type: "item", item })}
+                    >
+                      <span className={styles.eventBlockLabel}>
+                        {item.title}
+                      </span>
+                    </button>
+                  ))}
 
-                {hidden > 0 && (
-                  <button
-                    type="button"
-                    className={styles.moreBtn}
-                    onClick={() => setPopup({ type: 'day', iso, items })}
-                  >
-                    +{hidden} more
-                  </button>
-                )}
-              </div>
-            );
-          })}
+                  {hidden > 0 && (
+                    <button
+                      type="button"
+                      className={styles.moreBtn}
+                      onClick={() => setPopup({ type: "day", iso, items })}
+                    >
+                      +{hidden} more
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Footer: what this month holds + the holiday toggle */}
@@ -206,7 +259,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
           <p className={styles.footCount}>
             {monthCount === 0
               ? `Nothing in ${MONTH_NAMES[view.month]} — use the arrows to look around.`
-              : `${monthCount} ${monthCount === 1 ? 'entry' : 'entries'} this month`}
+              : `${monthCount} ${monthCount === 1 ? "entry" : "entries"} this month`}
           </p>
           <label className={styles.holidayToggle}>
             <input
@@ -222,16 +275,32 @@ export default function EventCalendar({ events }: EventCalendarProps) {
       {/* Legend */}
       <ul className={styles.legend}>
         <li className={styles.legendItem}>
-          <span className={`${styles.legendSwatch} ${styles.session}`} aria-hidden="true" />
+          <span
+            className={`${styles.legendSwatch} ${styles.session}`}
+            aria-hidden="true"
+          />
           Sessions &amp; programmes
         </li>
         <li className={styles.legendItem}>
-          <span className={`${styles.legendSwatch} ${styles.deadline}`} aria-hidden="true" />
+          <span
+            className={`${styles.legendSwatch} ${styles.deadline}`}
+            aria-hidden="true"
+          />
           Deadlines
         </li>
         <li className={styles.legendItem}>
-          <span className={`${styles.legendSwatch} ${styles.holiday}`} aria-hidden="true" />
+          <span
+            className={`${styles.legendSwatch} ${styles.holiday}`}
+            aria-hidden="true"
+          />
           Public holidays
+        </li>
+        <li className={styles.legendItem}>
+          <span
+            className={`${styles.legendSwatch} ${styles.today}`}
+            aria-hidden="true"
+          />
+          Today
         </li>
       </ul>
 
@@ -251,7 +320,10 @@ export default function EventCalendar({ events }: EventCalendarProps) {
             aria-labelledby="calendar-popup-title"
             style={
               {
-                '--event-color': popup.type === 'item' ? popup.item.color : 'var(--google-blue)',
+                "--event-color":
+                  popup.type === "item"
+                    ? popup.item.color
+                    : "var(--google-blue)",
               } as CSSProperties
             }
           >
@@ -264,10 +336,11 @@ export default function EventCalendar({ events }: EventCalendarProps) {
               ✕
             </button>
 
-            {popup.type === 'day' ? (
+            {popup.type === "day" ? (
               <>
                 <p className={styles.popupLabel}>
-                  {popup.items.length} {popup.items.length === 1 ? 'entry' : 'entries'}
+                  {popup.items.length}{" "}
+                  {popup.items.length === 1 ? "entry" : "entries"}
                 </p>
                 <h3 id="calendar-popup-title" className={styles.popupTitle}>
                   {formatLongDate(popup.iso)}
@@ -279,14 +352,18 @@ export default function EventCalendar({ events }: EventCalendarProps) {
                       <button
                         type="button"
                         className={styles.dayListItem}
-                        style={{ '--event-color': item.color } as CSSProperties}
-                        onClick={() => setPopup({ type: 'item', item })}
+                        style={{ "--event-color": item.color } as CSSProperties}
+                        onClick={() => setPopup({ type: "item", item })}
                       >
-                        <span className={styles.dayListTitle}>{item.title}</span>
+                        <span className={styles.dayListTitle}>
+                          {item.title}
+                        </span>
                         <span className={styles.dayListMeta}>
-                          {item.kind === 'holiday'
-                            ? 'Public holiday'
-                            : [item.time, item.venue].filter(Boolean).join(' · ') || 'Details'}
+                          {item.kind === "holiday"
+                            ? "Public holiday"
+                            : [item.time, item.venue]
+                                .filter(Boolean)
+                                .join(" · ") || "Details"}
                         </span>
                       </button>
                     </li>
@@ -296,11 +373,11 @@ export default function EventCalendar({ events }: EventCalendarProps) {
             ) : (
               <>
                 <p className={styles.popupLabel}>
-                  {popup.item.kind === 'holiday'
-                    ? 'Public holiday'
-                    : popup.item.kind === 'deadline'
-                      ? 'Deadline'
-                      : 'Session'}
+                  {popup.item.kind === "holiday"
+                    ? "Public holiday"
+                    : popup.item.kind === "deadline"
+                      ? "Deadline"
+                      : "Session"}
                 </p>
                 <h3 id="calendar-popup-title" className={styles.popupTitle}>
                   {popup.item.title}
@@ -331,12 +408,21 @@ export default function EventCalendar({ events }: EventCalendarProps) {
                 {(popup.item.cta || popup.item.expandHref) && (
                   <div className={styles.popupActions}>
                     {popup.item.cta && (
-                      <Link href={popup.item.cta.href} className={styles.rsvpBtn}>
-                        {popup.item.cta.href === '/register' ? 'RSVP' : 'Details'}
+                      <Link
+                        href={popup.item.cta.href}
+                        className={styles.rsvpBtn}
+                      >
+                        {popup.item.cta.href === "/register"
+                          ? "RSVP"
+                          : "Details"}
                       </Link>
                     )}
                     {popup.item.expandHref && (
-                      <Link href={popup.item.expandHref} className={styles.expandBtn}>
+                      <Link
+                        href={popup.item.expandHref}
+                        className={styles.expandBtn}
+                        onClick={() => setPopup(null)}
+                      >
                         Expand
                       </Link>
                     )}
