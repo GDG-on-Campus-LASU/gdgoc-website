@@ -54,7 +54,10 @@
   border: var(--outline);
   box-shadow: var(--shadow-hard-sm);
   color: var(--black);
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease,
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease,
     color 0.14s ease;
 }
 
@@ -81,11 +84,15 @@
   display: flex;
   flex-direction: column;
   background: #fff;
-  border: var(--outline);
+  border: var(--outline-width) solid var(--card-accent, var(--google-blue));
   border-radius: var(--radius-lg);
-  box-shadow: 0 4px 0 var(--card-accent), 0 8px 0 var(--black);
+  box-shadow:
+    0 4px 0 var(--card-accent),
+    0 8px 0 var(--black);
   overflow: hidden;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .teamCard:hover {
@@ -106,7 +113,9 @@
   height: 100%;
   object-fit: cover;
   filter: grayscale(12%) contrast(104%);
-  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease;
+  transition:
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.3s ease;
 }
 
 .teamCard:hover .cardImage {
@@ -193,7 +202,10 @@
   border: 2px solid var(--black);
   border-radius: 0;
   box-shadow: 0 2px 0 var(--black);
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
 }
 
 .socialLink:hover {
@@ -213,7 +225,7 @@
   align-items: center;
   gap: 2.5rem;
   background: var(--black-card);
-  border: var(--outline-width) solid #fff;
+  border: var(--outline-width) solid var(--gold);
   border-radius: var(--radius-xl);
   box-shadow: 0 10px 0 var(--gold);
   padding: 3rem;
@@ -269,7 +281,9 @@
   }
 
   .teamCard {
-    box-shadow: var(--shadow-hard-sm);
+    box-shadow:
+      0 3px 0 var(--card-accent, var(--google-blue)),
+      0 6px 0 var(--black);
   }
 }
 
@@ -361,7 +375,9 @@
   background: #fff;
   color: var(--black);
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 /* Press into the shadow, matching the site's buttons. */

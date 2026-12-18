@@ -18,8 +18,8 @@
 /* ── Controls panel ── */
 .panel {
   background: #fff;
-  border: var(--outline);
   --shade: var(--google-blue);
+  border: var(--outline-width) solid var(--shade);
   box-shadow: var(--shadow-double);
 }
 
@@ -38,7 +38,9 @@
   text-transform: uppercase;
   background: var(--cream-dark);
   color: var(--text-on-cream-muted);
-  transition: background-color 0.14s ease, color 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
 }
 
 .tab + .tab {
@@ -86,7 +88,9 @@
   color: var(--black);
   background: var(--cream);
   border: var(--outline);
-  transition: box-shadow 0.14s ease, background-color 0.14s ease;
+  transition:
+    box-shadow 0.14s ease,
+    background-color 0.14s ease;
 }
 
 .input:focus {
@@ -128,7 +132,9 @@
   border: var(--outline);
   box-shadow: 0 3px 0 var(--black);
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
 }
 
 .fileButton:hover {
@@ -205,7 +211,10 @@
   padding: 0.8rem 0.95rem;
   background: var(--cream);
   border: var(--outline);
-  transition: background-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+  transition:
+    background-color 0.14s ease,
+    box-shadow 0.14s ease,
+    transform 0.14s ease;
 }
 
 .templateBtn:hover {
@@ -215,6 +224,7 @@
 .templateActive,
 .templateActive:hover {
   background: var(--black);
+  border-color: var(--gold);
   box-shadow: 0 4px 0 var(--gold);
 }
 
@@ -252,7 +262,9 @@
   height: 46px;
   background: var(--swatch);
   border: var(--outline);
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
 }
 
 .swatch:hover {
@@ -276,8 +288,8 @@
 .previewFrame {
   width: min(100%, 460px);
   background: var(--cream-dark);
-  border: var(--outline);
   --shade: var(--google-red);
+  border: var(--outline-width) solid var(--shade);
   box-shadow: var(--shadow-double);
 }
 
@@ -301,9 +313,11 @@
   text-transform: uppercase;
   color: #fff;
   background: var(--black);
-  border: var(--outline);
+  border: var(--outline-width) solid var(--google-green);
   box-shadow: 0 4px 0 var(--google-green);
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
 }
 
 .downloadBtn:hover {

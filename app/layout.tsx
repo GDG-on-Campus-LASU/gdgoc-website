@@ -59,8 +59,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${figtree.variable} ${inter.variable} ${spaceGrotesk.variable}`}>
       <body>
-        <Providers>
           <Navbar />
+        <Providers>
           {children}
           <Footer />
         </Providers>

@@ -8,16 +8,14 @@
    dark interior pages.
    ============================================================ */
 
-/* The band behind the pill is always paper. <body> is ink so the sticky
-   footer has something to sit against, and without a background of its
-   own the masthead let that ink show through as a black strip above
-   every page. Every page opens on a paper-coloured plate, so the band
-   matches whatever is directly beneath it. */
+/* Keep the masthead transparent; the paper-colored sticky footer sits
+  behind it at the top of each page. */
 .masthead {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 50;
   padding: 28px var(--gutter) 0;
-  background: var(--paper);
+  /* background: var(--paper); */
   font-family: var(--font-poster);
 }
 
@@ -82,7 +80,7 @@
 }
 
 .navLinks a:hover,
-.navLinks a[aria-current='page'] {
+.navLinks a[aria-current="page"] {
   border-color: var(--ink);
   background: #fff;
 }
@@ -174,7 +172,7 @@
   }
 
   .navLinks a,
-  .navLinks a[aria-current='page'] {
+  .navLinks a[aria-current="page"] {
     min-height: 44px;
     padding-inline: 9px;
     border-color: transparent;
