@@ -1,65 +1,70 @@
+/* ============================================================
+   DP generator — a slim masthead over a two-column studio
+   ============================================================ */
+
 .main {
   min-height: 100vh;
 }
 
+/* ── Studio ── */
 .studioSection {
-  padding: 4rem 0 6rem;
+  /* Clear the floating navbar when the hero's "Make yours" jumps here. */
+  scroll-margin-top: 6.5rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem) 0 6rem;
   background-color: var(--cream);
   color: var(--text-on-cream);
 }
 
 .studio {
   display: grid;
-  grid-template-columns: minmax(320px, 420px) 1fr;
-  gap: 3rem;
+  grid-template-columns: minmax(340px, 500px) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 4rem);
   align-items: start;
 }
 
-/* ── Controls panel ── */
+/* ── Controls ── */
 .panel {
   background: #fff;
   border: var(--outline);
-  --shade: var(--google-blue);
-  box-shadow: var(--shadow-double);
+  border-radius: var(--radius-xl);
+  overflow: clip;
 }
 
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: var(--outline);
+.step {
+  padding: 1.4rem 1.5rem;
 }
 
-.tab {
-  padding: 0.95rem 1rem;
+.step + .step {
+  border-top: 2px dashed rgba(30, 30, 30, 0.22);
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
   font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background: var(--cream-dark);
-  color: var(--text-on-cream-muted);
-  transition: background-color 0.14s ease, color 0.14s ease;
-}
-
-.tab + .tab {
-  border-left: var(--outline);
-}
-
-.tab:hover {
-  background: var(--gold-soft);
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
   color: var(--black);
 }
 
-.tabActive,
-.tabActive:hover {
-  background: var(--black);
-  color: var(--gold);
+.stepNum {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: var(--outline);
+  border-radius: 50%;
+  background: var(--sun);
+  font-size: 0.9rem;
+  font-weight: 800;
 }
 
 .fields {
   display: grid;
-  gap: 1.5rem;
-  padding: 1.75rem;
+  gap: 1.2rem;
 }
 
 .field {
@@ -69,30 +74,32 @@
 
 .label {
   display: block;
+  margin-bottom: 0.5rem;
   font-family: var(--font-heading);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
+  font-weight: 800;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--black);
-  margin-bottom: 0.55rem;
 }
 
 .input {
   width: 100%;
-  padding: 0.8rem 0.9rem;
+  padding: 0.8rem 1rem;
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: 1rem;
+  font-weight: 550;
   color: var(--black);
   background: var(--cream);
   border: var(--outline);
+  border-radius: var(--radius-md);
   transition: box-shadow 0.14s ease, background-color 0.14s ease;
 }
 
 .input:focus {
   outline: none;
   background: #fff;
-  box-shadow: 0 4px 0 var(--google-blue);
+  box-shadow: 0 3px 0 var(--black);
 }
 
 .counter {
@@ -101,11 +108,11 @@
   right: 0;
   font-family: var(--font-heading);
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-on-cream-muted);
 }
 
-/* ── File input ── */
+/* ── Photo ── */
 .fileInput {
   position: absolute;
   width: 1px;
@@ -114,144 +121,184 @@
   pointer-events: none;
 }
 
-.fileButton {
-  display: block;
+.dropZone {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 1.75rem 1rem;
   text-align: center;
-  padding: 0.85rem 1rem;
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--black);
-  background: var(--gold);
-  border: var(--outline);
-  box-shadow: 0 3px 0 var(--black);
+  background: var(--tint-yellow);
+  border: 2px dashed var(--black);
+  border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  transition: background-color 0.14s ease, transform 0.14s ease;
 }
 
-.fileButton:hover {
-  transform: translateY(-3px);
+.dropZone:hover,
+.dropZoneOver {
+  background: var(--sun);
+  transform: translateY(-2px);
 }
 
-.fileInput:focus-visible + .fileButton {
-  box-shadow: 0 0 0 3px var(--google-blue);
+.fileInput:focus-visible + .dropZone,
+.fileInput:focus-visible ~ .fileRow .smallBtn:first-of-type {
+  outline: 3px solid var(--black);
+  outline-offset: 3px;
+}
+
+.dropTitle {
+  margin-top: 0.4rem;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.dropSub {
+  font-size: 0.88rem;
+  font-weight: 550;
+  color: var(--text-on-cream-muted);
 }
 
 .fileRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 0.7rem;
-  padding: 0.5rem 0.7rem;
-  background: var(--tint-green);
-  border: 2px solid var(--black);
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem 0.5rem 0.9rem;
+  background: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
 }
 
 .fileName {
-  font-size: 0.82rem;
-  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
   color: var(--black);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.clearBtn {
+.smallBtn {
   flex-shrink: 0;
+  padding: 0.3rem 0.8rem;
   font-family: var(--font-heading);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   color: var(--black);
-  background: #fff;
+  background: var(--cream);
   border: 2px solid var(--black);
-  padding: 0.25rem 0.55rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.14s ease;
 }
 
-.clearBtn:hover {
-  background: var(--google-red);
+.smallBtn:hover:not(:disabled) {
+  background: var(--sun);
+}
+
+.smallBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.zoomRow {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.zoomRow .label {
+  margin: 0;
+}
+
+.range {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--black);
+  cursor: pointer;
 }
 
 .hint {
-  font-size: 0.82rem;
+  margin-top: 0.8rem;
+  font-size: 0.84rem;
+  font-weight: 500;
   line-height: 1.6;
   color: var(--text-on-cream-muted);
-  margin-top: 0.7rem;
 }
 
 .error {
-  margin-top: 0.6rem;
-  padding: 0.5rem 0.7rem;
-  font-size: 0.84rem;
-  font-weight: 600;
+  margin-top: 0.7rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.86rem;
+  font-weight: 700;
   color: var(--black);
   background: var(--tint-red);
   border: 2px solid var(--black);
+  border-radius: var(--radius-md);
 }
 
-/* ── Style tab ── */
+/* ── Style ── */
 .templateGrid {
   display: grid;
-  gap: 0.6rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
 }
 
 .templateBtn {
-  display: block;
-  text-align: left;
-  padding: 0.8rem 0.95rem;
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.4rem 0.4rem 0.55rem;
+  text-align: center;
   background: var(--cream);
   border: var(--outline);
-  transition: background-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+  border-radius: var(--radius-md);
+  transition: background-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .templateBtn:hover {
-  background: var(--gold-soft);
+  transform: translateY(-2px);
 }
 
 .templateActive,
 .templateActive:hover {
-  background: var(--black);
-  box-shadow: 0 4px 0 var(--gold);
+  background: var(--sun);
+  box-shadow: 0 4px 0 var(--black);
+  transform: translateY(-2px);
+}
+
+.thumbCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--black);
+  border-radius: calc(var(--radius-md) - 4px);
+  background: var(--cream-dark);
 }
 
 .templateName {
-  display: block;
   font-family: var(--font-heading);
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
   color: var(--black);
-}
-
-.templateHint {
-  display: block;
-  font-size: 0.78rem;
-  color: var(--text-on-cream-muted);
-  margin-top: 0.15rem;
-}
-
-.templateActive .templateName {
-  color: var(--gold);
-}
-
-.templateActive .templateHint {
-  color: rgba(255, 255, 255, 0.72);
 }
 
 .swatchRow {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.6rem;
 }
 
 .swatch {
-  width: 46px;
-  height: 46px;
+  flex: 0 1 40px;
+  aspect-ratio: 1;
+  min-width: 0;
   background: var(--swatch);
   border: var(--outline);
+  border-radius: 50%;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
@@ -260,25 +307,73 @@
 }
 
 .swatchActive {
-  box-shadow: 0 4px 0 var(--black);
-  transform: translateY(-2px);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--black);
+}
+
+.mobileBar {
+  display: none;
 }
 
 /* ── Preview ── */
 .previewColumn {
   position: sticky;
-  top: 7rem;
+  top: 6.5rem;
   display: grid;
   justify-items: center;
-  gap: 1.25rem;
+  gap: 1.1rem;
+}
+
+/* A dotted pastel stage the DP sits on, so the preview reads as an object. */
+.stage {
+  /* Capped by the viewport height too, so the download button stays in view. */
+  width: min(100%, 600px, calc(100svh - 18rem));
+  min-width: 320px;
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+  background-color: var(--tint-blue);
+  background-image: radial-gradient(rgba(30, 30, 30, 0.2) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+  border: var(--outline);
+  border-radius: var(--radius-xl);
+}
+
+.viewToggle {
+  display: flex;
+  width: fit-content;
+  margin: 0 auto 0.85rem;
+  padding: 3px;
+  background: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+}
+
+.viewBtn {
+  padding: 0.3rem 0.95rem;
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--black);
+  background: transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.viewBtnOn {
+  background: var(--black);
+  color: var(--sun);
 }
 
 .previewFrame {
-  width: min(100%, 460px);
-  background: var(--cream-dark);
   border: var(--outline);
-  --shade: var(--google-red);
-  box-shadow: var(--shadow-double);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  background: var(--cream-dark);
+  transition: border-radius 0.3s ease;
+}
+
+.previewCircle {
+  border-radius: 50%;
 }
 
 .canvas {
@@ -287,43 +382,63 @@
   height: auto;
 }
 
+.canvasDraggable {
+  cursor: grab;
+}
+
+.canvasDragging {
+  cursor: grabbing;
+}
+
+.canvas:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: -3px;
+}
+
 .downloadBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  width: min(100%, 460px);
-  padding: 1rem 1.5rem;
+  width: min(100%, 600px);
+  min-height: 58px;
+  padding: 0.9rem 1.5rem;
   font-family: var(--font-heading);
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #fff;
-  background: var(--black);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--black);
+  background: var(--sun);
   border: var(--outline);
-  box-shadow: 0 4px 0 var(--google-green);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hard);
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .downloadBtn:hover {
   transform: translateY(-3px);
+  box-shadow: 0 8px 0 var(--black);
+}
+
+.downloadBtn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--black);
 }
 
 .previewNote {
+  max-width: 40ch;
+  text-align: center;
   font-family: var(--font-heading);
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.45;
   color: var(--text-on-cream-muted);
 }
 
 /* ── Responsive ── */
 @media (max-width: 980px) {
   .studio {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
   }
 
   .previewColumn {
@@ -331,11 +446,50 @@
     order: -1;
   }
 
-  .panel {
-    box-shadow: var(--shadow-double-sm);
+  .stage {
+    width: min(100%, 460px);
   }
 
-  .previewFrame {
-    box-shadow: var(--shadow-double-sm);
+  .downloadBtn {
+    width: min(100%, 460px);
+  }
+
+  /* Once the preview has scrolled away, keep Download one tap away. */
+  .mobileBar {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding: 0.9rem 1rem 1rem;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 35%);
+  }
+
+  .mobileBar .downloadBtn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .step {
+    padding: 1.2rem;
+  }
+
+  .stage {
+    min-width: 0;
+  }
+
+  .templateGrid {
+    gap: 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropZone,
+  .templateBtn,
+  .swatch,
+  .viewBtn,
+  .previewFrame,
+  .downloadBtn {
+    transition: none;
   }
 }
