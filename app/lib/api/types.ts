@@ -70,6 +70,12 @@ export interface GdgEvent {
   summary: string;
   date: string;
   dateNote: string;
+  /** ISO day. Needed for the event to appear on the calendar. */
+  startDate?: string;
+  /** Last ISO day of a multi-day event. */
+  endDate?: string;
+  /** e.g. "4:00 PM WAT". */
+  time?: string;
   duration: string;
   format: string;
   venue: string;

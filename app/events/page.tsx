@@ -5,7 +5,9 @@ import type { CSSProperties } from 'react';
 import PageHeader from '../components/PageHeader';
 import ScrollReveal from '../components/ScrollReveal';
 import EventCalendar from '../components/EventCalendar';
-import { events, eventFormats } from '../data/events';
+import { events as fallbackEvents, eventFormats, type GdgEvent } from '../data/events';
+import { fetchEvents } from '../lib/api/resources';
+import { isApiConfigured } from '../lib/api/client';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -21,7 +23,29 @@ const galleryImages = [
   '/HeroBg6.jpg',
 ];
 
-export default function EventsPage() {
+/**
+ * Rebuilt every 5 minutes. Events come from the API, so one published in the
+ * admin appears here without a deploy.
+ */
+export const revalidate = 300;
+
+/**
+ * The API is the source of truth. The bundled list is used only when the API
+ * is not configured or cannot be reached, so the page never renders empty
+ * because of an outage. An empty answer from a healthy API is respected.
+ */
+async function loadEvents(): Promise<GdgEvent[]> {
+  if (!isApiConfigured()) return fallbackEvents;
+  try {
+    return await fetchEvents();
+  } catch {
+    return fallbackEvents;
+  }
+}
+
+export default async function EventsPage() {
+  const events = await loadEvents();
+
   return (
     <main className={styles.main}>
       <PageHeader
