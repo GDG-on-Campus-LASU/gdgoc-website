@@ -1,0 +1,167 @@
+.main {
+  min-height: 100vh;
+}
+
+.section {
+  padding: 3rem 0 6rem;
+  background: var(--paper);
+  color: var(--text-on-cream);
+}
+
+.panel {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  background: var(--paper-warm);
+  border: var(--outline);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-hard);
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.field label,
+.fieldLabel {
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--text-on-cream-muted);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  background: #fff;
+  border: var(--outline);
+  border-radius: 0.7rem;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-on-cream-muted);
+  opacity: 0.8;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error,
+.success,
+.note {
+  padding: 0.85rem 1rem;
+  border: var(--outline);
+  border-radius: 0.8rem;
+}
+
+.error {
+  background: var(--tint-red);
+}
+
+.success {
+  background: var(--tint-green);
+}
+
+.note {
+  background: var(--tint-yellow);
+}
+
+.list {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.item {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.25rem 1.4rem;
+  background: var(--paper-warm);
+  border: var(--outline);
+  border-radius: 1.1rem;
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.itemHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.itemTitle {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.status {
+  flex-shrink: 0;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: var(--outline);
+  border-radius: 999px;
+}
+
+.status[data-status='draft'] {
+  background: var(--cream-dark);
+}
+
+.status[data-status='pending'] {
+  background: var(--tint-yellow);
+}
+
+.status[data-status='changes_requested'] {
+  background: var(--tint-red);
+}
+
+.status[data-status='approved'] {
+  background: var(--tint-green);
+}
+
+.status[data-status='rejected'] {
+  background: var(--tint-red);
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--text-on-cream-muted);
+}
+
+.itemActions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.95rem;
+}
+
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-on-cream-muted);
+}

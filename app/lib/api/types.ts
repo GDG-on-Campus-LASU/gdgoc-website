@@ -93,7 +93,7 @@ export interface PostMeta {
   author: string;
   category: string;
   tags: string[];
-  readingTime: string;
+  readingTime: number;
   draft: boolean;
 }
 
@@ -150,4 +150,37 @@ export interface PostResponse {
 export interface ApiErrorBody {
   error: string;
   details?: { path: string; message: string }[];
+}
+
+export const SUBMISSION_STATUSES = [
+  'draft',
+  'pending',
+  'changes_requested',
+  'approved',
+  'rejected',
+] as const;
+
+export type SubmissionStatus = (typeof SUBMISSION_STATUSES)[number];
+
+export interface Submission {
+  id: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  tags: string[];
+  markdown?: string;
+  status: SubmissionStatus;
+  reviewNote: string;
+  postSlug: string | null;
+  submittedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubmissionResponse {
+  submission: Submission;
+}
+
+export interface SubmissionListResponse {
+  submissions: Submission[];
 }

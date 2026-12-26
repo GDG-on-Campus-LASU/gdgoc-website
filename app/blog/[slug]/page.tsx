@@ -1,20 +1,40 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getAllSlugs, getAllPosts, getPostBySlug, formatPostDate } from '../../lib/posts';
+import { cache } from 'react';
+import { formatPostDate } from '../../lib/dates';
+import { fetchPost, fetchPosts } from '../../lib/api/resources';
+import { ApiError } from '../../lib/api/client';
+import type { Post, PostMeta } from '../../lib/api/types';
 import styles from './page.module.css';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return getAllSlugs().map((slug) => ({ slug }));
+export const revalidate = 300;
+
+const loadPost = cache(async (slug: string): Promise<Post | null> => {
+  try {
+    return await fetchPost(slug);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+});
+
+async function loadMorePosts(excludeSlug: string): Promise<PostMeta[]> {
+  try {
+    const { posts } = await fetchPosts();
+    return posts.filter((post) => post.slug !== excludeSlug).slice(0, 2);
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await loadPost(slug);
   if (!post) return { title: 'Post not found | GDGOC LASU' };
 
   return {
@@ -34,12 +54,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
+  const post = await loadPost(slug);
   if (!post) notFound();
 
-  const more = getAllPosts()
-    .filter((p) => p.slug !== post.slug)
-    .slice(0, 2);
+  const more = await loadMorePosts(post.slug);
 
   return (
     <main className={styles.main}>

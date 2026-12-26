@@ -1,0 +1,76 @@
+.editor {
+  background: #fff;
+  border: var(--outline);
+  border-radius: 0.7rem;
+  overflow: hidden;
+}
+
+.editor :global(.ql-toolbar.ql-snow) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.5rem 0.6rem;
+  font-family: inherit;
+  background: var(--cream);
+  border: 0;
+  border-bottom: var(--outline);
+}
+
+.editor :global(.ql-toolbar.ql-snow .ql-formats) {
+  margin-right: 0.5rem;
+}
+
+.editor :global(.ql-container.ql-snow) {
+  font-family: inherit;
+  font-size: 1rem;
+  border: 0;
+}
+
+.editor :global(.ql-editor) {
+  min-height: 22rem;
+  padding: 1rem 1.1rem;
+  line-height: 1.7;
+  color: var(--text-on-cream);
+}
+
+.editor :global(.ql-editor.ql-blank::before) {
+  left: 1.1rem;
+  font-style: normal;
+  color: var(--text-on-cream-muted);
+}
+
+.editor :global(.ql-editor h2) {
+  margin: 1.2em 0 0.4em;
+  font-size: 1.5rem;
+}
+
+.editor :global(.ql-editor h3) {
+  margin: 1em 0 0.3em;
+  font-size: 1.2rem;
+}
+
+.editor :global(.ql-editor blockquote) {
+  padding-left: 0.9rem;
+  border-left: 4px solid var(--sun);
+}
+
+.editor :global(.ql-snow .ql-editor pre.ql-syntax),
+.editor :global(.ql-editor .ql-code-block-container) {
+  padding: 0.8rem 1rem;
+  font-size: 0.9rem;
+  color: var(--cream);
+  background: var(--black);
+  border-radius: 0.5rem;
+}
+
+.editor :global(.ql-editor[contenteditable='false']) {
+  background: var(--cream-dark);
+  cursor: not-allowed;
+}
+
+.editor :global(.ql-snow .ql-tooltip) {
+  z-index: 2;
+  border: var(--outline);
+  border-radius: 0.6rem;
+  box-shadow: var(--shadow-hard-sm);
+}

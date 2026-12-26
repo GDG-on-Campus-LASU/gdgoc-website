@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
-import PageHeader from '../components/PageHeader';
+import SplitHero from '../components/SplitHero';
+import { Ticket, TileGrid } from '../components/HeroArt';
 import ScrollReveal from '../components/ScrollReveal';
 import EventCalendar from '../components/EventCalendar';
 import { events as fallbackEvents, eventFormats, type GdgEvent } from '../data/events';
 import { fetchEvents } from '../lib/api/resources';
 import { isApiConfigured } from '../lib/api/client';
+import { campuses } from '../data/campuses';
+import { formatDayMonth } from '../lib/dates';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -43,26 +46,72 @@ async function loadEvents(): Promise<GdgEvent[]> {
   }
 }
 
+function findUpcomingEvent(list: GdgEvent[]): GdgEvent | undefined {
+  const today = new Date().toISOString().slice(0, 10);
+  return list
+    .filter((event) => event.startDate)
+    .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? ''))
+    .find((event) => (event.endDate ?? event.startDate ?? '') >= today);
+}
+
+function findOpenProgramme(list: GdgEvent[]): GdgEvent | undefined {
+  return list.find((event) => !event.startDate);
+}
+
 export default async function EventsPage() {
   const events = await loadEvents();
+  const upcomingEvent = findUpcomingEvent(events);
+  const featuredEvent = upcomingEvent ?? findOpenProgramme(events);
 
   return (
     <main className={styles.main}>
-      <PageHeader
+      <SplitHero
         eyebrow="What's happening"
-        title="Events built around building."
+        titleStart="Events built around"
+        highlight="building"
         subtitle="We run workshops, study jams, speaker sessions and hackathons across the Ojo, Epe and Ikeja campuses. Most of them end with you having made something."
-      >
-        <Link href="/register" className="btn-primary">
-          Register for Bootcamp
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-        <Link href="/tracks" className="btn-outline">
-          Explore learning paths
-        </Link>
-      </PageHeader>
+        actions={
+          <>
+            <Link href="/register" className="btn-primary">
+              Register for Bootcamp
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+            <Link href="/tracks" className="btn-outline">
+              Explore learning paths
+            </Link>
+          </>
+        }
+        visual={
+          featuredEvent ? (
+            <Ticket
+              kicker={upcomingEvent ? 'Next up' : 'Open now'}
+              label={featuredEvent.label}
+              title={featuredEvent.title}
+              date={featuredEvent.date}
+              place={featuredEvent.venue}
+              color={featuredEvent.color}
+            />
+          ) : (
+            <TileGrid
+              tiles={eventFormats.slice(0, 4).map((format) => ({
+                label: format.title,
+                tint: `color-mix(in srgb, ${format.color} 24%, #fff)`,
+              }))}
+            />
+          )
+        }
+        strip={[
+          { label: 'Events listed', value: String(events.length) },
+          { label: 'Event formats', value: String(eventFormats.length) },
+          { label: 'Campuses', value: String(campuses.length) },
+          {
+            label: 'Next event',
+            value: upcomingEvent?.startDate ? formatDayMonth(upcomingEvent.startDate) : '—',
+          },
+        ]}
+      />
 
       {/* ── CALENDAR ── */}
       <section className={styles.calendarSection}>

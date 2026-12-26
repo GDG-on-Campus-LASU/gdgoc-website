@@ -14,6 +14,9 @@ import type {
   PostListResponse,
   PostMeta,
   PostResponse,
+  Submission,
+  SubmissionListResponse,
+  SubmissionResponse,
   TeamCategory,
   TeamListResponse,
   TeamMember,
@@ -95,4 +98,85 @@ export async function submitTeamProfile(input: TeamProfileSubmission): Promise<v
   if (input.photo) form.set('photo', input.photo);
 
   await api.post('/team/submissions', form);
+}
+
+export interface SubmissionInput {
+  title: string;
+  category: string;
+  markdown: string;
+  excerpt?: string;
+  tags?: string[];
+  submit?: boolean;
+}
+
+export type SubmissionPatch = Partial<Omit<SubmissionInput, 'submit'>>;
+
+function withCredential(credential: string) {
+  return { headers: { Authorization: `Bearer ${credential}` } };
+}
+
+export async function createSubmission(
+  credential: string,
+  input: SubmissionInput,
+): Promise<Submission> {
+  const { data } = await api.post<SubmissionResponse>(
+    '/posts/submissions',
+    input,
+    withCredential(credential),
+  );
+  return data.submission;
+}
+
+export async function fetchMySubmissions(credential: string): Promise<Submission[]> {
+  const { data } = await api.get<SubmissionListResponse>(
+    '/posts/submissions/mine',
+    withCredential(credential),
+  );
+  return data.submissions;
+}
+
+export async function fetchMySubmission(credential: string, id: string): Promise<Submission> {
+  const { data } = await api.get<SubmissionResponse>(
+    `/posts/submissions/mine/${encodeURIComponent(id)}`,
+    withCredential(credential),
+  );
+  return data.submission;
+}
+
+export async function updateSubmission(
+  credential: string,
+  id: string,
+  patch: SubmissionPatch,
+): Promise<Submission> {
+  const { data } = await api.patch<SubmissionResponse>(
+    `/posts/submissions/mine/${encodeURIComponent(id)}`,
+    patch,
+    withCredential(credential),
+  );
+  return data.submission;
+}
+
+export async function sendSubmissionForReview(
+  credential: string,
+  id: string,
+): Promise<Submission> {
+  const { data } = await api.post<SubmissionResponse>(
+    `/posts/submissions/mine/${encodeURIComponent(id)}/submit`,
+    undefined,
+    withCredential(credential),
+  );
+  return data.submission;
+}
+
+export async function withdrawSubmission(credential: string, id: string): Promise<Submission> {
+  const { data } = await api.post<SubmissionResponse>(
+    `/posts/submissions/mine/${encodeURIComponent(id)}/withdraw`,
+    undefined,
+    withCredential(credential),
+  );
+  return data.submission;
+}
+
+export async function deleteSubmission(credential: string, id: string): Promise<void> {
+  await api.delete(`/posts/submissions/mine/${encodeURIComponent(id)}`, withCredential(credential));
 }
