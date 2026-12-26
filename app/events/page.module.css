@@ -43,145 +43,183 @@
   color: rgba(15, 15, 15, 0.7);
 }
 
-/* ── Event card ── */
+/* ── Event cards: a grid of vertical cards ── */
+.eventGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+/* The ScrollReveal wrapper is the grid item; let the card fill it so every
+   card in a row is the same height and the buttons line up. */
+.eventCell {
+  height: 100%;
+}
+
 .eventCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   background: #fff;
   border: var(--outline);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-hard);
   overflow: hidden;
-  display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.eventBody {
-  padding: 2.75rem;
-  border-right: var(--outline);
+.eventCard:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 0 var(--black);
+}
+
+.eventTop {
+  padding: 1.4rem 1.5rem 1.3rem;
+  background: color-mix(in srgb, var(--event-color) 22%, #fff);
+  border-bottom: var(--outline);
 }
 
 .eventLabel {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: var(--event-color);
-  color: #fff;
-  border: var(--outline);
-  border-radius: var(--radius-pill);
-  padding: 0.32rem 0.9rem;
+  margin-bottom: 0.9rem;
+  padding: 0.28rem 0.8rem;
   font-family: var(--font-heading);
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.7rem;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 1.1rem;
+  color: var(--black);
+  background: #fff;
+  border: 2px solid var(--black);
+  border-radius: var(--radius-pill);
 }
 
-.eventTitle {
-  font-family: var(--font-heading);
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  margin-bottom: 1rem;
-}
-
-.eventSummary {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: rgba(15, 15, 15, 0.74);
-  margin-bottom: 1.75rem;
-}
-
-.metaGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.75rem;
-}
-
-.metaItem {
-  border: var(--outline);
-  border-radius: var(--radius-md);
-  padding: 0.75rem 0.85rem;
-  background: var(--cream);
-}
-
-.metaItem span {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-on-cream-muted);
-  margin-bottom: 0.3rem;
-}
-
-.metaItem strong {
-  font-family: var(--font-heading);
-  font-size: 0.92rem;
-}
-
-.eventAside {
-  padding: 2.75rem 2rem;
-  background: var(--black);
-  color: var(--text-on-dark);
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.dateBlock {
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-radius: var(--radius-md);
-  padding: 1.1rem;
-}
-
-.dateEyebrow {
-  font-family: var(--font-heading);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 0.4rem;
+.eventLabel::before {
+  content: '';
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1.5px solid var(--black);
+  border-radius: 50%;
+  background: var(--event-color);
 }
 
 .dateMain {
   font-family: var(--font-heading);
-  font-size: 1.3rem;
-  font-weight: 700;
-  line-height: 1.2;
-  margin-bottom: 0.35rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--black);
 }
 
 .dateNote {
-  font-size: 0.82rem;
-  color: var(--text-on-dark-muted);
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
   line-height: 1.5;
+  color: rgba(15, 15, 15, 0.68);
+}
+
+.eventBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+.eventTitle {
+  margin-bottom: 0.65rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 1.8vw, 1.5rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.eventSummary {
+  margin-bottom: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: rgba(15, 15, 15, 0.74);
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.metaItem {
+  padding: 0.6rem 0.75rem;
+  background: var(--cream);
+  border: 2px solid var(--black);
+  border-radius: var(--radius-md);
+}
+
+.metaItem dt {
+  margin-bottom: 0.2rem;
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-on-cream-muted);
+}
+
+.metaItem dd {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .highlightList {
-  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  margin-top: auto;
+  gap: 0.55rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .highlightList li {
   position: relative;
-  padding-left: 1.5rem;
+  padding-left: 1.6rem;
   font-size: 0.88rem;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.5;
+  color: rgba(15, 15, 15, 0.8);
 }
 
 .highlightList li::before {
   content: '✓';
   position: absolute;
+  top: 0.1rem;
   left: 0;
-  color: var(--gold);
-  font-weight: 700;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: var(--black);
+  background: color-mix(in srgb, var(--event-color) 35%, #fff);
+  border: 1.5px solid var(--black);
+  border-radius: 50%;
+}
+
+/* Pinned to the bottom of the card, so buttons line up across a row. */
+.eventFoot {
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.eventCta {
+  width: 100%;
+  min-height: 50px;
+  text-align: center;
 }
 
 /* ── Empty state ── */
@@ -275,20 +313,6 @@
 }
 
 @media (max-width: 900px) {
-  .eventCard {
-    grid-template-columns: 1fr;
-  }
-
-  .eventBody {
-    border-right: none;
-    border-bottom: var(--outline);
-    padding: 2rem;
-  }
-
-  .metaGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .formatGrid,
   .galleryGrid {
     grid-template-columns: repeat(2, 1fr);
@@ -300,9 +324,9 @@
     grid-template-columns: 1fr;
   }
 
-  .eventBody,
-  .eventAside {
-    padding: 1.5rem;
+  .eventTop,
+  .eventBody {
+    padding-inline: 1.25rem;
   }
 }
 
@@ -318,4 +342,45 @@
    to clear the fixed navbar when jumped to. */
 .eventCard {
   scroll-margin-top: 7rem;
+}
+
+/* On phones the cards become a swipeable row rather than a long stack.
+   The row bleeds to the screen edges so the next card peeks in. */
+@media (max-width: 600px) {
+  .eventGrid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    gap: 1rem;
+    margin-inline: calc(-1 * var(--events-bleed, 2rem));
+    padding: 0.25rem var(--events-bleed, 2rem) 1.25rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--events-bleed, 2rem);
+    scrollbar-width: none;
+  }
+
+  .eventGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .eventCell {
+    scroll-snap-align: start;
+  }
+
+  .eventCard:hover {
+    transform: none;
+    box-shadow: var(--shadow-hard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eventCard {
+    transition: none;
+  }
+
+  .eventCard:hover {
+    transform: none;
+  }
 }

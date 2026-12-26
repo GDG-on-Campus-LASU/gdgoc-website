@@ -103,58 +103,56 @@ export default async function EventsPage() {
               <p>Join the community page and you&apos;ll hear about the next one first.</p>
             </div>
           ) : (
-            events.map((event, i) => (
-              <ScrollReveal key={event.id} delay={i * 80}>
-                <article
-                  id={event.id}
-                  className={styles.eventCard}
-                  style={{ '--event-color': event.color } as CSSProperties}
-                >
-                  <div className={styles.eventBody}>
-                    <p className={styles.eventLabel}>{event.label}</p>
-                    <h3 className={styles.eventTitle}>{event.title}</h3>
-                    <p className={styles.eventSummary}>{event.summary}</p>
-
-                    <div className={styles.metaGrid}>
-                      <div className={styles.metaItem}>
-                        <span>Duration</span>
-                        <strong>{event.duration}</strong>
-                      </div>
-                      <div className={styles.metaItem}>
-                        <span>Format</span>
-                        <strong>{event.format}</strong>
-                      </div>
-                      <div className={styles.metaItem}>
-                        <span>Venue</span>
-                        <strong>{event.venue}</strong>
-                      </div>
-                      <div className={styles.metaItem}>
-                        <span>Seats</span>
-                        <strong>{event.seats}</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={styles.eventAside}>
-                    <div className={styles.dateBlock}>
-                      <p className={styles.dateEyebrow}>Status</p>
+            <div className={styles.eventGrid}>
+              {events.map((event, i) => (
+                <ScrollReveal key={event.id} delay={(i % 3) * 80} className={styles.eventCell}>
+                  <article
+                    id={event.id}
+                    className={styles.eventCard}
+                    style={{ '--event-color': event.color } as CSSProperties}
+                  >
+                    <header className={styles.eventTop}>
+                      <p className={styles.eventLabel}>{event.label}</p>
                       <p className={styles.dateMain}>{event.date}</p>
-                      <p className={styles.dateNote}>{event.dateNote}</p>
+                      {event.dateNote && <p className={styles.dateNote}>{event.dateNote}</p>}
+                    </header>
+
+                    <div className={styles.eventBody}>
+                      <h3 className={styles.eventTitle}>{event.title}</h3>
+                      <p className={styles.eventSummary}>{event.summary}</p>
+
+                      <dl className={styles.metaGrid}>
+                        {[
+                          ['Duration', event.duration],
+                          ['Format', event.format],
+                          ['Venue', event.venue],
+                          ['Seats', event.seats],
+                        ].map(([term, value]) => (
+                          <div key={term} className={styles.metaItem}>
+                            <dt>{term}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      {event.highlights.length > 0 && (
+                        <ul className={styles.highlightList}>
+                          {event.highlights.map((h) => (
+                            <li key={h}>{h}</li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className={styles.eventFoot}>
+                        <Link href={event.cta.href} className={`btn-primary-cream ${styles.eventCta}`}>
+                          {event.cta.label}
+                        </Link>
+                      </div>
                     </div>
-
-                    <ul className={styles.highlightList}>
-                      {event.highlights.map((h) => (
-                        <li key={h}>{h}</li>
-                      ))}
-                    </ul>
-
-                    <Link href={event.cta.href} className="btn-primary-cream">
-                      {event.cta.label}
-                    </Link>
-                  </div>
-                </article>
-              </ScrollReveal>
-            ))
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
           )}
         </div>
       </section>
