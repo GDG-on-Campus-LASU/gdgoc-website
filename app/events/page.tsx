@@ -5,7 +5,9 @@ import type { CSSProperties } from 'react';
 import PageHeader from '../components/PageHeader';
 import ScrollReveal from '../components/ScrollReveal';
 import EventCalendar from '../components/EventCalendar';
-import { events, eventFormats } from '../data/events';
+import { events as fallbackEvents, eventFormats, type GdgEvent } from '../data/events';
+import { fetchEvents } from '../lib/api/resources';
+import { isApiConfigured } from '../lib/api/client';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -21,7 +23,29 @@ const galleryImages = [
   '/HeroBg6.jpg',
 ];
 
-export default function EventsPage() {
+/**
+ * Rebuilt every 5 minutes. Events come from the API, so one published in the
+ * admin appears here without a deploy.
+ */
+export const revalidate = 300;
+
+/**
+ * The API is the source of truth. The bundled list is used only when the API
+ * is not configured or cannot be reached, so the page never renders empty
+ * because of an outage. An empty answer from a healthy API is respected.
+ */
+async function loadEvents(): Promise<GdgEvent[]> {
+  if (!isApiConfigured()) return fallbackEvents;
+  try {
+    return await fetchEvents();
+  } catch {
+    return fallbackEvents;
+  }
+}
+
+export default async function EventsPage() {
+  const events = await loadEvents();
+
   return (
     <main className={styles.main}>
       <PageHeader
@@ -79,58 +103,56 @@ export default function EventsPage() {
               <p>Join the community page and you&apos;ll hear about the next one first.</p>
             </div>
           ) : (
-            events.map((event, i) => (
-              <ScrollReveal key={event.id} delay={i * 80}>
-                <article
-                  id={event.id}
-                  className={styles.eventCard}
-                  style={{ '--event-color': event.color } as CSSProperties}
-                >
-                  <div className={styles.eventBody}>
-                    <p className={styles.eventLabel}>{event.label}</p>
-                    <h3 className={styles.eventTitle}>{event.title}</h3>
-                    <p className={styles.eventSummary}>{event.summary}</p>
-
-                    <div className={styles.metaGrid}>
-                      <div className={styles.metaItem}>
-                        <span>Duration</span>
-                        <strong>{event.duration}</strong>
-                      </div>
-                      <div className={styles.metaItem}>
-                        <span>Format</span>
-                        <strong>{event.format}</strong>
-                      </div>
-                      <div className={styles.metaItem}>
-                        <span>Venue</span>
-                        <strong>{event.venue}</strong>
-                      </div>
-                      <div className={styles.metaItem}>
-                        <span>Seats</span>
-                        <strong>{event.seats}</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className={styles.eventAside}>
-                    <div className={styles.dateBlock}>
-                      <p className={styles.dateEyebrow}>Status</p>
+            <div className={styles.eventGrid}>
+              {events.map((event, i) => (
+                <ScrollReveal key={event.id} delay={(i % 3) * 80} className={styles.eventCell}>
+                  <article
+                    id={event.id}
+                    className={styles.eventCard}
+                    style={{ '--event-color': event.color } as CSSProperties}
+                  >
+                    <header className={styles.eventTop}>
+                      <p className={styles.eventLabel}>{event.label}</p>
                       <p className={styles.dateMain}>{event.date}</p>
-                      <p className={styles.dateNote}>{event.dateNote}</p>
+                      {event.dateNote && <p className={styles.dateNote}>{event.dateNote}</p>}
+                    </header>
+
+                    <div className={styles.eventBody}>
+                      <h3 className={styles.eventTitle}>{event.title}</h3>
+                      <p className={styles.eventSummary}>{event.summary}</p>
+
+                      <dl className={styles.metaGrid}>
+                        {[
+                          ['Duration', event.duration],
+                          ['Format', event.format],
+                          ['Venue', event.venue],
+                          ['Seats', event.seats],
+                        ].map(([term, value]) => (
+                          <div key={term} className={styles.metaItem}>
+                            <dt>{term}</dt>
+                            <dd>{value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      {event.highlights.length > 0 && (
+                        <ul className={styles.highlightList}>
+                          {event.highlights.map((h) => (
+                            <li key={h}>{h}</li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className={styles.eventFoot}>
+                        <Link href={event.cta.href} className={`btn-primary-cream ${styles.eventCta}`}>
+                          {event.cta.label}
+                        </Link>
+                      </div>
                     </div>
-
-                    <ul className={styles.highlightList}>
-                      {event.highlights.map((h) => (
-                        <li key={h}>{h}</li>
-                      ))}
-                    </ul>
-
-                    <Link href={event.cta.href} className="btn-primary-cream">
-                      {event.cta.label}
-                    </Link>
-                  </div>
-                </article>
-              </ScrollReveal>
-            ))
+                  </article>
+                </ScrollReveal>
+              ))}
+            </div>
           )}
         </div>
       </section>

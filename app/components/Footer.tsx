@@ -3,26 +3,16 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import styles from './Footer.module.css';
-import GDGMark from './GDGMark';
-import {
-  Arches,
-  Asterisk,
-  CloudMark,
-  CodeMark,
-  Globe,
-  PeopleMark,
-  WindowMark,
-} from './Doodles';
+import StickerPile from './StickerPile';
 import { GDG_COMMUNITY_URL, activeSocials } from '../data/contact';
 
 /**
  * The closing poster.
  *
  * Sticky at the bottom of the viewport, behind the page, so the last
- * scroll peels the content away to reveal it. The sticker cluster is
- * flung in once — the drop is triggered by an IntersectionObserver
- * rather than on mount, so it is not already over by the time anyone
- * scrolls down to see it.
+ * scroll peels the content away to reveal it. A heap of stickers falls
+ * onto the link row (see StickerPile) each time the footer is uncovered,
+ * and again after scrolling away and back.
  */
 
 const TwitterIcon = () => (
@@ -63,42 +53,41 @@ const footerLinks = [
 ];
 
 export default function Footer() {
-  const artRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const floorRef = useRef<HTMLElement>(null);
   const [dropped, setDropped] = useState(false);
 
   /**
-   * Fires the sticker drop once the cluster is genuinely on screen.
+   * Decides when the stickers fall, and when they are put away again.
    *
-   * Two things make this harder than an IntersectionObserver call.
+   * The footer is sticky to the bottom of the viewport, so it is
+   * *geometrically* on screen from the first paint and hidden only because
+   * <main> is painted over it. An IntersectionObserver would report it
+   * visible immediately and the drop would be over before anyone scrolled
+   * down. So this measures how much of the pile's area (the top of the
+   * footer down to the floor the stickers land on) is clear of <main> and
+   * inside the viewport.
    *
-   * First, the footer is sticky to the bottom of the viewport, so it is
-   * *geometrically* on screen from the first paint and hidden only
-   * because <main> is painted over it. An observer reports it visible
-   * immediately, and the drop would be over before anyone scrolled down.
+   * The footer is uncovered from its bottom edge upward, which is why the
+   * threshold is a share of the area rather than "any of it": by the time
+   * 40% shows, the heap has somewhere to fall in view.
    *
-   * Second, a bottom-pinned footer is uncovered from its bottom edge
-   * upward: the gap <main> leaves behind grows up from the foot of the
-   * viewport. In content terms that means the big wordmark surfaces
-   * first and this cluster — which sits at the footer's top — surfaces
-   * last. So "a third of the footer is showing" is the wrong cue; it
-   * fires while the stickers are still behind <main>.
+   * It is a two-way switch with a gap between the thresholds. It turns on
+   * at 40% and only turns off once the area is fully covered again, so a
+   * small scroll wobble while it is playing cannot reset the pile, but
+   * scrolling back up past it and down again drops it afresh.
    *
-   * What is left is to measure the cluster directly: it drops once any
-   * of it is inside the viewport and clear of <main>. That holds on
-   * narrow screens too, where the footer is static rather than sticky.
-   * A scrolled-to-the-end backstop covers the cases where the cluster
-   * never fully clears, so the drop cannot be skipped altogether.
+   * A scrolled-to-the-end backstop covers short pages whose <main> never
+   * clears the area, so the drop cannot be skipped altogether.
    */
   useEffect(() => {
-    if (dropped) return;
-
     const main = document.querySelector('main');
-    const art = artRef.current;
+    const inner = innerRef.current;
+    const floor = floorRef.current;
 
-    // Nothing to measure against. The stickers are hidden until `.dropped`
-    // lands, so bail out by dropping them on the next frame — an empty
-    // corner would be worse than an animation nobody asked for.
-    if (!main || !art) {
+    // Nothing to measure against: play it once rather than leave an empty
+    // footer.
+    if (!main || !inner || !floor) {
       const id = requestAnimationFrame(() => setDropped(true));
       return () => cancelAnimationFrame(id);
     }
@@ -108,27 +97,20 @@ export default function Footer() {
     const check = () => {
       frame = 0;
 
-      const cluster = art.getBoundingClientRect();
+      const areaTop = inner.getBoundingClientRect().top;
+      const areaBottom = floor.getBoundingClientRect().top;
+      const areaHeight = areaBottom - areaTop;
       const mainBottom = main.getBoundingClientRect().bottom;
 
-      // Any part of the cluster clear of <main> and inside the viewport.
-      // Testing the bottom edge rather than the midpoint matters when the
-      // footer outgrows the viewport: the cluster is then clipped at the
-      // top, and a midpoint test would never come true.
-      const uncovered =
-        cluster.bottom > 0 &&
-        cluster.top < window.innerHeight &&
-        mainBottom <= cluster.bottom;
+      const shownTop = Math.max(areaTop, mainBottom, 0);
+      const shownBottom = Math.min(areaBottom, window.innerHeight);
+      const shown =
+        areaHeight > 0 ? Math.max(0, shownBottom - shownTop) / areaHeight : 0;
 
-      // Backstop. If the cluster somehow never clears <main> — a footer
-      // far taller than the viewport, an interior page with a short
-      // <main> — the drop still plays once the page has nowhere left to
-      // scroll, instead of silently never running.
       const doc = document.documentElement;
-      const atEnd =
-        window.scrollY + window.innerHeight >= doc.scrollHeight - 120;
+      const atEnd = window.scrollY + window.innerHeight >= doc.scrollHeight - 120;
 
-      if (uncovered || atEnd) setDropped(true);
+      setDropped((was) => (was ? shown > 0.02 || atEnd : shown >= 0.4 || atEnd));
     };
 
     // Coalesce scroll bursts into one measurement per frame.
@@ -147,28 +129,14 @@ export default function Footer() {
       window.removeEventListener('resize', onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [dropped]);
+  }, []);
 
   const socials = activeSocials();
 
   return (
     <footer className={styles.footer} id="join">
-      <div className={styles.inner}>
-        <div
-          ref={artRef}
-          className={`${styles.art} ${dropped ? styles.dropped : ''}`}
-          aria-hidden="true"
-        >
-          <div className={styles.sticker}><Asterisk /></div>
-          <div className={styles.sticker}><CodeMark /></div>
-          <div className={styles.sticker}><GDGMark size={70} /></div>
-          <div className={styles.sticker}>Ship it!</div>
-          <div className={styles.sticker}><Globe /></div>
-          <div className={styles.sticker}><CloudMark /></div>
-          <div className={styles.sticker}><WindowMark /></div>
-          <div className={styles.sticker}><PeopleMark /></div>
-          <div className={styles.sticker}><Arches /></div>
-        </div>
+      <div ref={innerRef} className={styles.inner}>
+        <StickerPile active={dropped} floorRef={floorRef} />
 
         <h2 className={styles.heading}>Come build with us.</h2>
         <p className={styles.intro}>
@@ -190,7 +158,7 @@ export default function Footer() {
           </Link>
         </div>
 
-        <nav className={styles.bottom} aria-label="Footer navigation">
+        <nav ref={floorRef} className={styles.bottom} aria-label="Footer navigation">
           {footerLinks.map((link) => (
             <Link key={link.href} href={link.href}>
               {link.label}

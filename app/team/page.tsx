@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
-import PageHeader from '../components/PageHeader';
+import TeamHero from './TeamHero';
 import TeamDirectory from './TeamDirectory';
 import { makeQueryClient } from '../lib/api/queryClient';
 import { queryKeys } from '../lib/api/queryKeys';
@@ -47,28 +46,10 @@ export default async function TeamPage() {
 
   return (
     <main className={styles.main}>
-      <PageHeader
-        eyebrow="Our team"
-        title="The minds behind the magic."
-        subtitle="Volunteers, every one of them. They plan the sessions, teach the tracks, answer the questions at 11pm and keep two campuses running."
-      >
-        <Link href="/events" className="btn-primary">
-          See what we run
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-        <a
-          href="https://gdg.community.dev/gdg-on-campus-lagos-state-university-ojo-nigeria/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-outline"
-        >
-          Join the community
-        </a>
-      </PageHeader>
+
 
       <HydrationBoundary state={dehydrate(queryClient)}>
+        <TeamHero />
         <TeamDirectory />
       </HydrationBoundary>
 

@@ -80,6 +80,25 @@
   overflow: clip;
 }
 
+/* Campus photo backdrop, washed with a translucent paper overlay so the
+   copy and collage stay readable. Both layers sit behind the content. */
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero::before {
+  background: url('/lasu/campus-2-wide.webp') center / contain no-repeat;
+}
+
+.hero::after {
+  background-color: color-mix(in srgb, var(--paper) 85%, transparent);
+}
+
 .heroInner {
   position: relative;
   display: grid;
@@ -1248,6 +1267,10 @@
 }
 
 @media (max-width: 680px) {
+  .hero::before {
+    background-image: url('/lasu/campus-2.webp');
+  }
+
   .heroInner {
     display: block;
     min-height: auto;

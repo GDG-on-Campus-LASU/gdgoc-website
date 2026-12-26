@@ -63,182 +63,14 @@
   gap: 12px;
 }
 
-/* ── Sticker shower ──
-   Scattered badges in the top-right corner. Positions are per-child
-   below rather than random, so the arrangement is the same every
-   visit and can be tuned by hand. Sizes are in `cqw` so the cluster
-   scales with its own box, not the viewport.
-   ──────────────────────────────────────────────────────────── */
-.art {
-  position: absolute;
-  inset: 0 0 auto auto;
-  width: 33%;
-  height: clamp(185px, 21vw, 300px);
-  container-type: inline-size;
-  pointer-events: none;
-}
-
-.sticker {
-  --tilt: -15deg;
-  --lag: 0s;
-  --x: 50%;
-  --y: 50%;
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  display: grid;
-  place-items: center;
-  width: 17cqw;
-  aspect-ratio: 1;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  translate: -50% -50%;
-  transform: rotate(var(--tilt));
-  /* Held back until the drop starts. Without this the cluster is sitting
-     in place by the time the footer is uncovered, so the animation reads
-     as a pop-then-jump-up rather than a fall. `visibility` rather than
-     `opacity` so there is nothing to fade and nothing to composite. */
-  visibility: hidden;
-}
-
-.dropped .sticker {
-  visibility: visible;
-}
-
-.sticker svg {
-  width: 61%;
-  height: auto;
-}
-
-.sticker:nth-child(1) {
-  --x: 11%;
-  --y: 23%;
-}
-
-.sticker:nth-child(2) {
-  --x: 89%;
-  --y: 31%;
-  --tilt: 17deg;
-  --lag: 0.15s;
-  background: var(--poster-blue);
-}
-
-/* The wide white lozenge the GDG mark sits in. */
-.sticker:nth-child(3) {
-  --x: 14%;
-  --y: 71%;
-  --tilt: -11deg;
-  --lag: 75ms;
-  width: 23cqw;
-  aspect-ratio: 1.7;
-  border-radius: 999px;
-  background: #fff;
-}
-
-/* The one word sticker. */
-.sticker:nth-child(4) {
-  --x: 69%;
-  --y: 83%;
-  --tilt: 8deg;
-  --lag: 0.36s;
-  width: auto;
-  aspect-ratio: auto;
-  padding: 0.42em 0.78em;
-  border-radius: 999px;
-  background: var(--poster-green);
-  font-size: 6cqw;
-  font-weight: 900;
-  white-space: nowrap;
-}
-
-.sticker:nth-child(5) {
-  --x: 64%;
-  --y: 22%;
-  --tilt: 22deg;
-  --lag: 0.215s;
-  background: var(--poster-pink);
-}
-
-.sticker:nth-child(6) {
-  --x: 43%;
-  --y: 37%;
-  --tilt: 13deg;
-  --lag: 0.29s;
-  width: 14cqw;
-  background: var(--poster-green);
-}
-
-.sticker:nth-child(7) {
-  --x: 37%;
-  --y: 79%;
-  --tilt: -24deg;
-  --lag: 0.125s;
-  width: 14cqw;
-  background: var(--poster-pink);
-}
-
-.sticker:nth-child(8) {
-  --x: 91%;
-  --y: 66%;
-  --tilt: -12deg;
-  --lag: 0.31s;
-  width: 14cqw;
-}
-
-.sticker:nth-child(9) {
-  --x: 29%;
-  --y: 12%;
-  --tilt: -12deg;
-  --lag: 0.24s;
-  width: 14cqw;
-  background: var(--poster-blue);
-}
-
-/* Each sticker is flung in from above and bounces twice before
-   settling at its own tilt. Staggered by `--lag`, and only once the
-   footer has actually been scrolled to. */
-.dropped .sticker {
-  animation: stickerDrop 0.85s var(--lag) both;
-}
-
-@keyframes stickerDrop {
-  0% {
-    transform: translateY(-48svh) rotate(calc(var(--tilt) - 125deg));
-    animation-timing-function: cubic-bezier(0.55, 0.04, 0.8, 0.55);
-  }
-
-  54% {
-    transform: translateY(0) rotate(calc(var(--tilt) + 24deg));
-    animation-timing-function: ease-out;
-  }
-
-  70% {
-    transform: translateY(-32px) rotate(calc(var(--tilt) - 12deg));
-    animation-timing-function: ease-in;
-  }
-
-  85% {
-    transform: translateY(0) rotate(calc(var(--tilt) + 6deg));
-    animation-timing-function: ease-out;
-  }
-
-  93% {
-    transform: translateY(-7px) rotate(calc(var(--tilt) - 3deg));
-  }
-
-  100% {
-    transform: rotate(var(--tilt));
-  }
-}
-
 /* ── Link row ── */
 .bottom {
   display: flex;
   flex-wrap: wrap;
   gap: 8px clamp(16px, 3vw, 42px);
-  margin-top: clamp(76px, 12vw, 190px);
+  /* The gap above the line is where the sticker heap lands. */
+  position: relative;
+  margin-top: clamp(150px, 13vw, 200px);
   padding: 18px 0 24px;
   border-top: 1px solid #777;
   font-weight: 700;
@@ -315,18 +147,14 @@
 }
 
 @media (max-width: 680px) {
+  .bottom {
+    margin-top: 215px;
+  }
+
   .footer {
     position: relative;
     min-height: 0;
     background: var(--ink);
-  }
-
-  /* Out of the corner and into the flow, above the heading. */
-  .art {
-    position: relative;
-    width: min(100%, 310px);
-    height: 140px;
-    margin: 0 0 24px auto;
   }
 
   .word {
@@ -368,9 +196,5 @@
   .footer {
     position: relative;
     background: var(--ink);
-  }
-
-  .dropped .sticker {
-    animation: none;
   }
 }

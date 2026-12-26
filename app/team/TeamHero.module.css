@@ -1,0 +1,253 @@
+/* ============================================================
+   TeamHero — the team page's own masthead
+   ============================================================
+   Left: headline. Right: a wall of tilted portrait plates.
+   Bottom: an ink strip of numbers. Unlike PageHeader there are no
+   corner stickers; the people are the decoration.
+   ============================================================ */
+
+.hero {
+  position: relative;
+  background: var(--paper);
+  color: var(--text-on-cream);
+  font-family: var(--font-poster);
+  border-bottom: var(--outline);
+  overflow: clip;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 4.4vw, 4.5rem) var(--gutter) clamp(3.5rem, 5vw, 5.5rem);
+}
+
+/* ── Copy ── */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.4rem;
+  padding: 0.48rem 1.05rem;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  font-size: 0.93rem;
+  font-weight: 800;
+}
+
+.title {
+  margin: 0;
+  max-width: 13ch;
+  font-size: clamp(46px, 6vw, 92px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* A highlighter swipe behind the last word. The swipe is a gradient
+   rather than a box so it can sit lower than the text and tilt. */
+.marked {
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.08em;
+  background: linear-gradient(transparent 58%, var(--sun) 58%, var(--sun) 92%, transparent 92%);
+  rotate: -1.5deg;
+}
+
+.sparkle {
+  position: absolute;
+  /* Past the full stop, level with the x-height, clear of the line above. */
+  top: 0.12em;
+  right: -1.05em;
+  width: 0.45em;
+  height: 0.45em;
+  color: var(--black);
+}
+
+.subtitle {
+  max-width: 46ch;
+  margin: 28px 0 0;
+  font-size: clamp(18px, 1.75vw, 24px);
+  font-weight: 500;
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 38px;
+}
+
+/* ── Portrait wall ── */
+.wall {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(10px, 1.3vw, 18px);
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  /* Room for the tilt, so a rotated plate never pokes past the hero. */
+  padding: 0.5rem;
+}
+
+.tile {
+  --tilt: -3deg;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  background: var(--tile-tint);
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  rotate: var(--tilt);
+  transition: rotate 0.25s ease, translate 0.25s ease;
+}
+
+/* Staggered rows, so the grid reads as pinned photos, not a table. */
+.tile:nth-child(2) {
+  --tilt: 2.5deg;
+  translate: 0 -14px;
+}
+
+.tile:nth-child(3) {
+  --tilt: -1.5deg;
+  translate: 0 8px;
+}
+
+.tile:nth-child(4) {
+  --tilt: 3deg;
+  translate: 0 6px;
+}
+
+.tile:nth-child(5) {
+  --tilt: -2.5deg;
+  translate: 0 -8px;
+}
+
+.tile:nth-child(6) {
+  --tilt: 2deg;
+  translate: 0 12px;
+}
+
+.tileImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Portraits are framed head-and-shoulders; keep the face, drop the chest. */
+  object-position: center 20%;
+}
+
+.tileMark {
+  width: 46%;
+  color: var(--black);
+  opacity: 0.55;
+}
+
+.tileMark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── Stat strip ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  background: var(--black);
+  color: var(--cream);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35rem;
+  padding: 1.35rem var(--gutter);
+  border-left: 2px solid rgba(255, 255, 255, 0.16);
+}
+
+.stat:first-child {
+  border-left: 0;
+}
+
+.stat dt {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-on-dark-muted);
+}
+
+.stat dd {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The stripe of Google hues over the strip, the one flash of brand colour
+   in an otherwise paper-and-ink page. */
+.stats {
+  border-image: linear-gradient(90deg, #ea4335 0 25%, #f9ab00 25% 50%, #34a853 50% 75%, #4285f4 75% 100%) 1;
+  border-top: 6px solid;
+}
+
+/* ── Motion: a slow bob, only for people who have not asked for less ── */
+@media (prefers-reduced-motion: no-preference) {
+  .tile:hover {
+    rotate: 0deg;
+  }
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .title {
+    max-width: none;
+  }
+
+  .wall {
+    max-width: 520px;
+    margin-top: 0.5rem;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .stat:nth-child(3) {
+    border-left: 0;
+  }
+
+  .stat:nth-child(n + 3) {
+    border-top: 2px solid rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (max-width: 480px) {
+  .tile {
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-hard-sm);
+  }
+
+  .stat {
+    padding-block: 1.1rem;
+  }
+}

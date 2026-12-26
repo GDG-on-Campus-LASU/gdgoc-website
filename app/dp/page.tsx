@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import PageHeader from '../components/PageHeader';
 import DpGenerator from './DpGenerator';
+import DpHero from './DpHero';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -13,17 +12,9 @@ export const metadata: Metadata = {
 export default function DpPage() {
   return (
     <main className={styles.main}>
-      <PageHeader
-        eyebrow="DP generator"
-        title="Wear the chapter."
-        subtitle="Put your name, role and photo on a GDGOC LASU display picture. It renders in your browser, downloads as a PNG, and takes about thirty seconds."
-      >
-        <Link href="/join" className="btn-primary">
-          Join the community
-        </Link>
-      </PageHeader>
+      <DpHero />
 
-      <section className={styles.studioSection}>
+      <section id="studio" className={styles.studioSection}>
         <div className="container">
           <DpGenerator />
         </div>

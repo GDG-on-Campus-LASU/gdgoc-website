@@ -1,0 +1,38 @@
+/* The footer's sticker heap. Sizes and positions are written by
+   StickerPile.tsx every frame; this file only styles the pieces. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  /* Hidden until the first frame has placed it, so nothing flashes at
+     the top-left corner before the engine has loaded. */
+  visibility: hidden;
+  will-change: transform;
+}
+
+.item svg {
+  width: 58%;
+  height: auto;
+}
+
+.gdg svg {
+  width: 62%;
+}
+
+.ship {
+  font-weight: 900;
+  white-space: nowrap;
+}
