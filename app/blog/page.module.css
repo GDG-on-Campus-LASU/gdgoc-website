@@ -17,11 +17,15 @@
   padding: 2.75rem;
   margin-bottom: 3.5rem;
   background: var(--gold-soft);
-  border: var(--outline);
+  border: var(--outline-width) solid var(--google-red);
   border-radius: var(--radius-xl);
-  box-shadow: 0 6px 0 var(--google-red), 0 12px 0 var(--black);
+  box-shadow:
+    0 6px 0 var(--google-red),
+    0 12px 0 var(--black);
   color: var(--black);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .featured:hover {
@@ -91,11 +95,13 @@
   flex-direction: column;
   height: 100%;
   padding: 1.9rem 1.75rem;
-  border: var(--outline);
+  border: var(--outline-width) solid var(--shade);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-double-sm);
   color: var(--black);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .card:hover {
@@ -178,10 +184,12 @@
     grid-template-columns: 1fr;
     align-items: start;
     padding: 2rem 1.5rem;
-    box-shadow: var(--shadow-hard-sm);
+    box-shadow:
+      0 3px 0 var(--google-red),
+      0 6px 0 var(--black);
   }
 
   .card {
-    box-shadow: var(--shadow-hard-sm);
+    box-shadow: var(--shadow-double-sm);
   }
 }

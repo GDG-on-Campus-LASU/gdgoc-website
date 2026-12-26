@@ -51,6 +51,7 @@
   box-shadow: var(--shadow-hard);
   overflow: hidden;
   display: grid;
+  margin-bottom: 15px;
   grid-template-columns: 1.25fr 0.75fr;
 }
 

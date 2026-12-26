@@ -29,21 +29,36 @@
 
 /* Courses alternate their offset, the way brick rows do. These sit on the
    ScrollReveal wrappers, which are the actual grid items. */
-.course0 { grid-column: 1 / span 7; }
-.course1 { grid-column: 8 / span 5; }
-.course2 { grid-column: 1 / span 5; }
-.course3 { grid-column: 6 / span 7; }
-.courseOpen { grid-column: 3 / span 8; }
+.course0 {
+  grid-column: 1 / span 7;
+}
+.course1 {
+  grid-column: 8 / span 5;
+}
+.course2 {
+  grid-column: 1 / span 5;
+}
+.course3 {
+  grid-column: 6 / span 7;
+}
+.courseOpen {
+  grid-column: 3 / span 8;
+}
 
 .brick {
+  --shade: var(--brick-color, var(--black));
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: 2rem 1.9rem 1.75rem;
   background: var(--brick-tint, var(--cream-dark));
-  border: var(--outline);
-  box-shadow: 0 6px 0 var(--brick-color, var(--black)), 0 12px 0 var(--black);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  border: var(--outline-width) solid var(--shade);
+  box-shadow:
+    0 6px 0 var(--shade),
+    0 12px 0 var(--black);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 .brick:hover {
@@ -51,6 +66,7 @@
 }
 
 .brickOpen {
+  --shade: var(--cream-dark);
   background: repeating-linear-gradient(
     45deg,
     var(--cream-dark) 0,
@@ -58,7 +74,10 @@
     #fff 12px,
     #fff 24px
   );
-  box-shadow: 0 4px 0 var(--cream-dark), 0 8px 0 var(--black);
+  border-color: var(--shade);
+  box-shadow:
+    0 4px 0 var(--shade),
+    0 8px 0 var(--black);
 }
 
 .brickTop {
@@ -127,9 +146,11 @@
   text-transform: uppercase;
   color: #fff;
   background: var(--black);
-  border: var(--outline);
+  border: var(--outline-width) solid var(--brick-color, var(--black));
   box-shadow: 0 3px 0 var(--brick-color, var(--black));
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
 }
 
 .joinLink:hover {
@@ -201,8 +222,10 @@
 .howCard {
   padding: 2.25rem;
   background: var(--black-card);
-  border: var(--outline-width) solid #fff;
-  box-shadow: 0 8px 0 var(--gold), 0 16px 0 var(--google-blue);
+  border: var(--outline-width) solid var(--gold);
+  box-shadow:
+    0 8px 0 var(--gold),
+    0 16px 0 var(--google-blue);
 }
 
 .howCardTitle {
@@ -246,7 +269,9 @@
   }
 
   .howCard {
-    box-shadow: 0 5px 0 var(--gold), 0 10px 0 var(--google-blue);
+    box-shadow:
+      0 5px 0 var(--gold),
+      0 10px 0 var(--google-blue);
   }
 }
 

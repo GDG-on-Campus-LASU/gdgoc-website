@@ -18,14 +18,17 @@
 }
 
 .registerSection::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.045) 1px, transparent 1px);
+  background-image: radial-gradient(
+    circle,
+    rgba(0, 0, 0, 0.045) 1px,
+    transparent 1px
+  );
   background-size: 24px 24px;
   pointer-events: none;
 }
-
 
 .heroHeader {
   position: relative;
@@ -67,9 +70,11 @@
   max-width: 920px;
   margin: 0 auto;
   border-radius: var(--radius-xl);
-  border: var(--outline);
+  border: var(--outline-width) solid var(--google-blue);
   background: #fff;
-  box-shadow: 0 6px 0 var(--google-blue), 0 12px 0 var(--black);
+  box-shadow:
+    0 6px 0 var(--google-blue),
+    0 12px 0 var(--black);
   padding: 2.25rem;
 }
 
@@ -109,7 +114,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .customSelectButton:focus-visible {
@@ -178,7 +185,9 @@
   padding: 0.8rem 0.95rem;
   font: inherit;
   color: var(--black);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .fieldGroup input:focus,

@@ -23,6 +23,7 @@ const navLinks = [
   { href: '/team', label: 'Team' },
   { href: '/blog', label: 'Blog' },
   { href: '/dp', label: 'DP Maker' },
+  { href: '/join', label: 'Join' },
 ];
 
 export default function Navbar() {
@@ -31,16 +32,23 @@ export default function Navbar() {
   /** Marks the current route, matching nested paths for everything but "/". */
   const isCurrent = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
-
-  const links = navLinks.map((link) => (
-    <Link
-      key={link.href}
-      href={link.href}
-      aria-current={isCurrent(link.href) ? 'page' : undefined}
-    >
-      {link.label}
-    </Link>
-  ));
+  const links = navLinks.map((link) => {
+    const label = link.label
+    return (
+      <Link
+        key={link.href}
+        href={link.href}
+        title={label}
+        onClick={(event) => {
+          event.currentTarget.closest("details")?.removeAttribute("open");
+        }}
+        aria-current={isCurrent(link.href) ? "page" : undefined}
+      >
+        {link.label}
+      </Link>
+    );
+    }
+  );
 
   return (
     <header className={styles.masthead}>

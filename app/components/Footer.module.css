@@ -8,18 +8,25 @@
    ============================================================ */
 
 .footer {
+  --footer-paper-height: 96px;
   position: sticky;
   bottom: 0;
   min-height: min(850px, 100svh);
   padding: clamp(64px, 7.5vw, 116px) var(--gutter) 18px;
-  background: var(--ink);
+  background: linear-gradient(
+    to bottom,
+    var(--paper) 0 var(--footer-paper-height),
+    var(--ink) var(--footer-paper-height) 100%
+  );
   color: #fff;
   font-family: var(--font-poster);
-  overflow: clip;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
 .inner {
   position: relative;
+  top: 128px;
   width: 100%;
   max-width: 1480px;
   margin-inline: auto;
@@ -289,10 +296,21 @@
 
 /* ── Responsive ── */
 @media (min-width: 681px) and (max-width: 920px) {
-
   .heading,
   .intro {
     max-width: 63%;
+  }
+}
+
+@media (max-width: 1040px) {
+  .footer {
+    --footer-paper-height: 140px;
+  }
+}
+
+@media (max-width: 760px) {
+  .footer {
+    --footer-paper-height: 83px;
   }
 }
 
@@ -300,6 +318,7 @@
   .footer {
     position: relative;
     min-height: 0;
+    background: var(--ink);
   }
 
   /* Out of the corner and into the flow, above the heading. */
@@ -341,12 +360,14 @@
   .footer {
     position: relative;
     min-height: 0;
+    background: var(--ink);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .footer {
     position: relative;
+    background: var(--ink);
   }
 
   .dropped .sticker {

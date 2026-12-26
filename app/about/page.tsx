@@ -1,75 +1,73 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import Image from 'next/image';
-import type { CSSProperties } from 'react';
-import PageHeader from '../components/PageHeader';
-import ScrollReveal from '../components/ScrollReveal';
-import { Sparkle } from '../components/Doodles';
-import { tracks } from '../data/tracks';
-import { campuses } from '../data/campuses';
-import { fetchTeamMembers } from '../lib/api/resources';
-import styles from './page.module.css';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { MapPin } from "lucide-react";
+import type { CSSProperties } from "react";
+import PageHeader from "../components/PageHeader";
+import ScrollReveal from "../components/ScrollReveal";
+import { tracks } from "../data/tracks";
+import { campuses } from "../data/campuses";
+import { fetchTeamMembers } from "../lib/api/resources";
+import AboutPhotoCarousel from "./AboutPhotoCarousel";
+import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-  title: 'About Us | GDGOC LASU',
+  title: "About Us | GDGOC LASU",
   description:
-    'Who we are, what we do and how the chapter is organised — Google Developer Groups on Campus at Lagos State University, across the Ojo, Epe and Ikeja campuses.',
+    "Who we are, what we do and how the chapter is organised — Google Developer Groups on Campus at Lagos State University, across the Ojo, Epe and Ikeja campuses.",
 };
 
 /* What the chapter is trying to achieve. */
 const objectives = [
   {
-    title: 'Make the first step smaller',
-    body: 'The hardest part of learning to build is starting. We run beginner-first sessions so that showing up with no experience is normal rather than embarrassing.',
-    color: 'var(--google-blue)',
+    title: "Make the first step smaller",
+    body: "The hardest part of learning to build is starting. We run beginner-first sessions so that showing up with no experience is normal rather than embarrassing.",
+    color: "var(--google-blue)",
   },
   {
-    title: 'Turn learning into shipping',
-    body: 'Tutorials are easy to collect and easy to forget. Every track ends with something you built, deployed and can show to another person.',
-    color: 'var(--google-red)',
+    title: "Turn learning into shipping",
+    body: "Tutorials are easy to collect and easy to forget. Every track ends with something you built, deployed and can show to another person.",
+    color: "var(--google-red)",
   },
   {
-    title: 'Build the network, not just the skill',
-    body: 'Most opportunities arrive through people. A chapter is a room full of students a year or two ahead of you, which is the most useful room you can be in.',
-    color: 'var(--google-green)',
+    title: "Build the network, not just the skill",
+    body: "Most opportunities arrive through people. A chapter is a room full of students a year or two ahead of you, which is the most useful room you can be in.",
+    color: "var(--google-green)",
   },
 ];
 
 /* Departments. The counts are derived from the roles the API returns. */
 const departments = [
   {
-    name: 'Technical',
-    match: 'Technical',
-    body: 'Builds and maintains the chapter platform, runs technical sessions and prepares demos for events.',
+    name: "Technical",
+    match: "Technical",
+    body: "Builds and maintains the chapter platform, runs technical sessions and prepares demos for events.",
   },
   {
-    name: 'Mentorship',
-    match: 'Mentorship',
-    body: 'Pairs members with mentors, guides project work and keeps people unstuck between sessions.',
+    name: "Mentorship",
+    match: "Mentorship",
+    body: "Pairs members with mentors, guides project work and keeps people unstuck between sessions.",
   },
   {
-    name: 'Programs',
-    match: 'Programs',
-    body: 'Plans the calendar — workshops, study jams, speaker sessions and the bootcamp — and makes the logistics work.',
+    name: "Programs",
+    match: "Programs",
+    body: "Plans the calendar — workshops, study jams, speaker sessions and the bootcamp — and makes the logistics work.",
   },
   {
-    name: 'Design',
-    match: 'Design',
-    body: 'Owns how the chapter looks and feels, from event artwork to the interfaces we build.',
+    name: "Design",
+    match: "Design",
+    body: "Owns how the chapter looks and feels, from event artwork to the interfaces we build.",
   },
   {
-    name: 'Content',
-    match: 'Content',
-    body: 'Writes, films and publishes — announcements, session write-ups, recaps and everything on this blog.',
+    name: "Content",
+    match: "Content",
+    body: "Writes, films and publishes — announcements, session write-ups, recaps and everything on this blog.",
   },
   {
-    name: 'Community Management',
-    match: 'Community Management',
-    body: 'Looks after the members: onboarding, the group chats, answering questions and keeping the place welcoming.',
+    name: "Community Management",
+    match: "Community Management",
+    body: "Looks after the members: onboarding, the group chats, answering questions and keeping the place welcoming.",
   },
 ];
-
-const galleryImages = ['/HeroBg3.jpg', '/HeroBg5.jpg', '/HeroBg7.jpg'];
 
 /** Rebuilt every 5 minutes, so the counts follow the directory. */
 export const revalidate = 300;
@@ -96,8 +94,20 @@ export default async function AboutPage() {
       >
         <Link href="/join" className="btn-primary">
           Join the community
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 8H13M13 8L9 4M13 8L9 12"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </Link>
         <Link href="/team" className="btn-outline">
@@ -117,38 +127,26 @@ export default async function AboutPage() {
                 </h2>
                 <div className={styles.missionBody}>
                   <p>
-                    Plenty of students at LASU want to work in tech. Far fewer have somewhere to
-                    practise, someone slightly ahead of them to ask, or a deadline that makes them
-                    finish anything. That gap is what the chapter exists to close.
+                    Plenty of students at LASU want to work in tech. Far fewer
+                    have somewhere to practise, someone slightly ahead of them
+                    to ask, or a deadline that makes them finish anything. That
+                    gap is what the chapter exists to close.
                   </p>
                   <p>
-                    We are not a lecture series. Sessions are hands-on, projects are the point, and
-                    the measure of a good term is how many people finished something they can
-                    point at.
+                    We are not a lecture series. Sessions are hands-on, projects
+                    are the point, and the measure of a good term is how many
+                    people finished something they can point at.
                   </p>
                   <p>
-                    Everything we run is free, and everyone running it is a student volunteer doing
-                    it alongside their own coursework.
+                    Everything we run is free, and everyone running it is a
+                    student volunteer doing it alongside their own coursework.
                   </p>
                 </div>
               </div>
             </ScrollReveal>
 
             <ScrollReveal delay={120}>
-              <div className={styles.photoStack}>
-                {galleryImages.map((src, i) => (
-                  <div key={src} className={`${styles.photoFrame} ${styles[`photo${i + 1}`]}`}>
-                    <Image
-                      src={src}
-                      alt="GDGOC LASU community session"
-                      fill
-                      sizes="(max-width: 900px) 90vw, 32vw"
-                      className={styles.photoImg}
-                    />
-                  </div>
-                ))}
-                <Sparkle className={styles.sparkle} />
-              </div>
+              <AboutPhotoCarousel />
             </ScrollReveal>
           </div>
         </div>
@@ -159,8 +157,12 @@ export default async function AboutPage() {
         <div className="container">
           <ScrollReveal>
             <div className={styles.sectionHeader}>
-              <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>What we&apos;re aiming at</p>
-              <h2 className={`${styles.sectionTitle} ${styles.titleLight} heading-font`}>
+              <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>
+                What we&apos;re aiming at
+              </p>
+              <h2
+                className={`${styles.sectionTitle} ${styles.titleLight} heading-font`}
+              >
                 Three objectives
               </h2>
             </div>
@@ -171,9 +173,13 @@ export default async function AboutPage() {
               <ScrollReveal key={objective.title} delay={i * 90}>
                 <div
                   className={styles.objectiveCard}
-                  style={{ '--objective-color': objective.color } as CSSProperties}
+                  style={
+                    { "--objective-color": objective.color } as CSSProperties
+                  }
                 >
-                  <span className={styles.objectiveNumber}>{String(i + 1).padStart(2, '0')}</span>
+                  <span className={styles.objectiveNumber}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                   <h3 className={styles.objectiveTitle}>{objective.title}</h3>
                   <p className={styles.objectiveBody}>{objective.body}</p>
                 </div>
@@ -193,8 +199,9 @@ export default async function AboutPage() {
                 Four tracks, run all year
               </h2>
               <p className={styles.sectionSubtitle}>
-                Members pick a track and work through it with mentors, alongside the workshops,
-                study jams, speaker sessions and hackathons that run across the calendar.
+                Members pick a track and work through it with mentors, alongside
+                the workshops, study jams, speaker sessions and hackathons that
+                run across the calendar.
               </p>
             </div>
           </ScrollReveal>
@@ -204,12 +211,16 @@ export default async function AboutPage() {
               <ScrollReveal key={track.id} delay={i * 70}>
                 <div
                   className={styles.trackChip}
-                  style={{ '--chip-color': track.color } as CSSProperties}
+                  style={{ "--chip-color": track.color } as CSSProperties}
                 >
-                  <span className={styles.trackDot} aria-hidden="true" />
+                  <span className={styles.trackIcon} aria-hidden="true">
+                    {track.icon}
+                  </span>
                   <div>
                     <p className={styles.trackName}>{track.shortTitle}</p>
-                    <p className={styles.trackTags}>{track.tags.slice(0, 3).join(' · ')}</p>
+                    <p className={styles.trackTags}>
+                      {track.tags.slice(0, 3).join(" · ")}
+                    </p>
                   </div>
                 </div>
               </ScrollReveal>
@@ -239,21 +250,26 @@ export default async function AboutPage() {
                 {memberCount} organizers, six departments
               </h2>
               <p className={styles.sectionSubtitle}>
-                A campus lead and campus co-leads oversee the chapter. The day-to-day work sits
-                with the departments below, each with its own lead.
+                A campus lead and campus co-leads oversee the chapter. The
+                day-to-day work sits with the departments below, each with its
+                own lead.
               </p>
             </div>
           </ScrollReveal>
 
           <div className={styles.deptGrid}>
             {departments.map((dept, i) => {
-              const count = teamMembers.filter((m) => m.role.startsWith(dept.match)).length;
+              const count = teamMembers.filter((m) =>
+                m.role.startsWith(dept.match),
+              ).length;
               return (
                 <ScrollReveal key={dept.name} delay={i * 60}>
                   <div className={styles.deptCard}>
                     <div className={styles.deptHead}>
                       <h3 className={styles.deptName}>{dept.name}</h3>
-                      {count > 0 && <span className={styles.deptCount}>{count}</span>}
+                      {count > 0 && (
+                        <span className={styles.deptCount}>{count}</span>
+                      )}
                     </div>
                     <p className={styles.deptBody}>{dept.body}</p>
                   </div>
@@ -267,11 +283,8 @@ export default async function AboutPage() {
               <p className={styles.campusStripLabel}>Running across</p>
               <div className={styles.campusPills}>
                 {campuses.map((campus) => (
-                  <span
-                    key={campus.id}
-                    className={styles.campusPill}
-                    style={{ '--pill-color': campus.color } as CSSProperties}
-                  >
+                  <span key={campus.id} className={styles.campusPill}>
+                    <MapPin aria-hidden="true" size={16} />
                     {campus.name}
                   </span>
                 ))}
