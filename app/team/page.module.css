@@ -54,7 +54,10 @@
   border: var(--outline);
   box-shadow: var(--shadow-hard-sm);
   color: var(--black);
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease,
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease,
     color 0.14s ease;
 }
 
@@ -247,7 +250,7 @@
   align-items: center;
   gap: 2.5rem;
   background: var(--black-card);
-  border: var(--outline-width) solid #fff;
+  border: var(--outline-width) solid var(--gold);
   border-radius: var(--radius-xl);
   box-shadow: 0 10px 0 var(--gold);
   padding: 3rem;
@@ -401,7 +404,9 @@
   background: #fff;
   color: var(--black);
   cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
 /* Press into the shadow, matching the site's buttons. */

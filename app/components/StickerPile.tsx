@@ -131,9 +131,9 @@ export default function StickerPile({ active, floorRef }: PileProps) {
         Bodies.rectangle(width + 50, floor - 1500, 100, 3200, wall),
       ]);
 
-      const baseRadius = Math.min(56, Math.max(30, width * 0.034));
+      const baseRadius = Math.min(50, Math.max(30, width * 0.031));
       // Enough to cover the floor about two deep, whatever the width.
-      const count = Math.min(MAX_ITEMS, Math.max(14, Math.round(width / 50)));
+      const count = Math.min(MAX_ITEMS, Math.max(14, Math.round(width / 62)));
       const sizeSteps = [1, 0.82, 1.16, 0.92, 1.06];
 
       const columns = Math.max(3, Math.floor(width / (baseRadius * 2.3)));
