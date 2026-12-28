@@ -1,0 +1,98 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 0.9rem 0.85rem 1rem;
+  background: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-weight: 900;
+  color: var(--black);
+  background: var(--sun);
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.email {
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: var(--text-on-cream-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.4rem 1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--black);
+  background: var(--cream);
+  border: 2px solid var(--black);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.link:hover {
+  background: var(--tint-yellow);
+  transform: translateY(-2px);
+}
+
+.linkPrimary {
+  color: var(--cream);
+  background: var(--black);
+}
+
+.linkPrimary:hover {
+  background: var(--black);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+
+  .link:hover {
+    transform: none;
+  }
+}

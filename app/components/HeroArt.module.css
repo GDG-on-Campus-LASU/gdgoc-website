@@ -1,0 +1,394 @@
+.sticker {
+  position: absolute;
+  right: 0;
+  bottom: 0.4rem;
+  z-index: 3;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.88rem;
+  font-weight: 900;
+  white-space: nowrap;
+  background: var(--poster-pink);
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hard-sm);
+  rotate: -7deg;
+}
+
+.kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-on-cream-muted);
+}
+
+.desk {
+  position: relative;
+  padding: 1.5rem 1.5rem 2.5rem;
+}
+
+.paperBack {
+  position: absolute;
+  inset: 2.25rem 0.5rem 1.75rem 2.5rem;
+  background: var(--back-tint, var(--tint-blue));
+  border: var(--outline);
+  border-radius: var(--radius-xl);
+  rotate: 5deg;
+}
+
+.paper {
+  position: relative;
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.75rem 1.75rem 1.75rem 3.6rem;
+  background-color: #fff;
+  background-image:
+    linear-gradient(90deg, transparent 2.6rem, rgba(234, 67, 53, 0.45) 2.6rem, rgba(234, 67, 53, 0.45) calc(2.6rem + 2px), transparent calc(2.6rem + 2px)),
+    repeating-linear-gradient(transparent 0 1.95rem, rgba(66, 133, 244, 0.16) 1.95rem calc(1.95rem + 1px));
+  border: var(--outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard);
+  rotate: -2deg;
+  transition: rotate 0.3s ease;
+}
+
+.paperTitle {
+  font-size: clamp(1.35rem, 2.1vw, 1.8rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.noteList {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: note;
+}
+
+.noteList li {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  padding-left: 2rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  counter-increment: note;
+}
+
+.noteList li::before {
+  content: '✓';
+  position: absolute;
+  top: 0.05rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.75rem;
+  font-weight: 900;
+  background: var(--poster-green);
+  border: 2px solid var(--black);
+  border-radius: 50%;
+}
+
+.noteListNumbered li::before {
+  content: counter(note);
+  background: var(--sun);
+}
+
+.noteListArrows li::before {
+  content: '→';
+  background: var(--tint-blue);
+}
+
+.noteList strong {
+  font-family: var(--font-poster);
+  font-weight: 800;
+}
+
+.noteList span {
+  color: rgba(15, 15, 15, 0.75);
+}
+
+.tiles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+  padding: 0.75rem 0.75rem 2.5rem;
+}
+
+.tile {
+  --tilt: -3deg;
+  display: grid;
+  align-content: space-between;
+  gap: 1.4rem;
+  min-height: 10.5rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  background: var(--tile-tint);
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  rotate: var(--tilt);
+  transition: rotate 0.25s ease;
+}
+
+.tile:nth-child(2) {
+  --tilt: 2.5deg;
+  translate: 0 -12px;
+}
+
+.tile:nth-child(3) {
+  --tilt: 2deg;
+  translate: 0 4px;
+}
+
+.tile:nth-child(4) {
+  --tilt: -2.5deg;
+  translate: 0 -8px;
+}
+
+.tileIcon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--black);
+  background: #fff;
+  border: 2px solid var(--black);
+  border-radius: 50%;
+}
+
+.tileIcon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.tileLabel {
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.tileNote {
+  margin-top: -1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: rgba(15, 15, 15, 0.72);
+}
+
+.wall {
+  gap: 10px;
+  padding-inline: 1.5rem;
+}
+
+.wall .tile {
+  min-height: 8rem;
+  border-radius: var(--radius-md);
+  rotate: 0deg;
+  translate: -0.75rem 0;
+}
+
+.wall .tile:nth-child(n + 3) {
+  translate: 0.75rem 0;
+}
+
+.ticketDesk {
+  position: relative;
+  padding: 1rem 0.5rem 2.75rem;
+}
+
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.25rem;
+  background: #fff;
+  border: var(--outline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  rotate: -2.5deg;
+  transition: rotate 0.3s ease;
+}
+
+.ticketMain {
+  display: grid;
+  gap: 0.7rem;
+  padding: 1.6rem 1.6rem 1.5rem;
+}
+
+.ticketLabel {
+  justify-self: start;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--ticket-color) 25%, #fff);
+  border: 2px solid var(--black);
+  border-radius: var(--radius-pill);
+}
+
+.ticketTitle {
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.ticketMeta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.3rem 0 0;
+  padding-top: 0.9rem;
+  border-top: 2px dashed rgba(30, 30, 30, 0.3);
+}
+
+.ticketMeta dt {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-on-cream-muted);
+}
+
+.ticketMeta dd {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.ticketStub {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--ticket-color);
+  border-left: 2px dashed var(--black);
+}
+
+.ticketStub span {
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
+.stickerTicket {
+  right: 1rem;
+  bottom: 0.5rem;
+  background: var(--sun);
+}
+
+.photos {
+  position: relative;
+  height: clamp(320px, 32vw, 440px);
+}
+
+.photo {
+  position: absolute;
+  width: 58%;
+  aspect-ratio: 4 / 3;
+  background: var(--cream-dark);
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  transition: rotate 0.3s ease, translate 0.3s ease;
+}
+
+.photo:nth-child(1) {
+  top: 4%;
+  left: 0;
+  rotate: -6deg;
+}
+
+.photo:nth-child(2) {
+  top: 0;
+  right: 0;
+  rotate: 5deg;
+}
+
+.photo:nth-child(3) {
+  bottom: 4%;
+  left: 20%;
+  z-index: 2;
+  rotate: -1.5deg;
+}
+
+.photoImage {
+  object-fit: cover;
+}
+
+.stickerPhotos {
+  right: 2%;
+  bottom: 8%;
+  background: var(--sun);
+}
+
+.stickerTiles {
+  right: 1rem;
+  bottom: 0;
+  background: var(--sun);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk:hover .paper,
+  .ticketDesk:hover .ticket {
+    rotate: 0deg;
+  }
+
+  .tiles:not(.wall) .tile:hover {
+    rotate: 0deg;
+  }
+}
+
+@media (max-width: 480px) {
+  .desk {
+    padding-inline: 0.5rem;
+  }
+
+  .paper {
+    padding: 1.4rem 1.2rem 1.4rem 3rem;
+    background-image:
+      linear-gradient(90deg, transparent 2.1rem, rgba(234, 67, 53, 0.45) 2.1rem, rgba(234, 67, 53, 0.45) calc(2.1rem + 2px), transparent calc(2.1rem + 2px)),
+      repeating-linear-gradient(transparent 0 1.95rem, rgba(66, 133, 244, 0.16) 1.95rem calc(1.95rem + 1px));
+  }
+
+  .tile {
+    min-height: 8.5rem;
+    padding: 0.9rem;
+    box-shadow: var(--shadow-hard-sm);
+  }
+
+  .wall .tile {
+    min-height: 6rem;
+  }
+
+  .ticketMain {
+    padding: 1.25rem;
+  }
+
+  .ticketMeta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photos {
+    height: 300px;
+  }
+
+  .sticker {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.78rem;
+  }
+}

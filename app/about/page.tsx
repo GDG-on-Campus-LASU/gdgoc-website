@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import type { CSSProperties } from "react";
-import PageHeader from "../components/PageHeader";
+import SplitHero from "../components/SplitHero";
+import { PhotoStack } from "../components/HeroArt";
 import ScrollReveal from "../components/ScrollReveal";
 import { tracks } from "../data/tracks";
 import { campuses } from "../data/campuses";
@@ -87,33 +88,49 @@ export default async function AboutPage() {
 
   return (
     <main className={styles.main}>
-      <PageHeader
+      <SplitHero
         eyebrow="About us"
-        title="A student chapter that builds things."
+        titleStart="A student chapter that"
+        highlight="builds things"
         subtitle="GDG on Campus LASU is part of Google Developer Groups — a global network of student communities. Ours runs at Lagos State University, across three campuses, entirely by volunteers."
-      >
-        <Link href="/join" className="btn-primary">
-          Join the community
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M3 8H13M13 8L9 4M13 8L9 12"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </Link>
-        <Link href="/team" className="btn-outline">
-          Meet the team
-        </Link>
-      </PageHeader>
+        actions={
+          <>
+            <Link href="/join" className="btn-primary">
+              Join the community
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 8H13M13 8L9 4M13 8L9 12"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+            <Link href="/team" className="btn-outline">
+              Meet the team
+            </Link>
+          </>
+        }
+        visual={
+          <PhotoStack
+            photos={["/HeroBg1.jpg", "/HeroBg2.jpg", "/HeroBg4.jpg"]}
+            caption="Run by students, for students"
+          />
+        }
+        strip={[
+          { label: "Campuses", value: String(campuses.length) },
+          { label: "Learning tracks", value: String(tracks.length) },
+          { label: "Volunteers", value: memberCount ? String(memberCount) : "—" },
+          { label: "To join", value: "Free" },
+        ]}
+      />
 
       {/* ── MISSION ── */}
       <section className={styles.missionSection}>

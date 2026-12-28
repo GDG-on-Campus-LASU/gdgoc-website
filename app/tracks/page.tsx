@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import PageHeader from '../components/PageHeader';
+import SplitHero from '../components/SplitHero';
+import { TileGrid } from '../components/HeroArt';
 import ScrollReveal from '../components/ScrollReveal';
 import { tracks } from '../data/tracks';
 import styles from './page.module.css';
@@ -38,21 +39,37 @@ const steps = [
 export default function TracksPage() {
   return (
     <main className={styles.main}>
-      <PageHeader
-        eyebrow="Learning Pathways"
-        title="Choose your path."
+      <SplitHero
+        eyebrow="Learning pathways"
+        titleStart="Choose your"
+        highlight="path"
         subtitle="Four focused tracks, each one project-led. Pick the direction you want your career to take and work through it with mentors and a cohort beside you."
-      >
-        <Link href="/register" className="btn-primary">
-          Register for Bootcamp
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-        <Link href="/events" className="btn-outline">
-          See upcoming events
-        </Link>
-      </PageHeader>
+        actions={
+          <>
+            <Link href="/register" className="btn-primary">
+              Register for Bootcamp
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+            <Link href="/events" className="btn-outline">
+              See upcoming events
+            </Link>
+          </>
+        }
+        visual={
+          <TileGrid
+            sticker="Every track is project-led"
+            tiles={tracks.map((track) => ({
+              label: track.shortTitle,
+              tint: `color-mix(in srgb, ${track.bgColor} 24%, #fff)`,
+              icon: track.icon,
+            }))}
+          />
+        }
+        strip={steps.map((step, i) => ({ value: String(i + 1).padStart(2, '0'), label: step.title }))}
+        stripKind="steps"
+      />
 
       {/* ── TRACK DETAIL ── */}
       <section className={styles.tracksSection}>

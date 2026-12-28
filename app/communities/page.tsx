@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import PageHeader from '../components/PageHeader';
+import SplitHero from '../components/SplitHero';
+import { TileGrid } from '../components/HeroArt';
 import ScrollReveal from '../components/ScrollReveal';
 import { communities } from '../data/communities';
 import { campuses } from '../data/campuses';
@@ -17,18 +18,39 @@ export const metadata: Metadata = {
 export default function CommunitiesPage() {
   return (
     <main className={styles.main}>
-      <PageHeader
+      <SplitHero
         eyebrow="Communities"
-        title="Pick a block. Build your wall."
+        titleStart="Pick a block. Build your"
+        highlight="wall"
         subtitle="The chapter is made of smaller groups, each with its own people, sessions and chat. You're not limited to one — stack as many as you have time for."
-      >
-        <Link href="/tracks" className="btn-primary">
-          See the learning paths
-        </Link>
-        <Link href="/events" className="btn-outline">
-          What&apos;s coming up
-        </Link>
-      </PageHeader>
+        actions={
+          <>
+            <Link href="/tracks" className="btn-primary">
+              See the learning paths
+            </Link>
+            <Link href="/events" className="btn-outline">
+              What&apos;s coming up
+            </Link>
+          </>
+        }
+        visual={
+          <TileGrid
+            isWall
+            sticker="Join as many as you like"
+            tiles={communities.map((community) => ({
+              label: community.name,
+              tint: community.tint,
+              note: community.doing,
+            }))}
+          />
+        }
+        strip={[
+          { label: 'Communities', value: String(communities.length) },
+          { label: 'Campuses', value: String(campuses.length) },
+          { label: 'To join', value: 'Free' },
+          { label: 'How many you can join', value: 'All' },
+        ]}
+      />
 
       {/* ── THE WALL ── */}
       <section className={styles.wallSection}>

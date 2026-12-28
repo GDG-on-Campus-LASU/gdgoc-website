@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import PageHeader from '../components/PageHeader';
 import ScrollReveal from '../components/ScrollReveal';
-import { getAllPosts, formatPostDate } from '../lib/posts';
+import { formatPostDate } from '../lib/dates';
+import { fetchPosts } from '../lib/api/resources';
+import { isApiConfigured } from '../lib/api/client';
+import type { PostMeta } from '../lib/api/types';
+import BlogHero from './BlogHero';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -14,24 +17,24 @@ export const metadata: Metadata = {
 /* Rotating tints so the card grid reads as a set. */
 const tints = ['var(--tint-blue)', 'var(--tint-red)', 'var(--tint-yellow)', 'var(--tint-green)'];
 
-export default function BlogPage() {
-  const posts = getAllPosts();
+export const revalidate = 300;
+
+async function loadPosts(): Promise<PostMeta[]> {
+  if (!isApiConfigured()) return [];
+  try {
+    return (await fetchPosts()).posts;
+  } catch {
+    return [];
+  }
+}
+
+export default async function BlogPage() {
+  const posts = await loadPosts();
   const [featured, ...rest] = posts;
 
   return (
     <main className={styles.main}>
-      <PageHeader
-        eyebrow="Blog & resources"
-        title="What we're learning, written down."
-        subtitle="Session write-ups, tutorials and announcements — so the knowledge from a workshop outlives the room it was taught in."
-      >
-        <Link href="/join" className="btn-primary">
-          Write for us
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
-      </PageHeader>
+      <BlogHero />
 
       <section className={styles.listSection}>
         <div className="container">
@@ -39,8 +42,8 @@ export default function BlogPage() {
             <div className={styles.emptyState}>
               <h2 className="heading-font">No posts published yet</h2>
               <p>
-                The first one is being written. Drop a Markdown file into
-                {' '}<code>content/blog</code> and it appears here.
+                The first one is being written.{' '}
+                <Link href="/blog/write">Write it</Link>.
               </p>
             </div>
           ) : (

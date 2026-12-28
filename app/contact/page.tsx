@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import PageHeader from '../components/PageHeader';
+import SplitHero from '../components/SplitHero';
+import { NoteCard } from '../components/HeroArt';
 import ScrollReveal from '../components/ScrollReveal';
 import { campuses } from '../data/campuses';
 import {
@@ -23,28 +24,42 @@ export default function ContactPage() {
 
   return (
     <main className={styles.main}>
-      <PageHeader
+      <SplitHero
         eyebrow="Contact"
-        title="Come and say hello."
+        titleStart="Come and say"
+        highlight="hello"
         subtitle="The fastest way to reach us is the community platform — that is where the whole chapter already is. For anything more specific, the routes below will get you to the right team."
-      >
-        <a
-          href={GDG_COMMUNITY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-primary"
-        >
-          Go to our community page
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </a>
-        {CONTACT_EMAIL && (
-          <a href={`mailto:${CONTACT_EMAIL}`} className="btn-outline">
-            Email us
-          </a>
-        )}
-      </PageHeader>
+        actions={
+          <>
+            <a
+              href={GDG_COMMUNITY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+            >
+              Go to our community page
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </a>
+            {CONTACT_EMAIL && (
+              <a href={`mailto:${CONTACT_EMAIL}`} className="btn-outline">
+                Email us
+              </a>
+            )}
+          </>
+        }
+        visual={
+          <NoteCard
+            kicker="Who to ask"
+            title="Send it to the right team"
+            items={contactRoutes.map((route) => ({ lead: route.subject, text: route.team }))}
+            marker="arrow"
+            sticker="Fastest: the community page"
+            backTint="var(--tint-yellow)"
+          />
+        }
+      />
 
       {/* ── WHO TO TALK TO ── */}
       <section className={styles.routesSection}>

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import PageHeader from '../components/PageHeader';
+import SplitHero from '../components/SplitHero';
+import { NoteCard } from '../components/HeroArt';
 import ScrollReveal from '../components/ScrollReveal';
 import { Sparkle } from '../components/Doodles';
 import { tracks } from '../data/tracks';
@@ -74,38 +75,58 @@ const myths = [
 export default function JoinPage() {
   return (
     <main className={styles.main}>
-      <PageHeader
+      <SplitHero
         eyebrow="Join the community"
-        title="It's free, and it starts with one click."
+        titleStart="It's free, and it starts with"
+        highlight="one click"
         subtitle="GDG on Campus LASU is open to every student at Lagos State University, on any campus, in any department, at any level of experience."
-      >
-        <a
-          href={GDG_COMMUNITY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-primary"
-        >
-          Join on the GDG platform
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 16 16"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M3 8H13M13 8L9 4M13 8L9 12"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </a>
-        <Link href="/tracks" className="btn-outline">
-          Look at the tracks first
-        </Link>
-      </PageHeader>
+        actions={
+          <>
+            <a
+              href={GDG_COMMUNITY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+            >
+              Join on the GDG platform
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 8H13M13 8L9 4M13 8L9 12"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </a>
+            <Link href="/tracks" className="btn-outline">
+              Look at the tracks first
+            </Link>
+          </>
+        }
+        visual={
+          <NoteCard
+            kicker="How to join"
+            title="Four steps, about ten minutes"
+            items={steps.map((step) => ({ text: step.title }))}
+            marker="number"
+            sticker="Free for every student"
+            backTint="var(--tint-green)"
+          />
+        }
+        strip={[
+          { label: 'Cost', value: 'Free' },
+          { label: 'Campuses', value: String(campuses.length) },
+          { label: 'Learning tracks', value: String(tracks.length) },
+          { label: 'Departments', value: 'All' },
+        ]}
+      />
 
       {/* ── STEPS ── */}
       <section className={styles.stepsSection}>

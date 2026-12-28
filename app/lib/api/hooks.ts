@@ -8,17 +8,27 @@
  */
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { queryKeys } from './queryKeys';
+import { useGoogleAuth } from '../auth/GoogleAuth';
 import {
+  createSubmission,
+  deleteSubmission,
   fetchEvents,
+  fetchMySubmission,
+  fetchMySubmissions,
   fetchPost,
   fetchPosts,
   fetchTeamMembers,
   fetchTenureSettings,
+  sendSubmissionForReview,
   submitTeamProfile,
+  updateSubmission,
+  withdrawSubmission,
+  type SubmissionInput,
+  type SubmissionPatch,
   type TeamProfileSubmission,
 } from './resources';
 import type { ApiError } from './client';
-import type { GdgEvent, Post, PostMeta, TeamMember, TenureSettings } from './types';
+import type { GdgEvent, Post, PostMeta, Submission, TeamMember, TenureSettings } from './types';
 
 /**
  * Members for one session.
@@ -89,4 +99,67 @@ export function useSubmitTeamProfile() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.team.all });
     },
   });
+}
+
+export function useMySubmissions(): UseQueryResult<Submission[], ApiError> {
+  const { credential } = useGoogleAuth();
+  return useQuery({
+    queryKey: queryKeys.submissions.mine(),
+    queryFn: () => fetchMySubmissions(credential as string),
+    enabled: credential !== null,
+    refetchOnMount: true,
+  });
+}
+
+export function useMySubmission(id: string): UseQueryResult<Submission, ApiError> {
+  const { credential } = useGoogleAuth();
+  return useQuery({
+    queryKey: queryKeys.submissions.detail(id),
+    queryFn: () => fetchMySubmission(credential as string, id),
+    enabled: credential !== null && id.length > 0,
+    refetchOnMount: true,
+  });
+}
+
+function useSubmissionMutation<Variables>(
+  run: (credential: string, variables: Variables) => Promise<Submission | void>,
+) {
+  const { credential } = useGoogleAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation<Submission | void, ApiError, Variables>({
+    mutationFn: (variables) => {
+      if (!credential) throw new Error('Sign in with Google first.');
+      return run(credential, variables);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.submissions.all });
+    },
+  });
+}
+
+export function useCreateSubmission() {
+  return useSubmissionMutation<SubmissionInput>((credential, input) =>
+    createSubmission(credential, input),
+  );
+}
+
+export function useUpdateSubmission() {
+  return useSubmissionMutation<{ id: string; patch: SubmissionPatch }>(
+    (credential, { id, patch }) => updateSubmission(credential, id, patch),
+  );
+}
+
+export function useSendSubmissionForReview() {
+  return useSubmissionMutation<string>((credential, id) =>
+    sendSubmissionForReview(credential, id),
+  );
+}
+
+export function useWithdrawSubmission() {
+  return useSubmissionMutation<string>((credential, id) => withdrawSubmission(credential, id));
+}
+
+export function useDeleteSubmission() {
+  return useSubmissionMutation<string>((credential, id) => deleteSubmission(credential, id));
 }
