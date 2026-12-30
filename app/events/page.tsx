@@ -37,12 +37,12 @@ export const revalidate = 300;
  * is not configured or cannot be reached, so the page never renders empty
  * because of an outage. An empty answer from a healthy API is respected.
  */
-async function loadEvents(): Promise<GdgEvent[]> {
-  if (!isApiConfigured()) return fallbackEvents;
+async function loadApiEvents(): Promise<GdgEvent[] | null> {
+  if (!isApiConfigured()) return null;
   try {
     return await fetchEvents();
   } catch {
-    return fallbackEvents;
+    return null;
   }
 }
 
@@ -59,7 +59,8 @@ function findOpenProgramme(list: GdgEvent[]): GdgEvent | undefined {
 }
 
 export default async function EventsPage() {
-  const events = await loadEvents();
+  const apiEvents = await loadApiEvents();
+  const events = apiEvents ?? fallbackEvents;
   const upcomingEvent = findUpcomingEvent(events);
   const featuredEvent = upcomingEvent ?? findOpenProgramme(events);
 
@@ -121,14 +122,14 @@ export default async function EventsPage() {
               <p className={styles.sectionEyebrow}>The calendar</p>
               <h2 className={`${styles.sectionTitle} heading-font`}>What&apos;s on, and when</h2>
               <p className={styles.sectionSubtitle}>
-                Weekly sessions, one-off programmes, deadlines and public holidays. Click a
-                block for the details, or a date to see everything on that day. Rolling
-                programmes with no fixed date are listed underneath.
+                Every event with a set date. Click a block for the details, or a date to see
+                everything on that day. Rolling programmes with no fixed date are listed
+                underneath.
               </p>
             </div>
           </ScrollReveal>
 
-          <EventCalendar events={events} />
+          <EventCalendar events={apiEvents ?? []} />
         </div>
       </section>
 
