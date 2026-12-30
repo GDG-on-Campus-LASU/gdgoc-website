@@ -113,7 +113,7 @@ export function BlogForm() {
 
 export function ConductForm({ body }: { body: string }) {
   return <ContentForm action={saveCodeOfConduct} submit="Save code of conduct" success="Code of conduct saved.">
-    {(errors) => <Field name="body" label="Full text" initial={body} error={errors.body} required maxLength={30000} multiline hint="Start a line with ## and a space to make it a section title. Use blank lines to separate paragraphs. Saving replaces the public text." />}
+    {(errors) => <Field name="body" label="Full text" initial={body} error={errors.body} required maxLength={30000} multiline hint="Start a line with ## and a space for a section title, or - and a space for a bullet point. Put ** on both sides of words to make them bold. Use blank lines to separate paragraphs. Saving replaces the public text." />}
   </ContentForm>;
 }
 

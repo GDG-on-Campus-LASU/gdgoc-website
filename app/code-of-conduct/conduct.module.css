@@ -18,6 +18,8 @@
 .intro, .plain, .text { display: grid; gap: 1em; overflow-wrap: anywhere; }
 .intro p, .plain p, .text p { white-space: pre-wrap; }
 .intro { max-width: min(44ch, 62%); margin-block-start: clamp(.5rem, 2vw, 1.25rem); font-size: clamp(1.2rem, 2.4vw, 1.65rem); line-height: 1.45; font-weight: 600; }
+.page ul { display: grid; gap: .6em; margin: 0; padding-inline-start: 1.2em; list-style: disc; }
+.page strong { font-weight: 850; }
 .plain { max-width: 68ch; margin-block-end: 2rem; font-size: clamp(1.06rem, 2vw, 1.2rem); line-height: 1.7; }
 .rule { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .9rem clamp(1.5rem, 5vw, 4.5rem); padding: clamp(1.5rem, 4vw, 3rem); border-radius: 1.5rem; background: var(--yellow); color: var(--ink); }
 .rule:nth-of-type(4n + 2) { background: var(--blue); }

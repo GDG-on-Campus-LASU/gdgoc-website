@@ -135,17 +135,33 @@ export function conductInput(form: FormData) {
   return validated({ body: text(form, "body", 30_000, errors, true) }, errors);
 }
 
-function paragraphs(value: string) {
-  return value.split(/\r?\n\s*\r?\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+export type ConductBlock = { type: "text"; value: string } | { type: "list"; items: string[] };
+
+function conductBlocks(lines: string[]) {
+  const blocks: ConductBlock[] = [];
+  let paragraphOpen = false;
+  for (const line of lines) {
+    const last = blocks.at(-1);
+    const item = /^\s*-[ \t]+(\S.*)$/.exec(line)?.[1].trimEnd();
+    if (item) {
+      if (last?.type === "list") last.items.push(item);
+      else blocks.push({ type: "list", items: [item] });
+    } else if (line.trim()) {
+      if (paragraphOpen && last?.type === "text") last.value += `\n${line}`;
+      else blocks.push({ type: "text", value: line });
+    }
+    paragraphOpen = !item && Boolean(line.trim());
+  }
+  return blocks;
 }
 
 export function conductSections(body: string) {
   const [intro, ...rest] = `\n${body}`.split(/\r?\n##[ \t]+(?=\S)/);
   return {
-    intro: paragraphs(intro),
+    intro: conductBlocks(intro.split(/\r?\n/)),
     sections: rest.map((part) => {
-      const [heading, ...lines] = part.split("\n");
-      return { heading: heading.trim(), paragraphs: paragraphs(lines.join("\n")) };
+      const [heading, ...lines] = part.split(/\r?\n/);
+      return { heading: heading.trim(), blocks: conductBlocks(lines) };
     }),
   };
 }

@@ -54,9 +54,9 @@ test("only an approved admin replaces the single public code of conduct", async 
   if (before.length && !before[0].body.startsWith("Local conduct test ")) return t.skip("Saved text exists; not overwriting it");
 
   if (!before.length) {
-    assert.ok((await publicPage("/")).includes("Harassment is not allowed"));
+    assert.ok((await publicPage("/")).includes("Respect and Inclusion"));
     const page = await publicPage();
-    assert.ok(page.includes("If something goes wrong") && !page.includes("Last updated"));
+    assert.ok(page.includes("Reporting Concerns") && !page.includes("Last updated"));
   }
 
   const first = `Local conduct test ${randomUUID()}`;
@@ -73,7 +73,7 @@ test("only an approved admin replaces the single public code of conduct", async 
   assert.equal(saved.body, `${first}\n\n<b>not markup</b>`);
   assert.ok(refreshed.includes("/code-of-conduct"));
   const html = await publicPage();
-  assert.ok(html.includes(first) && html.includes("Last updated") && !html.includes("If something goes wrong"));
+  assert.ok(html.includes(first) && html.includes("Last updated") && !html.includes("Reporting Concerns"));
   assert.ok(html.includes("&lt;b&gt;not markup&lt;/b&gt;"));
   assert.ok(!html.includes("<b>not markup</b>"));
 
