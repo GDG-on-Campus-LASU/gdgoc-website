@@ -100,7 +100,6 @@ async function UpcomingPreview() {
 async function ConductPreview() {
   await connection();
   const conduct = await readCodeOfConduct();
-  if (conduct.status === "not-found") return null;
   const titles = conduct.status === "found" ? conductSections(conduct.body).sections.slice(0, 4).map(({ heading }) => heading) : [];
   const icons = ["people", "star", "code", "orbit"] as const;
   return <section className="conduct section" id="conduct" aria-labelledby="conduct-title">

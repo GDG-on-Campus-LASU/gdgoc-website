@@ -111,7 +111,10 @@ export async function AdminDashboard() {
         <Link href="/code-of-conduct" className="w-fit font-semibold underline underline-offset-4">View the public page</Link>
         {/* An empty form after a failed read would invite overwriting text the admin cannot see. */}
         {conduct.status === "unavailable" ? <p role="alert">Couldn’t load the current text. <RetryButton />.</p>
-          : <ConductForm body={conduct.status === "found" ? conduct.body : undefined} />}
+          : <>
+            {!conduct.updatedAt && <p>The site is showing the default text below. Edit and save it to publish your own.</p>}
+            <ConductForm body={conduct.body} />
+          </>}
       </section>
     </div>
   );

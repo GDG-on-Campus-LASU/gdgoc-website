@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
+import { defaultConduct } from "./default-conduct";
 import { eventWindow, type articleInput, type conductInput, type eventInput, type memberInput } from "./content-input";
 
 type ValidValue<T> = T extends { ok: true; value: infer V } ? V : never;
@@ -104,7 +105,10 @@ export async function findArticle(id: string) {
 
 export async function readCodeOfConduct() {
   const result = await contentStore()?.from("code_of_conduct").select("body,updated_at").maybeSingle();
-  if (!result || result.error) return { status: "unavailable" } as const;
-  if (!result.data) return { status: "not-found" } as const;
+  // PGRST205: the table is not deployed yet, so no admin can have replaced the default text.
+  if (result?.error?.code === "PGRST205" || (result && !result.error && !result.data)) {
+    return { status: "found", body: defaultConduct, updatedAt: null } as const;
+  }
+  if (!result?.data) return { status: "unavailable" } as const;
   return { status: "found", body: result.data.body, updatedAt: result.data.updated_at } as const;
 }

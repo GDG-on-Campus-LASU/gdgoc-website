@@ -49,7 +49,6 @@ async function Conduct() {
   await connection();
   const conduct = await readCodeOfConduct();
   if (conduct.status === "unavailable") return <Layout><p role="alert" className={styles.note}>Couldn’t load the code of conduct. <RetryButton />.</p></Layout>;
-  if (conduct.status === "not-found") return <Layout><p className={styles.note}>Our chapter’s code of conduct isn’t available yet.</p></Layout>;
   const { intro, sections } = conductSections(conduct.body);
   const opening = <div className={sections.length ? styles.intro : styles.plain}><Paragraphs items={intro} /></div>;
   return <Layout intro={sections.length > 0 && intro.length > 0 && opening}>
@@ -59,7 +58,7 @@ async function Conduct() {
       <h2>{heading}</h2>
       <div className={styles.text}><Paragraphs items={paragraphs} /></div>
     </section>)}
-    <p className={styles.updated}>Last updated <time dateTime={conduct.updatedAt}>{date.format(new Date(conduct.updatedAt))}</time></p>
+    {conduct.updatedAt && <p className={styles.updated}>Last updated <time dateTime={conduct.updatedAt}>{date.format(new Date(conduct.updatedAt))}</time></p>}
   </Layout>;
 }
 
