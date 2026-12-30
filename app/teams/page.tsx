@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { type ComponentProps, Suspense } from "react";
 import { Mark, Masthead } from "../Masthead";
-import { RetryButton } from "../RetryButton";
 import { listMembers } from "../lib/content-store";
+import { currentCoreTeam } from "./current-core-team";
 import { pastCoreTeam } from "./past-core-team";
 import { Portrait } from "./Portrait";
 import { SocialLinks } from "./SocialLinks";
@@ -32,10 +32,10 @@ function MemberCards({ members, past }: { members: CardMember[]; past?: boolean 
   </ul>;
 }
 
-function RosterPanel({ view, members }: { view: "current" | "past"; members: Members | null }) {
+function RosterPanel({ view, members }: { view: "current" | "past"; members: Members }) {
   const current = view === "current";
   const years = new Map<number, Members>();
-  if (!current) for (const member of members ?? []) {
+  if (!current) for (const member of members) {
     const year = member.academicYearStart;
     if (year === null) continue;
     const group = years.get(year);
@@ -45,26 +45,21 @@ function RosterPanel({ view, members }: { view: "current" | "past"; members: Mem
   return (
     <section className={`${styles.panel} ${current ? styles.currentPanel : styles.pastPanel}`} aria-labelledby={`${view}-title`}>
       <div className={styles.panelHeading}><h2 id={`${view}-title`}>{current ? "Current team" : "Past core teams"}</h2></div>
-      {!current && <MemberCards members={pastCoreTeam} />}
-      {current && members === null ? <div className={styles.empty} role="alert"><p>Couldn’t load the roster. <RetryButton />.</p></div>
-        : current && !members?.length ? <div className={styles.empty}>
-          <h3>Coming soon</h3>
-          <p>We’ll share the current team here soon.</p>
-        </div> : current && members ? <MemberCards members={members} /> : (
-          <div className="grid gap-8 not-empty:mt-8">
-            {[...years].map(([year, group]) => <section key={year} aria-labelledby={`roster-${year}`}>
-              <h3 id={`roster-${year}`} className="mb-3 text-2xl font-black">{year}/{year + 1}</h3>
-              <MemberCards members={group} past />
-            </section>)}
-          </div>
-        )}
+      <MemberCards members={current ? [...currentCoreTeam, ...members] : pastCoreTeam} />
+      {!current && <div className="grid gap-8 not-empty:mt-8">
+        {[...years].map(([year, group]) => <section key={year} aria-labelledby={`roster-${year}`}>
+          <h3 id={`roster-${year}`} className="mb-3 text-2xl font-black">{year}/{year + 1}</h3>
+          <MemberCards members={group} past />
+        </section>)}
+      </div>}
     </section>
   );
 }
 
 async function TeamDirectory() {
   await connection();
-  const members = await listMembers();
+  // The built-in rosters still show when the database cannot be read.
+  const members = await listMembers() ?? [];
   return (
     <fieldset className={styles.directory}>
       <legend className="sr-only">Choose a team roster</legend>
@@ -72,8 +67,8 @@ async function TeamDirectory() {
       <label className={`${styles.tab} ${styles.currentTab}`} htmlFor="current-roster">Current team</label>
       <input className={`${styles.pastInput} sr-only`} id="past-roster" name="team-roster" type="radio" />
       <label className={`${styles.tab} ${styles.pastTab}`} htmlFor="past-roster">Past core teams</label>
-      <RosterPanel view="current" members={members?.filter((member) => member.academicYearStart === null) ?? null} />
-      <RosterPanel view="past" members={members?.filter((member) => member.academicYearStart !== null) ?? null} />
+      <RosterPanel view="current" members={members.filter((member) => member.academicYearStart === null)} />
+      <RosterPanel view="past" members={members.filter((member) => member.academicYearStart !== null)} />
     </fieldset>
   );
 }

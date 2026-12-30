@@ -1,11 +1,11 @@
 ## MODIFIED Requirements
 
 ### Requirement: Manually maintained rosters
-The directory SHALL show only organizer records manually entered by chapter admins. It SHALL NOT import names, roles, portraits or social accounts from external GDG listings. Both rosters SHALL use the same responsive member cards and distinguish an empty roster from unavailable data.
+The directory SHALL show the built-in current and past rosters the chapter supplied, followed by records entered by chapter admins. It SHALL NOT import from external GDG listings at runtime. Both rosters SHALL use the same responsive member cards, and the built-in rosters SHALL show even when admin records cannot be read.
 
 #### Scenario: Visitor opens Teams
 - **WHEN** the visitor goes to `/teams`
-- **THEN** Current team is selected and manual entries appear as member cards, or Coming soon appears if no entries exist.
+- **THEN** Current team is selected and the built-in current team appears as member cards, followed by any current members added in `/admin`.
 
 ### Requirement: Organizer portraits and social links
 Each member card SHALL use an optional portrait uploaded by an admin or initials if none was provided. It SHALL represent X, Instagram, LinkedIn and GitHub, with only manually supplied social URLs enabled.
