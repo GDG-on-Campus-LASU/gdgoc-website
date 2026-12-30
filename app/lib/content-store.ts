@@ -109,6 +109,7 @@ export async function readCodeOfConduct() {
   if (result?.error?.code === "PGRST205" || (result && !result.error && !result.data)) {
     return { status: "found", body: defaultConduct, updatedAt: null } as const;
   }
-  if (!result?.data) return { status: "unavailable" } as const;
+  // Public pages still show the default text; the status stops the admin form from offering it over unread saved text.
+  if (!result?.data) return { status: "unavailable", body: defaultConduct, updatedAt: null } as const;
   return { status: "found", body: result.data.body, updatedAt: result.data.updated_at } as const;
 }

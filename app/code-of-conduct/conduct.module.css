@@ -28,11 +28,9 @@
 .rule h2 { font-size: clamp(1.6rem, 3.6vw, 2.75rem); line-height: 1.05; font-weight: 900; letter-spacing: -.03em; text-wrap: balance; overflow-wrap: anywhere; }
 .text { max-width: 60ch; font-size: clamp(1.05rem, 1.6vw, 1.2rem); line-height: 1.6; }
 .updated { margin-block-start: .75rem; font-weight: 650; }
-.note { width: fit-content; padding: .9rem 1rem; border-radius: .75rem; background: var(--yellow); color: var(--ink); }
 .google { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2rem; margin-block-start: clamp(1.5rem, 4vw, 3rem); padding-block-start: clamp(1.5rem, 4vw, 2.5rem); border-block-start: 1px solid #777; }
 .google p { max-width: 34ch; font-size: clamp(1.1rem, 2vw, 1.35rem); line-height: 1.4; font-weight: 700; }
 .body a:focus-visible { outline: 2px solid white; outline-offset: 4px; }
-.note button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 @media (min-width: 1200px) {
   .margins { display: block; }

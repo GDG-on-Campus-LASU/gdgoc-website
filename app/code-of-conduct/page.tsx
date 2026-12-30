@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 import { Mark, Masthead } from "../Masthead";
-import { RetryButton } from "../RetryButton";
 import { Arches, Sticker } from "../Sticker";
 import { conductSections, type ConductBlock } from "../lib/content-input";
 import { readCodeOfConduct } from "../lib/content-store";
@@ -55,7 +54,6 @@ function Layout({ intro, children }: { intro?: ReactNode; children: ReactNode })
 async function Conduct() {
   await connection();
   const conduct = await readCodeOfConduct();
-  if (conduct.status === "unavailable") return <Layout><p role="alert" className={styles.note}>Couldn’t load the code of conduct. <RetryButton />.</p></Layout>;
   const { intro, sections } = conductSections(conduct.body);
   const opening = <div className={sections.length ? styles.intro : styles.plain}><Blocks blocks={intro} /></div>;
   return <Layout intro={sections.length > 0 && intro.length > 0 && opening}>
