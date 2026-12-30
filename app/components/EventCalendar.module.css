@@ -160,17 +160,6 @@
   text-underline-offset: 3px;
 }
 
-/* Public holidays tint the whole day rather than competing as a block. */
-.holidayCell {
-  background: repeating-linear-gradient(
-    45deg,
-    var(--cream-dark) 0,
-    var(--cream-dark) 7px,
-    #fff 7px,
-    #fff 14px
-  );
-}
-
 .todayCell {
   background: var(--gold-soft);
 }
@@ -204,31 +193,6 @@
 
 .eventBlock + .eventBlock {
   margin-top: 0.35rem;
-}
-
-/* Deadlines read as outlines, holidays as quiet text — only real sessions
-   get a filled block, so a busy month still has a clear hierarchy. */
-.eventBlock.deadline {
-  background: #fff;
-  border-style: dashed;
-}
-
-.eventBlock.holiday {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 0.2rem 0;
-  font-weight: 600;
-  font-size: 0.68rem;
-  color: var(--text-on-cream-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.eventBlock.holiday:hover {
-  transform: none;
-  box-shadow: none;
-  text-decoration: underline;
 }
 
 .moreBtn {
@@ -265,23 +229,6 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-on-cream-muted);
-}
-
-.holidayToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--black);
-  cursor: pointer;
-}
-
-.holidayToggle input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--google-blue);
 }
 
 .eventBlock:hover {
@@ -338,20 +285,6 @@
   background: var(--google-blue);
 }
 
-.legendSwatch.deadline {
-  background: #fff;
-  border-style: dashed;
-}
-
-.legendSwatch.holiday {
-  background: repeating-linear-gradient(
-    45deg,
-    var(--cream-dark) 0,
-    var(--cream-dark) 4px,
-    #fff 4px,
-    #fff 8px
-  );
-}
 .legendSwatch.today {
   background: var(--gold-soft);
 }
@@ -393,18 +326,6 @@
   font-size: 0.82rem;
   color: var(--text-on-cream-muted);
   margin-top: 0.15rem;
-}
-
-.repeatTag {
-  display: inline-block;
-  font-family: var(--font-heading);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  background: #fff;
-  border: 2px solid var(--black);
-  padding: 0.25rem 0.6rem;
-  margin-bottom: 1.1rem;
 }
 
 /* ── Popup ── */
@@ -579,7 +500,6 @@
     box-shadow: 0 2px 0 var(--black);
   }
 
-  .eventBlock.holiday,
   .moreBtn {
     display: none;
   }

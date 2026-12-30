@@ -9,7 +9,6 @@ import {
 } from "react";
 import Link from "next/link";
 import type { GdgEvent } from "../data/events";
-import { calendarEntries } from "../data/calendar";
 import {
   MONTH_NAMES,
   WEEKDAY_INITIALS,
@@ -49,9 +48,8 @@ type Popup =
   | { type: "day"; iso: string; items: CalendarItem[] };
 
 export default function EventCalendar({ events }: EventCalendarProps) {
-  const [view, setView] = useState(() => initialMonth(events, calendarEntries));
+  const [view, setView] = useState(() => initialMonth(events));
   const [popup, setPopup] = useState<Popup | null>(null);
-  const [showHolidays, setShowHolidays] = useState(false);
 
   /* The server has no business guessing the visitor's date, so it renders no
      "today" at all and the client fills it in on hydration. */
@@ -65,12 +63,10 @@ export default function EventCalendar({ events }: EventCalendarProps) {
     () =>
       buildMonth({
         events,
-        entries: calendarEntries,
         year: view.year,
         month: view.month,
-        includeHolidays: showHolidays,
       }),
-    [events, view.year, view.month, showHolidays],
+    [events, view.year, view.month],
   );
 
   /* Escape closes whatever is open. */
@@ -197,7 +193,6 @@ export default function EventCalendar({ events }: EventCalendarProps) {
               const iso = toISO(view.year, view.month, day);
               const items = byDay.get(iso) ?? [];
               const isToday = today === iso;
-              const isHoliday = items.some((item) => item.kind === "holiday");
               const shown = items.slice(0, MAX_PER_CELL);
               const hidden = items.length - shown.length;
 
@@ -207,7 +202,6 @@ export default function EventCalendar({ events }: EventCalendarProps) {
                   className={[
                     styles.cell,
                     isToday ? styles.todayCell : "",
-                    isHoliday ? styles.holidayCell : "",
                   ]
                     .filter(Boolean)
                     .join(" ")}
@@ -229,7 +223,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
                     <button
                       key={item.key}
                       type="button"
-                      className={`${styles.eventBlock} ${styles[item.kind]}`}
+                      className={styles.eventBlock}
                       style={{ "--event-color": item.color } as CSSProperties}
                       onClick={() => setPopup({ type: "item", item })}
                     >
@@ -254,21 +248,13 @@ export default function EventCalendar({ events }: EventCalendarProps) {
           </div>
         </div>
 
-        {/* Footer: what this month holds + the holiday toggle */}
+        {/* Footer: what this month holds */}
         <div className={styles.calendarFoot}>
           <p className={styles.footCount}>
             {monthCount === 0
               ? `Nothing in ${MONTH_NAMES[view.month]} — use the arrows to look around.`
-              : `${monthCount} ${monthCount === 1 ? "entry" : "entries"} this month`}
+              : `${monthCount} ${monthCount === 1 ? "event" : "events"} this month`}
           </p>
-          <label className={styles.holidayToggle}>
-            <input
-              type="checkbox"
-              checked={showHolidays}
-              onChange={(e) => setShowHolidays(e.target.checked)}
-            />
-            Show public holidays
-          </label>
         </div>
       </div>
 
@@ -279,21 +265,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
             className={`${styles.legendSwatch} ${styles.session}`}
             aria-hidden="true"
           />
-          Sessions &amp; programmes
-        </li>
-        <li className={styles.legendItem}>
-          <span
-            className={`${styles.legendSwatch} ${styles.deadline}`}
-            aria-hidden="true"
-          />
-          Deadlines
-        </li>
-        <li className={styles.legendItem}>
-          <span
-            className={`${styles.legendSwatch} ${styles.holiday}`}
-            aria-hidden="true"
-          />
-          Public holidays
+          Events
         </li>
         <li className={styles.legendItem}>
           <span
@@ -340,7 +312,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
               <>
                 <p className={styles.popupLabel}>
                   {popup.items.length}{" "}
-                  {popup.items.length === 1 ? "entry" : "entries"}
+                  {popup.items.length === 1 ? "event" : "events"}
                 </p>
                 <h3 id="calendar-popup-title" className={styles.popupTitle}>
                   {formatLongDate(popup.iso)}
@@ -359,9 +331,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
                           {item.title}
                         </span>
                         <span className={styles.dayListMeta}>
-                          {item.kind === "holiday"
-                            ? "Public holiday"
-                            : [item.time, item.venue]
+                          {[item.time, item.venue]
                                 .filter(Boolean)
                                 .join(" · ") || "Details"}
                         </span>
@@ -372,13 +342,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
               </>
             ) : (
               <>
-                <p className={styles.popupLabel}>
-                  {popup.item.kind === "holiday"
-                    ? "Public holiday"
-                    : popup.item.kind === "deadline"
-                      ? "Deadline"
-                      : "Session"}
-                </p>
+                <p className={styles.popupLabel}>Event</p>
                 <h3 id="calendar-popup-title" className={styles.popupTitle}>
                   {popup.item.title}
                 </h3>
@@ -398,10 +362,6 @@ export default function EventCalendar({ events }: EventCalendarProps) {
                     </>
                   )}
                 </p>
-
-                {popup.item.repeatLabel && (
-                  <p className={styles.repeatTag}>↻ {popup.item.repeatLabel}</p>
-                )}
 
                 <p className={styles.popupSummary}>{popup.item.summary}</p>
 
