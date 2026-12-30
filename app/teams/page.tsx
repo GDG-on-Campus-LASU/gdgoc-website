@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { type ComponentProps, Suspense } from "react";
 import { Mark, Masthead } from "../Masthead";
 import { RetryButton } from "../RetryButton";
 import { listMembers } from "../lib/content-store";
+import { pastCoreTeam } from "./past-core-team";
 import { Portrait } from "./Portrait";
 import { SocialLinks } from "./SocialLinks";
 import styles from "./teams.module.css";
@@ -14,8 +15,9 @@ export const metadata: Metadata = {
 };
 
 type Members = NonNullable<Awaited<ReturnType<typeof listMembers>>>;
+type CardMember = Pick<Members[number], "id" | "name" | "role"> & { portrait?: string } & Pick<ComponentProps<typeof SocialLinks>, "socials">;
 
-function MemberCards({ members, past }: { members: Members; past?: boolean }) {
+function MemberCards({ members, past }: { members: CardMember[]; past?: boolean }) {
   const Name = past ? "h4" : "h3";
   return <ul className={styles.roster}>
     {members.map(({ id, name, role, portrait, socials }) => (
@@ -43,12 +45,13 @@ function RosterPanel({ view, members }: { view: "current" | "past"; members: Mem
   return (
     <section className={`${styles.panel} ${current ? styles.currentPanel : styles.pastPanel}`} aria-labelledby={`${view}-title`}>
       <div className={styles.panelHeading}><h2 id={`${view}-title`}>{current ? "Current team" : "Past core teams"}</h2></div>
-      {members === null ? <div className={styles.empty} role="alert"><p>Couldn’t load the roster. <RetryButton />.</p></div>
-        : !members.length ? <div className={styles.empty}>
+      {!current && <MemberCards members={pastCoreTeam} />}
+      {current && members === null ? <div className={styles.empty} role="alert"><p>Couldn’t load the roster. <RetryButton />.</p></div>
+        : current && !members?.length ? <div className={styles.empty}>
           <h3>Coming soon</h3>
-          <p>{current ? "We’ll share the current team here soon." : "Past core team members will appear here once the chapter archive is ready."}</p>
-        </div> : current ? <MemberCards members={members} /> : (
-          <div className="grid gap-8">
+          <p>We’ll share the current team here soon.</p>
+        </div> : current && members ? <MemberCards members={members} /> : (
+          <div className="grid gap-8 not-empty:mt-8">
             {[...years].map(([year, group]) => <section key={year} aria-labelledby={`roster-${year}`}>
               <h3 id={`roster-${year}`} className="mb-3 text-2xl font-black">{year}/{year + 1}</h3>
               <MemberCards members={group} past />

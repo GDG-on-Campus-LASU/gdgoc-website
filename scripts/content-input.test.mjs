@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { articleInput, eventInput, eventWindow, memberInput, portraitInput } from "../app/lib/content-input.ts";
+import { conductSections, articleInput, eventInput, eventWindow, memberInput, portraitInput } from "../app/lib/content-input.ts";
 
 function form(values) {
   const fields = new FormData();
@@ -61,4 +61,17 @@ test("article: requires a title, author and body and keeps paragraph breaks in t
   const bad = articleInput(form({ body: "x".repeat(30_001) }));
   assert.equal(bad.ok, false);
   for (const field of ["title", "authorName", "body"]) assert.ok(bad.fieldErrors[field]);
+});
+
+test("code of conduct: ## lines start sections and everything else stays as written", () => {
+  const text = "Welcome.\r\n\r\nSecond intro.\r\n\r\n## Be kind\r\nLine one\r\nline two\r\n\r\nNext paragraph\r\n## Get help";
+  const { intro, sections } = conductSections(text);
+  assert.deepEqual(intro, ["Welcome.", "Second intro."]);
+  assert.deepEqual(sections.map(({ heading }) => heading), ["Be kind", "Get help"]);
+  assert.deepEqual(sections[0].paragraphs.map((value) => value.replaceAll("\r", "")), ["Line one\nline two", "Next paragraph"]);
+  assert.deepEqual(sections[1].paragraphs, []);
+  assert.deepEqual(conductSections("## First line"), { intro: [], sections: [{ heading: "First line", paragraphs: [] }] });
+  for (const plain of ["No sections", "Use ## inside a line", "##NoSpace", "##  \nBlank title"]) {
+    assert.deepEqual(conductSections(plain), { intro: [plain], sections: [] });
+  }
 });

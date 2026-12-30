@@ -130,6 +130,26 @@ export function eventWindow<T extends { id: string; startsAt: string }>(events: 
   };
 }
 
+export function conductInput(form: FormData) {
+  const errors: FieldErrors = {};
+  return validated({ body: text(form, "body", 30_000, errors, true) }, errors);
+}
+
+function paragraphs(value: string) {
+  return value.split(/\r?\n\s*\r?\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+}
+
+export function conductSections(body: string) {
+  const [intro, ...rest] = `\n${body}`.split(/\r?\n##[ \t]+(?=\S)/);
+  return {
+    intro: paragraphs(intro),
+    sections: rest.map((part) => {
+      const [heading, ...lines] = part.split("\n");
+      return { heading: heading.trim(), paragraphs: paragraphs(lines.join("\n")) };
+    }),
+  };
+}
+
 export function articleInput(form: FormData) {
   const errors: FieldErrors = {};
   return validated({

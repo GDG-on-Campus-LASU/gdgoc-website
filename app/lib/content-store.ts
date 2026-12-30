@@ -1,12 +1,13 @@
 import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
-import { eventWindow, type articleInput, type eventInput, type memberInput } from "./content-input";
+import { eventWindow, type articleInput, type conductInput, type eventInput, type memberInput } from "./content-input";
 
 type ValidValue<T> = T extends { ok: true; value: infer V } ? V : never;
 type MemberFields = ValidValue<ReturnType<typeof memberInput>>;
 type EventFields = ValidValue<ReturnType<typeof eventInput>>;
 type ArticleFields = ValidValue<ReturnType<typeof articleInput>>;
+type ConductFields = ValidValue<ReturnType<typeof conductInput>> & { updated_at: string };
 type Table<Row, Insert, Relationships = []> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: Relationships };
 type AlbumFields = { title: string };
 type GalleryPhotoFields = { album_id: string; storage_key: string; alt_text: string };
@@ -16,6 +17,8 @@ type Database = {
       team_members: Table<MemberFields & { id: string; portrait_key: string | null; created_at: string }, MemberFields & { portrait_key?: string | null }>;
       chapter_events: Table<EventFields & { id: string }, EventFields>;
       student_articles: Table<ArticleFields & { id: string; published_at: string }, ArticleFields>;
+      blog_submissions: Table<ArticleFields & { id: string; submitted_at: string }, ArticleFields>;
+      code_of_conduct: Table<ConductFields & { id: true }, ConductFields & { id: true }>;
       gallery_albums: Table<AlbumFields & { id: string; created_at: string }, AlbumFields>;
       gallery_photos: Table<GalleryPhotoFields & { id: string; created_at: string }, GalleryPhotoFields, [{
         foreignKeyName: "gallery_photos_album_fkey";
@@ -26,7 +29,9 @@ type Database = {
       }]>;
     };
     Views: Record<never, never>;
-    Functions: Record<never, never>;
+    Functions: {
+      approve_blog_submission: { Args: { submission_id: string }; Returns: string | null };
+    };
   };
 };
 
@@ -95,4 +100,11 @@ export async function findArticle(id: string) {
   if (!result.data) return { status: "not-found" } as const;
   const row = result.data;
   return { status: "found", title: row.title, authorName: row.author_name, publishedAt: row.published_at, body: row.body } as const;
+}
+
+export async function readCodeOfConduct() {
+  const result = await contentStore()?.from("code_of_conduct").select("body,updated_at").maybeSingle();
+  if (!result || result.error) return { status: "unavailable" } as const;
+  if (!result.data) return { status: "not-found" } as const;
+  return { status: "found", body: result.data.body, updatedAt: result.data.updated_at } as const;
 }

@@ -8,20 +8,21 @@
 .mark svg { width: 48px; }
 .hero h1 { margin: 0; font-size: clamp(44px, 7vw, 105px); line-height: 1; font-weight: 900; letter-spacing: -.04em; text-transform: uppercase; text-wrap: balance; }
 .hero p { margin: 0; color: #eee7dc; font-size: clamp(16px, 1.55vw, 22px); }
-.directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 1512px; min-width: 0; margin: auto; padding: 0; border: 0; }
-.tab { position: relative; display: flex; align-items: center; min-height: clamp(56px, 6vw, 86px); padding: 10px clamp(12px, 2.5vw, 34px); border: 2px solid transparent; border-bottom: 0; color: var(--ink); border-radius: clamp(13px, 2vw, 25px) clamp(13px, 2vw, 25px) 0 0; font-size: clamp(16px, 2.5vw, 34px); line-height: 1.1; font-weight: 900; letter-spacing: -.025em; cursor: pointer; }
+.directory { isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 1512px; min-width: 0; margin: auto; padding: 0; border: 0; }
+.tab { position: relative; translate: 0 8px; display: flex; align-items: center; min-height: clamp(56px, 6vw, 86px); padding: 10px clamp(12px, 2.5vw, 34px); border: 2px solid transparent; border-bottom: 0; color: var(--ink); border-radius: clamp(13px, 2vw, 25px) clamp(13px, 2vw, 25px) 0 0; font-size: clamp(16px, 2.5vw, 34px); line-height: 1.1; font-weight: 900; letter-spacing: -.025em; cursor: pointer; }
 .currentTab { background: var(--yellow); }
 .pastTab { background: var(--blue); }
 .currentInput:focus-visible + .currentTab, .pastInput:focus-visible + .pastTab { z-index: 1; outline: 3px solid #185abc; outline-offset: -6px; }
-.currentInput:checked + .currentTab, .pastInput:checked + .pastTab { border-top-color: var(--sun); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-.panel { display: none; grid-column: 1 / -1; min-width: 0; padding: clamp(20px, 3vw, 42px); border-radius: 0 0 20px 20px; color: var(--ink); }
+.currentInput:checked + .currentTab, .pastInput:checked + .pastTab { translate: none; border-top-color: var(--sun); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.panel { position: relative; z-index: 1; display: none; grid-column: 1 / -1; min-width: 0; padding: clamp(20px, 3vw, 42px); border-radius: 0 0 20px 20px; color: var(--ink); }
 .currentInput:checked ~ .currentPanel, .pastInput:checked ~ .pastPanel { display: block; }
 .currentPanel { background: var(--yellow); }
 .pastPanel { background: var(--blue); }
 .panelHeading { margin-bottom: clamp(18px, 2.5vw, 34px); }
 .panelHeading h2 { margin: 0; font-size: clamp(27px, 4.25vw, 59px); line-height: 1; font-weight: 900; letter-spacing: -.04em; }
 .roster { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2vw, 30px) clamp(12px, 1.15vw, 20px); padding: 0; margin: 0; list-style: none; }
-.card { --portrait-ground: var(--yellow); display: flex; min-width: 0; flex-direction: column; gap: 4px; color: var(--ink); }
+.card { --tilt: -3deg; --portrait-ground: var(--yellow); display: flex; min-width: 0; flex-direction: column; gap: 4px; color: var(--ink); }
+.card:nth-child(even) { --tilt: 2.5deg; }
 .card:nth-child(5n + 2) { --portrait-ground: var(--green); }
 .card:nth-child(5n + 3) { --portrait-ground: var(--blue); }
 .card:nth-child(5n + 5) { --portrait-ground: var(--pink); }
@@ -43,11 +44,22 @@
 .empty p { margin: 0; max-width: 55ch; line-height: 1.55; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tab { transition: border-color 150ms ease; }
-  .currentInput:checked ~ .currentPanel > *, .pastInput:checked ~ .pastPanel > * {
-    animation: roster-in 220ms cubic-bezier(.16, 1, .3, 1);
-  }
+  .mark { animation: mark-settle 650ms cubic-bezier(.2, .8, .2, 1) both; }
+  .tab { transition: border-color 150ms ease, translate 220ms cubic-bezier(.16, 1, .3, 1); }
+  .panelHeading, .empty { animation: roster-in 220ms cubic-bezier(.16, 1, .3, 1); }
+  /* Showing a panel restarts this, so each tab change deals its photos again. */
+  .card { animation: card-deal 460ms cubic-bezier(.16, 1, .3, 1) 240ms backwards; }
+  .card:nth-child(1) { animation-delay: 0ms; }
+  .card:nth-child(2) { animation-delay: 45ms; }
+  .card:nth-child(3) { animation-delay: 90ms; }
+  .card:nth-child(4) { animation-delay: 135ms; }
+  .card:nth-child(5) { animation-delay: 180ms; }
   .socials a { transition: background-color 150ms ease, border-color 150ms ease; }
+  .socials a:active svg { scale: .85; }
+  .socials svg { transition: scale 120ms ease-out; }
+
+  @keyframes mark-settle { from { transform: translateY(-20px) rotate(14deg); } }
+  @keyframes card-deal { from { opacity: 0; transform: translateY(-36px) rotate(var(--tilt)); } }
 
   @keyframes roster-in {
     from { opacity: .85; transform: translateY(4px); }
@@ -55,7 +67,24 @@
   }
 }
 
+/* Rows below the fold straighten as they scroll in. Separate properties keep this from overriding the deal. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .roster > .card {
+      animation-name: card-deal, card-straighten;
+      animation-duration: 460ms, auto;
+      animation-timing-function: cubic-bezier(.16, 1, .3, 1), ease-out;
+      animation-fill-mode: backwards, both;
+      animation-timeline: auto, view();
+      animation-range: normal, entry 0% entry 75%;
+    }
+    @keyframes card-straighten { from { translate: 0 28px; rotate: var(--tilt); } to { translate: none; rotate: none; } }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .tab:hover { translate: 0 3px; }
+  .currentInput:checked + .currentTab:hover, .pastInput:checked + .pastTab:hover { translate: none; }
   .details { transition: transform 160ms cubic-bezier(.16, 1, .3, 1); }
   .card:hover .details, .card:focus-within .details { transform: translateY(-2px); }
 }

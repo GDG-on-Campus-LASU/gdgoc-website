@@ -4,8 +4,10 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { FooterStickers } from "./FooterStickers";
 import { chapter, Mark, Masthead } from "./Masthead";
+import { Arches, Sticker } from "./Sticker";
 import { TopicRail } from "./TopicRail";
-import { readEventSchedule } from "./lib/content-store";
+import { conductSections } from "./lib/content-input";
+import { readCodeOfConduct, readEventSchedule } from "./lib/content-store";
 
 const calendar = `${chapter}#data-block-for-upcomingEvents-Z6QAvnSeCT`;
 const eventDay = new Intl.DateTimeFormat("en-NG", { day: "2-digit", timeZone: "Africa/Lagos" });
@@ -71,48 +73,6 @@ function Arrow({ long = false }: { long?: boolean }) {
   );
 }
 
-function Arches() {
-  return (
-    <svg className="arches" viewBox="0 0 130 28" fill="none" aria-hidden="true">
-      <path
-        d="M1 3c0 27 32 27 32 0 0 27 32 27 32 0 0 27 32 27 32 0 0 27 32 27 32 0"
-        stroke="currentColor"
-        strokeWidth="2.3"
-      />
-    </svg>
-  );
-}
-
-function Sticker({
-  type,
-}: {
-  type: "star" | "code" | "orbit" | "people" | "phone" | "cloud" | "design";
-}) {
-  const paths = {
-    star: "M32 3v58M3 32h58M11 11l42 42m0-42L11 53",
-    code: "M21 14 4 32l17 18m22-36 17 18-17 18M39 7 25 57",
-    orbit:
-      "M32 4a28 28 0 1 0 0 56 28 28 0 0 0 0-56Zm0 0c-18 0-18 56 0 56s18-56 0-56ZM6 23h52M6 41h52",
-    people:
-      "M24 14a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-18 40v-4a18 18 0 0 1 36 0v4Zm38-39a8 8 0 0 1 0 16m2 8a14 14 0 0 1 12 13v2",
-    phone:
-      "M23 5h18a6 6 0 0 1 6 6v42a6 6 0 0 1-6 6H23a6 6 0 0 1-6-6V11a6 6 0 0 1 6-6Zm6 8h6m-5 38h4",
-    cloud: "M18 50a12 12 0 1 1 0-24 15 15 0 0 1 29-2h2a13 13 0 1 1 0 26Z",
-    design: "M8 9h48v46H8Zm0 13h48M20 36h24m-24 9h13",
-  };
-  return (
-    <svg className="sticker" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path
-        d={paths[type]}
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 async function UpcomingPreview() {
   await connection();
   const schedule = await readEventSchedule();
@@ -135,6 +95,26 @@ async function UpcomingPreview() {
       </li>;
     })}
   </ul>;
+}
+
+async function ConductPreview() {
+  await connection();
+  const conduct = await readCodeOfConduct();
+  if (conduct.status === "not-found") return null;
+  const titles = conduct.status === "found" ? conductSections(conduct.body).sections.slice(0, 4).map(({ heading }) => heading) : [];
+  const icons = ["people", "star", "code", "orbit"] as const;
+  return <section className="conduct section" id="conduct" aria-labelledby="conduct-title">
+    <div className="section-inner conduct-inner">
+      <div>
+        <h2 id="conduct-title">Look out for each other.</h2>
+        <p className="intro">Everyone should feel welcome here. Our code of conduct covers how we treat each other across the chapter.</p>
+        <Link className="button" href="/code-of-conduct">Read the code of conduct <Arrow /></Link>
+      </div>
+      {titles.length > 0 && <ul className="conduct-slips" aria-label="From the code of conduct">
+        {titles.map((title, index) => <li key={index}><span>{title}</span><Sticker type={icons[index]} /></li>)}
+      </ul>}
+    </div>
+  </section>;
 }
 
 export default function Home() {
@@ -307,6 +287,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <Suspense fallback={null}><ConductPreview /></Suspense>
         <section className="featured section" id="featured">
           <div className="section-inner">
             <div className="section-heading">
@@ -395,6 +376,7 @@ export default function Home() {
             <a href="#community">Community</a>
             <Link href="/events">Events</Link>
             <a href="#featured">Featured</a>
+            <Link href="/code-of-conduct">Code of conduct</Link>
             <a href={chapter}>Join us</a>
           </nav>
           <div className="footer-word" aria-hidden="true">

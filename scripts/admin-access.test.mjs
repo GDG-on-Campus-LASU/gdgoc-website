@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { adminApproval } from "../app/lib/admin-approval.ts";
+import { adminApproval, verifiedGoogleEmail } from "../app/lib/admin-approval.ts";
 
 const googleUser = {
   email: "organizer@example.com",
@@ -18,6 +18,15 @@ test("rejects missing sessions and changed allowlists on the next authorization 
   assert.equal(adminApproval(null, "organizer@example.com"), "unauthenticated");
   assert.equal(adminApproval(googleUser, ""), "forbidden");
   assert.equal(adminApproval(googleUser, "other@example.com"), "forbidden");
+});
+
+test("contributor verification does not depend on the admin allowlist", () => {
+  assert.equal(verifiedGoogleEmail({ ...googleUser, email: " Organizer@example.com " }), "organizer@example.com");
+  assert.equal(adminApproval(googleUser, ""), "forbidden");
+  assert.equal(verifiedGoogleEmail(null), null);
+  assert.equal(verifiedGoogleEmail({ ...googleUser, app_metadata: { provider: "email" } }), null);
+  assert.equal(verifiedGoogleEmail({ ...googleUser, email_confirmed_at: undefined }), null);
+  assert.equal(verifiedGoogleEmail({ ...googleUser, identities: [{ provider: "google", identity_data: { email: googleUser.email, email_verified: false } }] }), null);
 });
 
 test("requires a confirmed address and a verified matching Google identity", () => {

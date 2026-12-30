@@ -6,7 +6,8 @@ import { galleryAlbumIsPublic } from "./app/lib/gallery-store";
 
 export async function proxy(request: NextRequest) {
   const [area, id] = request.nextUrl.pathname.slice(1).split("/");
-  if (area === "blog" || area === "gallery") {
+  const isSubmission = request.nextUrl.pathname === "/blog/submit";
+  if ((area === "blog" && !isSubmission) || area === "gallery") {
     const exists = area === "blog" ? articleExists : galleryAlbumIsPublic;
     // Once a page starts streaming, Next.js cannot turn its status from 200 into 404.
     if (!recordId(id) || await exists(id) === false) {
@@ -16,6 +17,7 @@ export async function proxy(request: NextRequest) {
   }
 
   let response = NextResponse.next();
+  if (isSubmission) response.headers.set("Cache-Control", "private, no-store");
   if (!request.cookies.getAll().some(({ name }) => isAdminCookie(name))) return response;
 
   const auth = createAdminAuth({

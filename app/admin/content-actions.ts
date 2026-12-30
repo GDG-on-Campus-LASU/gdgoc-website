@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../lib/admin-session";
-import { articleInput, eventInput, memberInput, portraitInput, recordId, type ContentResult } from "../lib/content-input";
+import { articleInput, conductInput, eventInput, memberInput, portraitInput, recordId, type ContentResult } from "../lib/content-input";
 import { contentStore, PORTRAITS } from "../lib/content-store";
 
 const unavailable = { ok: false, code: "unavailable" } as const;
@@ -114,4 +114,13 @@ export async function deleteArticle(_: ContentResult | null, form: FormData): Pr
   if (!recordId(id)) return invalidId;
   const { data, error } = await admin.db.from("student_articles").delete().eq("id", id).select("id").maybeSingle();
   return error ? unavailable : data ? committed(["/blog", `/blog/${id}`]) : notFound;
+}
+
+export async function saveCodeOfConduct(_: ContentResult | null, form: FormData): Promise<ContentResult> {
+  const admin = await adminStore();
+  if (!admin.ok) return admin;
+  const input = conductInput(form);
+  if (!input.ok) return { ok: false, code: "invalid", fieldErrors: input.fieldErrors };
+  const { error } = await admin.db.from("code_of_conduct").upsert({ id: true, ...input.value, updated_at: new Date().toISOString() });
+  return error ? unavailable : committed(["/code-of-conduct"]);
 }

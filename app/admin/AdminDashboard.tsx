@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { listPendingSubmissions } from "../blog/submission-actions";
+import { SubmissionQueue } from "./SubmissionQueue";
 import { RetryButton } from "../RetryButton";
-import { listArticles, listEvents, listMembers } from "../lib/content-store";
+import { listArticles, listEvents, listMembers, readCodeOfConduct } from "../lib/content-store";
 import { signOutAdmin } from "./auth-actions";
 import { listManagedAlbums } from "../lib/gallery-store";
-import { AlbumForm, BlogForm, DeleteContent, EventForm, GalleryPhotoForm, MemberForm } from "./AdminForms";
+import { AlbumForm, BlogForm, ConductForm, DeleteContent, EventForm, GalleryPhotoForm, MemberForm } from "./AdminForms";
 
 const section = "grid scroll-mt-6 gap-6 rounded-2xl border-2 bg-white p-5 sm:p-8";
 const listItem = "grid gap-3 border-t border-neutral-300 py-4 first:border-t-0 first:pt-0";
@@ -13,8 +16,13 @@ function ListUnavailable() {
   return <p role="alert">Couldn’t load the list. <RetryButton />.</p>;
 }
 
+async function PendingSubmissions() {
+  const entries = await listPendingSubmissions();
+  return entries ? <SubmissionQueue entries={entries} /> : <ListUnavailable />;
+}
+
 export async function AdminDashboard() {
-  const [members, events, articles, albums] = await Promise.all([listMembers(), listEvents(), listArticles(), listManagedAlbums()]);
+  const [members, events, articles, albums, conduct] = await Promise.all([listMembers(), listEvents(), listArticles(), listManagedAlbums(), readCodeOfConduct()]);
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -25,7 +33,7 @@ export async function AdminDashboard() {
         <form action={signOutAdmin}><button className="min-h-11 cursor-pointer rounded-full border-2 px-5 font-bold hover:bg-white" type="submit">Sign out</button></form>
       </header>
       <nav aria-label="Manage chapter content" className="flex flex-wrap gap-2">
-        {["Teams", "Events", "Blog", "Gallery"].map((name) => <a key={name} href={`#${name.toLowerCase()}`} className="rounded-full bg-white px-5 py-2.5 font-bold hover:underline">{name}</a>)}
+        {["Teams", "Events", "Blog", "Gallery", "Code of conduct"].map((name) => <a key={name} href={`#${name.toLowerCase().replaceAll(" ", "-")}`} className="rounded-full bg-white px-5 py-2.5 font-bold hover:underline">{name}</a>)}
       </nav>
       <section id="teams" className={section} aria-labelledby="admin-teams">
         <h2 id="admin-teams" className="text-3xl font-black">Teams</h2>
@@ -59,6 +67,10 @@ export async function AdminDashboard() {
       </section>
       <section id="blog" className={section} aria-labelledby="admin-blog">
         <h2 id="admin-blog" className="text-3xl font-black">Blog</h2>
+        <div className="grid gap-3" aria-labelledby="pending-blog-submissions">
+          <h3 id="pending-blog-submissions" className="text-xl font-extrabold">Pending blog submissions</h3>
+          <Suspense fallback={<p role="status">Loading submissions…</p>}><PendingSubmissions /></Suspense>
+        </div>
         <BlogForm />
         <div className="grid gap-3 border-t-2 border-neutral-300 pt-5">
           <h3 className="text-xl font-extrabold">Published articles</h3>
@@ -93,6 +105,13 @@ export async function AdminDashboard() {
             </ul>
           </> : <p>Create an album before publishing your first photo.</p>}
         </>}
+      </section>
+      <section id="code-of-conduct" className={section} aria-labelledby="admin-conduct">
+        <h2 id="admin-conduct" className="text-3xl font-black">Code of conduct</h2>
+        <Link href="/code-of-conduct" className="w-fit font-semibold underline underline-offset-4">View the public page</Link>
+        {/* An empty form after a failed read would invite overwriting text the admin cannot see. */}
+        {conduct.status === "unavailable" ? <p role="alert">Couldn’t load the current text. <RetryButton />.</p>
+          : <ConductForm body={conduct.status === "found" ? conduct.body : undefined} />}
       </section>
     </div>
   );

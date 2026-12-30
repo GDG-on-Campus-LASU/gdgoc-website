@@ -18,7 +18,7 @@ export function Mark({ className }: { className?: string }) {
 
 type PublicPage = "home" | "teams" | "events" | "blog" | "gallery";
 
-function NavigationLinks({ page }: { page: PublicPage }) {
+function NavigationLinks({ page }: { page?: PublicPage }) {
   const prefix = page === "home" ? "" : "/";
   return (
     <>
@@ -33,7 +33,7 @@ function NavigationLinks({ page }: { page: PublicPage }) {
   );
 }
 
-export function Masthead({ page }: { page: PublicPage }) {
+export function Masthead({ page }: { page?: PublicPage }) {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>

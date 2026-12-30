@@ -24,6 +24,7 @@ Configure the Next.js server using `.env.local` or your private environment:
 1. Use a dedicated development OAuth client in Google Cloud. Register `http://127.0.0.1:54321/auth/v1/callback` as its authorized redirect URI. If your admins use accounts outside the Google Workspace organization, set Audience to External and add test users while the app is in Testing.
 2. Supply `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` privately to the Supabase CLI. Set `auth.external.google.enabled` to `true` in your local copy of `supabase/config.toml`, then restart local Supabase. Do not commit your local enablement or credentials.
 3. Open `/admin` on the configured site origin. Test sign-in with an approved and an unapproved development account. To check revocation, update the private allowlist, restart Next.js, and attempt a write with the original session. Never use production credentials for this test.
+4. Open `/blog/submit` and sign in with a verified Google development account that is not on the admin allowlist. The local config allows `http://localhost:3000/auth/blog-callback`. On approved staging, add the exact `SITE_ORIGIN` plus `/auth/blog-callback` to Supabase Auth's redirect allowlist, keeping the existing admin callback. This is a Supabase redirect URL, not an additional Google Cloud callback.
 
 ## Check content permissions
 

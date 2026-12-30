@@ -1,0 +1,145 @@
+.journal {
+  background: #fffaf0;
+  min-height: 70vh;
+  padding: clamp(2rem, 7vw, 6rem) var(--gutter) clamp(4rem, 9vw, 8rem);
+}
+
+.shell, .column {
+  margin-inline: auto;
+  max-width: 68rem;
+}
+
+.column {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.75rem);
+  max-width: 46rem;
+}
+
+.heading {
+  display: grid;
+  gap: 1rem;
+}
+
+.mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block-end: clamp(1.5rem, 5vw, 3rem);
+  border-block-end: 2px solid var(--ink);
+  margin-block-end: clamp(1.5rem, 5vw, 3rem);
+}
+
+.title {
+  font-size: clamp(2.75rem, 8vw, 5.75rem);
+  font-weight: 900;
+  line-height: .98;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.column .title {
+  font-size: clamp(2.4rem, 6vw, 4.75rem);
+}
+
+.lede {
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  line-height: 1.55;
+  max-width: 45ch;
+}
+
+.feature {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.4rem, 5.5vw, 3.75rem);
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  background: var(--blue);
+}
+
+.feature h2, .row h3 {
+  font-weight: 850;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.feature h2 {
+  font-size: clamp(2rem, 6vw, 4rem);
+  max-width: 22ch;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  overflow-wrap: anywhere;
+  font-size: .95rem;
+  font-weight: 650;
+}
+
+.meta time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.earlier {
+  margin-block-start: clamp(2rem, 6vw, 4.5rem);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 6rem;
+  padding-block: 1rem;
+  border-block-start: 1px solid #a8a298;
+}
+
+.row h3 {
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  margin-block-end: .4rem;
+}
+
+.feature:hover h2, .row:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
+.journal :is(a, button):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.readLink {
+  width: fit-content;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.arrow {
+  flex: none;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.note {
+  padding: .9rem 1rem;
+  border-radius: .75rem;
+  background: var(--yellow);
+  width: fit-content;
+}
+
+.articleBody {
+  display: grid;
+  gap: 1.35rem;
+  max-width: 68ch;
+  padding-block-start: clamp(1.5rem, 4vw, 2.5rem);
+  border-block-start: 1px solid #a8a298;
+  font-size: clamp(1.06rem, 2vw, 1.25rem);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}

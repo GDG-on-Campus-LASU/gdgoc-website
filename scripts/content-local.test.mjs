@@ -93,3 +93,56 @@ test("article: the full body is stored verbatim and deletion removes the row", a
     dataOf(await db.from("student_articles").delete().eq("id", id));
   }
 });
+
+test("blog index features the latest post once and lists earlier posts below it", async () => {
+  const latest = randomUUID();
+  const earlier = randomUUID();
+  const fixtures = [latest, earlier].map((id, index) => ({
+    id, title: `Journal fixture ${id}`, author_name: "Test Writer", body: "Journal fixture text.",
+    published_at: new Date(Date.now() + (2 - index) * 86_400_000).toISOString(),
+  }));
+  try {
+    dataOf(await db.from("student_articles").insert(fixtures));
+    const html = await (await page("/blog")).text();
+    const latestLink = `href="/blog/${latest}"`;
+    const earlierLink = `href="/blog/${earlier}"`;
+    const earlierHeading = html.indexOf('id="earlier-articles"');
+    assert.ok(earlierHeading >= 0);
+    assert.match(html.slice(0, earlierHeading), /Latest article/);
+    assert.equal(html.split(latestLink).length, 2, "one link to the featured post");
+    assert.ok(html.indexOf(latestLink) >= 0 && html.indexOf(latestLink) < earlierHeading);
+    assert.ok(html.indexOf(earlierLink) > earlierHeading);
+  } finally {
+    dataOf(await db.from("student_articles").delete().in("id", [latest, earlier]));
+  }
+});
+
+test("blog submission route is reachable and pending rows have no public URL until approval", async () => {
+  const id = randomUUID();
+  const title = `Pending Article ${id}`;
+  const response = await page("/blog/submit");
+  assert.equal(response.status, 200);
+  // Next dev replaces document cache headers with no-store, which forbids private and shared storage.
+  assert.match(response.headers.get("cache-control"), /(?:^|,\s*)no-store(?:,|$)/);
+  assert.match(await response.text(), /Sign in with Google/);
+  try {
+    dataOf(await db.from("blog_submissions").insert({ id, title, author_name: "Test Writer", body: "<em>Plain text</em>" }));
+    const index = await (await page("/blog")).text();
+    assert.match(index, /href="\/blog\/submit"/);
+    assert.ok(!index.includes(title));
+    const signedOutAdmin = await (await page("/admin")).text();
+    assert.ok(!signedOutAdmin.includes(title));
+    assert.ok(!signedOutAdmin.includes("Pending blog submissions"));
+    assert.equal((await page(`/blog/${id}`)).status, 404);
+    assert.equal(dataOf(await db.rpc("approve_blog_submission", { submission_id: id })), id);
+    assert.ok((await (await page("/blog")).text()).includes(title));
+    const article = await page(`/blog/${id}`);
+    assert.equal(article.status, 200);
+    const html = await article.text();
+    assert.ok(html.includes("&lt;em&gt;Plain text&lt;/em&gt;"));
+    assert.ok(!html.includes("<em>Plain text</em>"));
+  } finally {
+    dataOf(await db.from("blog_submissions").delete().eq("id", id));
+    dataOf(await db.from("student_articles").delete().eq("id", id));
+  }
+});
