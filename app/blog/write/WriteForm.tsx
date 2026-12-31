@@ -236,8 +236,8 @@ function Editor({ editingId, existing }: { editingId: string; existing: Submissi
             onChange={(html) => setField('bodyHtml', html)}
           />
           <span className={styles.hint}>
-            Use the toolbar for headings, lists, links and code. Links to other sites are marked
-            nofollow.
+            Use the toolbar for headings, lists, links, pictures and code. A picture on the first line
+            becomes the cover. Links to other sites are marked nofollow.
           </span>
           {bodyProblem && (
             <span className={styles.error} role="alert">

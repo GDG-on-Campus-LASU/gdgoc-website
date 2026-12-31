@@ -1,0 +1,85 @@
+/* ---------- A picture that clears from coloured squares ---------- */
+.pixels { position: relative; display: block; overflow: hidden; width: 100%; height: 100%; background: var(--ink); }
+.pixels img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+.squares { display: none; }
+.missing { display: grid; place-items: center; height: 100%; color: white; font-size: .9rem; font-weight: 650; }
+
+.cover { margin: 0; }
+.cover > span { height: auto; aspect-ratio: 16 / 10; border: 2px solid var(--ink); border-radius: 1rem; box-shadow: 0 5px 0 var(--ink); }
+.cover figcaption { margin-block-start: 1rem; font-size: .95rem; font-weight: 650; }
+.cover a { text-decoration: underline; text-underline-offset: .2em; }
+
+/* ---------- The picture section ---------- */
+.section { margin: clamp(3rem, 8vw, 6rem) calc(var(--gutter) * -1) calc(clamp(4rem, 9vw, 8rem) * -1); padding-block: clamp(3rem, 8vw, 6rem); background: var(--ink); color: white; }
+.intro, .outro { max-width: 68rem; margin-inline: auto; padding-inline: var(--gutter); }
+.intro h2 { font-size: clamp(2.4rem, 7vw, 5rem); font-weight: 900; line-height: 1; letter-spacing: -.035em; }
+.intro p { margin-block: .9rem 2rem; font-size: 1.1rem; }
+.outro { margin-block-start: 2rem; }
+.section :focus-visible, .viewer :focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+.stage { position: relative; height: min(100svh, 900px); overflow: clip; }
+.stage li { position: absolute; inset: 0; pointer-events: none; }
+.stage button { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); overflow: hidden; border-radius: 12px; background: #333; cursor: zoom-in; pointer-events: auto; }
+.stage img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+/* The first tile is an exact share of the screen both ways, so scaling it up fills the screen. */
+.stage li:nth-child(1) { --x: 30%; --y: 30%; --w: 40%; --h: 40%; --zoom: 2.5; z-index: 1; }
+.stage li:nth-child(2) { --x: 72%; --y: 24%; --w: 24%; --h: 46%; --zoom: 3.4; }
+.stage li:nth-child(3) { --x: 4%; --y: 30%; --w: 24%; --h: 46%; --zoom: 3.8; }
+.stage li:nth-child(4) { --x: 54%; --y: 73%; --w: 42%; --h: 22%; --zoom: 3; }
+.stage li:nth-child(5) { --x: 30%; --y: 11%; --w: 22%; --h: 16%; --zoom: 4.2; }
+.stage li:nth-child(6) { --x: 30%; --y: 73%; --w: 22%; --h: 22%; --zoom: 4.6; }
+.stage li:nth-child(7) { --x: 54%; --y: 11%; --w: 16%; --h: 16%; --zoom: 3.6; }
+@media (max-width: 700px) {
+  .stage li:nth-child(1) { --x: 25%; --y: 32%; --w: 50%; --h: 36%; --zoom: 2.8; }
+  .stage li:nth-child(2) { --x: 77%; --y: 32%; --w: 19%; --h: 36%; }
+  .stage li:nth-child(3) { --x: 4%; --y: 32%; --w: 19%; --h: 36%; }
+  .stage li:nth-child(4) { --x: 50%; --y: 69.5%; --w: 46%; --h: 20%; }
+  .stage li:nth-child(5) { --x: 4%; --y: 13%; --w: 52%; --h: 17.5%; }
+  .stage li:nth-child(6) { --x: 4%; --y: 69.5%; --w: 44%; --h: 20%; }
+  .stage li:nth-child(7) { --x: 58%; --y: 13%; --w: 38%; --h: 17.5%; }
+}
+
+/* ---------- One picture, large ---------- */
+.viewer { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; padding: 1rem; background: rgb(20 20 20 / .94); color: white; }
+.viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1rem; justify-items: center; }
+.viewer::backdrop { background: transparent; }
+.shown { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; min-height: 0; pointer-events: none; }
+.shown img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 12px; }
+.controls { display: flex; align-items: center; gap: .75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.controls button { min-width: 48px; min-height: 48px; padding-inline: 1rem; border: 2px solid white; border-radius: 99px; cursor: pointer; }
+.controls button:hover { background: white; color: var(--ink); }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .viewer[open] { animation: dim 260ms ease-out; }
+  .controls button { transition: scale 160ms ease; }
+  .controls button:active { scale: .93; }
+  .stage img { transition: scale 600ms cubic-bezier(.2, 1, .3, 1); }
+  @media (hover: hover) { .stage button:hover img { scale: 1.08; } }
+
+  @media (scripting: enabled) {
+    .squares { position: absolute; inset: 0; display: grid; grid-template: repeat(6, 1fr) / repeat(10, 1fr); pointer-events: none; }
+    .squares i { margin: -.5px; background: var(--blue); }
+    .squares i:nth-child(3n) { background: var(--yellow); }
+    .squares i:nth-child(5n) { background: var(--green); }
+    .squares i:nth-child(7n) { background: var(--pink); }
+    .squares i:nth-child(11n) { background: var(--sun); }
+    .squares i:nth-child(13n) { background: #4285f4; }
+    .pixels img { scale: 1.18; }
+    .pixels[data-clear] img { scale: 1; transition: scale 1400ms cubic-bezier(.2, 1, .3, 1); }
+    .pixels[data-clear] .squares i { animation: clear 420ms calc(var(--wait) * 1ms) cubic-bezier(.6, 0, .8, .4) both; }
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    .story { height: 260vh; view-timeline: --story; }
+    .stage { position: sticky; top: 0; height: 100svh; }
+    .stage li { animation: settle linear both; animation-timeline: --story; animation-range: contain 0% contain 78%; }
+    .stage li:nth-child(1) button { animation: soften linear both; animation-timeline: --story; animation-range: contain 0% contain 78%; }
+    /* Someone moving through the pictures by keyboard sees them all in place. */
+    .stage:has(:focus-visible) :is(li, button) { animation: none; }
+  }
+}
+
+@keyframes clear { to { scale: 0; rotate: 90deg; opacity: 0; } }
+@keyframes settle { from { scale: var(--zoom); } }
+@keyframes soften { from { border-radius: 0; } }
+@keyframes dim { from { opacity: 0; } }

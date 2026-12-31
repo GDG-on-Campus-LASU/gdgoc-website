@@ -22,7 +22,7 @@ const WRITING_TIPS = [
     text: 'Explain the step you found hard, not the ones everyone already knows.',
   },
   { lead: 'Break it up', text: 'A heading every few paragraphs, and code in code blocks.' },
-  { lead: 'Show what you made', text: 'Link the repo, the demo or the slides.' },
+  { lead: 'Show what you made', text: 'Add pictures, and link the repo, the demo or the slides.' },
   { lead: 'Keep it focused', text: 'One idea per post. Most good ones run 600 to 1,500 words.' },
 ];
 

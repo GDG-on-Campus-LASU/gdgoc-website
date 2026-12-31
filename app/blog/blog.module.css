@@ -51,11 +51,39 @@
 
 .feature {
   display: grid;
-  gap: 1rem;
-  padding: clamp(1.4rem, 5.5vw, 3.75rem);
+  overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 1rem;
   background: var(--blue);
+}
+
+.featureCopy {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  padding: clamp(1.4rem, 4vw, 3rem);
+}
+
+.featurePicture {
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-block-end: 2px solid var(--ink);
+}
+
+@media (min-width: 900px) {
+  .feature { grid-template-columns: 1.1fr 1fr; }
+  /* Out of the flow, so the words set the height of the card and the picture fills it. */
+  .featurePicture { position: relative; order: 1; aspect-ratio: auto; min-height: 26rem; border-block-end: 0; border-inline-start: 2px solid var(--ink); }
+  .featurePicture > span { position: absolute; inset: 0; }
+}
+
+.rowPicture {
+  flex: none;
+  overflow: hidden;
+  width: clamp(6rem, 22vw, 11rem);
+  aspect-ratio: 3 / 2;
+  border: 2px solid var(--ink);
+  border-radius: .75rem;
 }
 
 .feature h2, .row h3 {
@@ -65,7 +93,7 @@
 }
 
 .feature h2 {
-  font-size: clamp(2rem, 6vw, 4rem);
+  font-size: clamp(1.9rem, 4.4vw, 3.1rem);
   max-width: 22ch;
 }
 
@@ -154,7 +182,7 @@
 .articleBody code { padding: .1em .35em; border-radius: .35rem; background: #f1e7cd; font-size: .9em; }
 .articleBody pre { overflow-x: auto; padding: 1.1rem 1.25rem; border-radius: 1rem; background: var(--ink); color: white; font-size: .92rem; line-height: 1.6; }
 .articleBody pre code { padding: 0; background: none; font-size: inherit; }
-.articleBody img { height: auto; border: 2px solid var(--ink); border-radius: 1rem; }
+.articleBody img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); border-radius: 1rem; }
 .articleBody table { display: block; overflow-x: auto; border-collapse: collapse; }
 .articleBody :is(th, td) { padding: .5rem .8rem; border: 1px solid #a8a298; text-align: start; }
 .articleBody hr { border: 0; border-block-start: 2px solid var(--ink); }
@@ -162,4 +190,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .arrow { transition: translate 220ms cubic-bezier(.3, 1.6, .5, 1); }
   :is(.feature, .row):hover .arrow { translate: 6px 0; }
+  .rowPicture { transition: rotate 320ms cubic-bezier(.3, 1.6, .5, 1), scale 320ms cubic-bezier(.3, 1.6, .5, 1); }
+  .row:hover .rowPicture { rotate: -3deg; scale: 1.06; }
+
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    /* Pictures in the text open up from a thin strip as they come into view. */
+    .articleBody img { animation: unfold linear backwards; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+  }
 }
+
+@keyframes unfold { from { clip-path: inset(38% 12% round 1rem); scale: .92; } to { clip-path: inset(0 round 1rem); } }

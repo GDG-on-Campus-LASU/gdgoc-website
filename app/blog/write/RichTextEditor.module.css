@@ -74,3 +74,11 @@
   border-radius: 0.6rem;
   box-shadow: var(--shadow-hard-sm);
 }
+
+.editor :global(.ql-editor img) {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  border: var(--outline);
+  border-radius: 0.8rem;
+}
