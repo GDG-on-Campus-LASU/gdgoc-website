@@ -9,6 +9,7 @@ import { eventGroups, lagosToday, safeHref } from "../lib/chapter-content";
 import { readAllEvents } from "../lib/synced-content";
 import { chapter, Masthead } from "../Masthead";
 import { RetryButton } from "../RetryButton";
+import { ScrollToEvent } from "./ScrollToEvent";
 import { SiteFooter } from "../SiteFooter";
 
 export const metadata: Metadata = {
@@ -70,6 +71,7 @@ async function EventSchedule() {
   const today = lagosToday();
   const { upcoming, open, past } = eventGroups(events, today);
   return <div className="grid grid-cols-[minmax(0,1fr)] gap-16">
+    <ScrollToEvent />
     {failed && <p role="alert" className="rounded-xl border bg-white p-5">Couldn’t load upcoming events. <RetryButton />.</p>}
     <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby="calendar">
       <h2 id="calendar" className={heading}>What’s on, and when</h2>

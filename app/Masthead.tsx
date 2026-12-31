@@ -21,7 +21,7 @@ type PublicPage = "home" | "about" | "community" | "tracks" | "teams" | "events"
 function NavigationLinks({ page }: { page?: PublicPage }) {
   return (
     <>
-      <Link href={page === "home" ? "#home" : "/"} aria-current={page === "home" ? "page" : undefined}>Home</Link>
+      <Link href={page === "home" ? "#top" : "/"} aria-current={page === "home" ? "page" : undefined}>Home</Link>
       <Link href="/about" aria-current={page === "about" ? "page" : undefined}>About</Link>
       <Link href="/community" aria-current={page === "community" ? "page" : undefined}>Community</Link>
       <Link href="/tracks" aria-current={page === "tracks" ? "page" : undefined}>Tracks</Link>
@@ -37,9 +37,9 @@ export function Masthead({ page }: { page?: PublicPage }) {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <header className="masthead" id={page === "home" ? "home" : undefined}>
+      <header className="masthead">
         <nav className="nav" aria-label="Main navigation">
-          <Link className="brand" href={page === "home" ? "#home" : "/"}><Mark /><span>GDGOC LASU<small>Google Developer Groups on Campus</small></span></Link>
+          <Link className="brand" href={page === "home" ? "#top" : "/"}><Mark /><span>GDGOC LASU<small>Google Developer Groups on Campus</small></span></Link>
           <div className="nav-links desktop-links"><NavigationLinks page={page} /></div>
           <a className="nav-join" href={chapter}>Join us</a>
           <MobileMenu><NavigationLinks page={page} /></MobileMenu>
