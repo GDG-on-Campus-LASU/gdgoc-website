@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { eventGroups, lagosToday, nameKey, roleLabel, safeHref } from "../app/lib/chapter-content.ts";
+import { eventGroups, lagosToday, nameKey, roleLabel, safeHref, teamLabel, teamOfRole } from "../app/lib/chapter-content.ts";
 
 test("short API roles gain their team name and full roles stay as written", () => {
   assert.equal(roleLabel({ role: "Lead", category: "technical" }), "Technical Team Lead");
@@ -37,4 +37,13 @@ test("an event is upcoming through its last day and undated programmes stay open
 test("the day changes at midnight in Lagos, not UTC", () => {
   assert.equal(lagosToday(Date.parse("2026-12-31T22:59:00Z")), "2026-12-31");
   assert.equal(lagosToday(Date.parse("2026-12-31T23:00:00Z")), "2027-01-01");
+});
+
+test("built-in members are filed under the team their role names", () => {
+  assert.equal(teamOfRole("Community Management Lead"), "community");
+  assert.equal(teamOfRole("Technical Team Co-Lead"), "technical");
+  assert.equal(teamOfRole("Community Lead"), "leads");
+  assert.equal(teamOfRole("GDG Co-Lead (Epe)"), "leads");
+  assert.equal(teamLabel("community"), "Community Management");
+  assert.equal(teamLabel("unknown"), undefined);
 });
