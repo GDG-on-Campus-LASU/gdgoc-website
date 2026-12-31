@@ -1,0 +1,27 @@
+.gate {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.75rem;
+  text-align: center;
+  color: var(--text-on-cream);
+  background: var(--paper-warm);
+  border: var(--outline);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-hard);
+}
+
+.gate h2 {
+  font-size: 1.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.gate p {
+  color: var(--text-on-cream-muted);
+  margin-bottom: 1.5rem;
+}
+
+.button {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}

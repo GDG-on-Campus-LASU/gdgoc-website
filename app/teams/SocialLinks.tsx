@@ -26,7 +26,7 @@ export function SocialLinks({ name, socials }: { name: string; socials?: Partial
       {(Object.keys(platforms) as SocialPlatform[]).map((platform) => {
         const href = socials?.[platform];
         const label = platforms[platform];
-        // Admins cannot add a website, so it only appears where the built-in roster has one.
+        // Few members have a website, so it only appears where there is one.
         if (platform === "website" && !href) return null;
         return (
           <li key={platform}>

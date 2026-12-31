@@ -1,4 +1,4 @@
-/* @info - The 2026/2027 team, built in so it shows without the database. Members added in /admin follow it. */
+/* @info - Shown only when the chapter API cannot be read; edit the live team in the admin app. */
 export const currentCoreTeam = [
   { id: "hasbiyallah-mojisola-oyebo", name: "Hasbiyallah Mojisola Oyebo", role: "Community Lead", portrait: "/lasu/team/current/hasbiyallah-mojisola-oyebo.webp", socials: { linkedin: "https://www.linkedin.com/in/hasbiyallahoyebo", github: "https://github.com/hasbiyallah01", instagram: "https://www.instagram.com/the_legendary_moh" } },
   { id: "ajasa-shamsudeen", name: "Ajasa Shamsudeen", role: "Co-Lead Ojo", portrait: "/lasu/team/current/ajasa-shamsudeen.webp", socials: { linkedin: "https://www.linkedin.com/in/ajasashamsudeen", x: "https://x.com/dev_shams", github: "https://github.com/shamsdev01" } },

@@ -1,4 +1,4 @@
-/* @info - Fixed roster from gdgoclasu.com/team. Its academic year is unknown, and team_members treats a blank year as current. */
+/* @info - Shown only when the chapter API cannot be read. Its portraits also stand in for the photo files older API records name. */
 export const pastCoreTeam = [
   { id: "oluwatimilehin-alarape", name: "Oluwatimilehin Alarape", role: "GDG Campus Lead", portrait: "/lasu/team/oluwatimilehin-alarape.webp", socials: {} },
   { id: "oluwasegun-ojo", name: "Oluwasegun Ojo", role: "GDG Co-Lead (Ojo)", portrait: "/lasu/team/oluwasegun-ojo.webp", socials: {} },

@@ -1,0 +1,263 @@
+/* ============================================================
+   DpHero — the DP page's own masthead
+   ============================================================
+   Left: headline and one action. Right: a fan of three finished
+   DPs drawn by the real generator. Bottom: an ink strip of steps.
+   ============================================================ */
+
+.hero {
+  position: relative;
+  background: var(--paper);
+  color: var(--text-on-cream);
+  font-family: var(--font-poster);
+  border-bottom: var(--outline);
+  overflow: clip;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: clamp(2.5rem, 4.4vw, 4.5rem) var(--gutter) clamp(3.5rem, 5vw, 5.5rem);
+}
+
+/* ── Copy ── */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.4rem;
+  padding: 0.48rem 1.05rem;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  font-size: 0.93rem;
+  font-weight: 800;
+}
+
+.title {
+  margin: 0;
+  max-width: 12ch;
+  font-size: clamp(46px, 5.8vw, 88px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.marked {
+  position: relative;
+  display: inline-block;
+  padding-inline: 0.08em;
+  background: linear-gradient(transparent 58%, var(--sun) 58%, var(--sun) 92%, transparent 92%);
+  rotate: -1.5deg;
+}
+
+.sparkle {
+  position: absolute;
+  top: 0.12em;
+  right: -1.05em;
+  width: 0.45em;
+  height: 0.45em;
+  color: var(--black);
+}
+
+.subtitle {
+  max-width: 44ch;
+  margin: 28px 0 0;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 500;
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 36px;
+}
+
+.note {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-on-cream-muted);
+}
+
+/* ── Fan of samples ── */
+.fan {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 1.3;
+  margin-inline: auto;
+}
+
+.card {
+  --tilt: 0deg;
+  position: absolute;
+  width: 54%;
+  border: var(--outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hard);
+  overflow: hidden;
+  background: var(--cream-dark);
+  rotate: var(--tilt);
+  transition: rotate 0.3s ease, translate 0.3s ease;
+}
+
+.card:nth-child(1) {
+  --tilt: -9deg;
+  left: 0;
+  top: 12%;
+}
+
+.card:nth-child(2) {
+  --tilt: 2deg;
+  left: 23%;
+  top: 0;
+  z-index: 2;
+}
+
+.card:nth-child(3) {
+  --tilt: 10deg;
+  right: 0;
+  top: 15%;
+}
+
+.sampleCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sticker {
+  position: absolute;
+  z-index: 3;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  border: var(--outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.stickerSize {
+  left: 4%;
+  bottom: 0;
+  background: var(--sun);
+  rotate: -6deg;
+}
+
+.stickerCount {
+  right: 2%;
+  top: 2%;
+  background: #fff;
+  rotate: 8deg;
+}
+
+/* ── Step strip ── */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--black);
+  color: var(--cream);
+  border-top: 6px solid;
+  border-image: linear-gradient(90deg, #ea4335 0 25%, #f9ab00 25% 50%, #34a853 50% 75%, #4285f4 75% 100%) 1;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.3rem var(--gutter);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  border-left: 2px solid rgba(255, 255, 255, 0.16);
+}
+
+.step:first-child {
+  border-left: 0;
+}
+
+.stepNum {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--sun);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Motion ── */
+@media (prefers-reduced-motion: no-preference) {
+  .fan:hover .card:nth-child(1) {
+    rotate: -13deg;
+    translate: -4% 2%;
+  }
+
+  .fan:hover .card:nth-child(2) {
+    rotate: 0deg;
+    translate: 0 -3%;
+  }
+
+  .fan:hover .card:nth-child(3) {
+    rotate: 14deg;
+    translate: 4% 2%;
+  }
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .title {
+    max-width: none;
+  }
+
+  .fan {
+    max-width: 520px;
+    margin-top: 0.5rem;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .step:nth-child(3) {
+    border-left: 0;
+  }
+
+  .step:nth-child(n + 3) {
+    border-top: 2px solid rgba(255, 255, 255, 0.16);
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-hard-sm);
+  }
+
+  .sticker {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .step {
+    padding: 1rem 1.1rem;
+    font-size: 0.95rem;
+  }
+}

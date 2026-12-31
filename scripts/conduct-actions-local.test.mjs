@@ -13,7 +13,6 @@ const refreshed = [];
 globalThis[Symbol.for("conduct action local test")] = {
   requireAdmin: async () => access,
   contentStore: () => db,
-  PORTRAITS: "team-portraits",
   revalidatePath: (path) => refreshed.push(path),
 };
 
@@ -21,7 +20,7 @@ globalThis[Symbol.for("conduct action local test")] = {
 const hook = registerHooks({ resolve(specifier, context, next) {
   const bindings = {
     "../lib/admin-session": "requireAdmin",
-    "../lib/content-store": "contentStore, PORTRAITS",
+    "../lib/content-store": "contentStore",
     "next/cache": "revalidatePath",
   }[specifier];
   if (bindings) return { url: `data:text/javascript,export const { ${bindings} } = globalThis[Symbol.for("conduct action local test")]`, shortCircuit: true };

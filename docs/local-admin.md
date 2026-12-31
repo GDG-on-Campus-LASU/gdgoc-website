@@ -19,13 +19,22 @@ Configure the Next.js server using `.env.local` or your private environment:
 | `SITE_ORIGIN` | Trusted site origin, `http://localhost:3000` for local development |
 | `ADMIN_GOOGLE_EMAILS` | Comma-separated list of approved Google account emails; blank denies all |
 | `GOOGLE_DRIVE_API_KEY` | Optional. Server-only Google API key, restricted to the Google Drive API, for importing gallery photos from link-shared folders |
+| `NEXT_PUBLIC_API_BASE_URL` | Chapter API origin, `https://gdgoc-lasu-backend.vercel.app`. Supplies team, events and blog. Read at build time |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google web client ID for blog authors. Must match the one the API verifies. Read at build time |
+| `GOOGLE_SHEETS_WEB_APP_URL` | Server-only. Google Apps Script URL that receives bootcamp registrations |
+| `SITE_REVALIDATE_SECRET` | Server-only. Shared with the API, which calls `/api/revalidate` after an admin change. Without it, changes appear within about five minutes |
+
+## Chapter API
+
+The gallery, code of conduct and `/admin` use Supabase. Team, events and blog come from the chapter API and are managed in its [separate admin app](https://gdgoc-lasu-admin.vercel.app). If the API can't be read, `/teams` shows the built-in rosters, and events and blog show a retry message.
+
+Before deploying to a new address, add its origin to the API's `CORS_ORIGINS` and to the Google client's authorized JavaScript origins. Team profiles and blog posts are sent from the browser, so they fail without this.
 
 ## Exercise Google sign-in locally
 
 1. Use a dedicated development OAuth client in Google Cloud. Register `http://127.0.0.1:54321/auth/v1/callback` as its authorized redirect URI. If your admins use accounts outside the Google Workspace organization, set Audience to External and add test users while the app is in Testing.
 2. Supply `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` and `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` privately to the Supabase CLI. Set `auth.external.google.enabled` to `true` in your local copy of `supabase/config.toml`, then restart local Supabase. Do not commit your local enablement or credentials.
 3. Open `/admin` on the configured site origin. Test sign-in with an approved and an unapproved development account. To check revocation, update the private allowlist, restart Next.js, and attempt a write with the original session. Never use production credentials for this test.
-4. Open `/blog/submit` and sign in with a verified Google development account that is not on the admin allowlist. The local config allows `http://localhost:3000/auth/blog-callback`. On approved staging, add the exact `SITE_ORIGIN` plus `/auth/blog-callback` to Supabase Auth's redirect allowlist, keeping the existing admin callback. This is a Supabase redirect URL, not an additional Google Cloud callback.
 
 ## Check content permissions
 
@@ -38,10 +47,10 @@ docker exec -i supabase_db_gdgoc-site-revamp \
 
 The test rolls back its temporary fixture. Do not share API keys or logs containing sign-in URLs.
 
-With the Next.js dev server running, run the local integration suite:
+Run the unit tests, which need no local services:
 
 ```sh
-node --env-file=.env.local --test scripts/content-local.test.mjs
+node --test scripts/{admin-access,chapter-content,content-input,gallery-input,gallery-motion}.test.mjs
 ```
 
-The test refuses non-loopback URLs and cleans up its own temporary entries. To check admin writes in the browser, sign in at `/admin`, add one sample member, event and article, open the corresponding public pages, and delete the samples through the dashboard. Use a separate approved development account if you need to test allowlist removal.
+The `scripts/*-local.test.mjs` suites need local Supabase and refuse non-loopback URLs. The `team_members`, `events` and `articles` tables remain in the migrations but the site no longer reads them.

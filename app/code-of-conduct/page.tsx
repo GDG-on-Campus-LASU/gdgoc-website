@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 import { Mark, Masthead } from "../Masthead";
+import { SiteFooter } from "../SiteFooter";
 import { Arches, Sticker } from "../Sticker";
 import { conductSections, type ConductBlock } from "../lib/content-input";
 import { readCodeOfConduct } from "../lib/content-store";
@@ -73,5 +74,6 @@ export default function CodeOfConductPage() {
     <main id="main" className={styles.page}>
       <Suspense fallback={<Layout><p role="status">Loading code of conduct…</p></Layout>}><Conduct /></Suspense>
     </main>
+    <SiteFooter />
   </>;
 }

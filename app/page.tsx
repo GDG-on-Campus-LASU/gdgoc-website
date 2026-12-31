@@ -7,11 +7,14 @@ import { chapter, Mark, Masthead } from "./Masthead";
 import { Arches, Sticker } from "./Sticker";
 import { TopicRail } from "./TopicRail";
 import { conductSections } from "./lib/content-input";
-import { readCodeOfConduct, readEventSchedule } from "./lib/content-store";
+import { readEvents } from "./lib/chapter-api";
+import { eventGroups, lagosToday } from "./lib/chapter-content";
+import { readCodeOfConduct } from "./lib/content-store";
+import { FooterLinks } from "./SiteFooter";
 
 const calendar = `${chapter}#data-block-for-upcomingEvents-Z6QAvnSeCT`;
-const eventDay = new Intl.DateTimeFormat("en-NG", { day: "2-digit", timeZone: "Africa/Lagos" });
-const eventMonth = new Intl.DateTimeFormat("en-NG", { month: "short", timeZone: "Africa/Lagos" });
+const eventDay = new Intl.DateTimeFormat("en-NG", { day: "2-digit", timeZone: "UTC" });
+const eventMonth = new Intl.DateTimeFormat("en-NG", { month: "short", timeZone: "UTC" });
 
 const topics = [
   {
@@ -75,18 +78,19 @@ function Arrow({ long = false }: { long?: boolean }) {
 
 async function UpcomingPreview() {
   await connection();
-  const schedule = await readEventSchedule();
-  if (schedule === null) return <p className="intro" role="alert">Couldn’t load upcoming events. <Link className="underline" href="/events">Try the events page</Link>.</p>;
-  const { upcoming } = schedule;
-  if (!upcoming.length) return <p className="intro">No upcoming events are listed right now.</p>;
+  const events = await readEvents();
+  if (events === null) return <p className="intro" role="alert">Couldn’t load upcoming events. <Link className="underline" href="/events">Try the events page</Link>.</p>;
+  const { upcoming, open } = eventGroups(events, lagosToday());
+  const next = [...upcoming, ...open].slice(0, 3);
+  if (!next.length) return <p className="intro">No upcoming events are listed right now.</p>;
   const icons = ["star", "code", "orbit"] as const;
   return <ul className="event-list">
-    {upcoming.slice(0, 3).map((event, index) => {
-      const start = new Date(event.startsAt);
+    {next.map((event, index) => {
+      const start = event.startDate ? new Date(event.startDate) : null;
       return <li key={event.id}>
         <Link href={`/events#event-${event.id}`}>
           <div className="event-poster">
-            <time dateTime={event.startsAt}><strong>{eventDay.format(start)}</strong>{eventMonth.format(start)}</time>
+            {start ? <time dateTime={event.startDate}><strong>{eventDay.format(start)}</strong>{eventMonth.format(start)}</time> : <p className="event-open"><strong>Open</strong>now</p>}
             <Sticker type={icons[index]} />
             <span aria-hidden="true">GDGOC LASU</span>
           </div>
@@ -370,14 +374,7 @@ export default function Home() {
               View the calendar
             </a>
           </div>
-          <nav className="footer-bottom" aria-label="Footer navigation">
-            <a href="#home">Home</a>
-            <a href="#community">Community</a>
-            <Link href="/events">Events</Link>
-            <a href="#featured">Featured</a>
-            <Link href="/code-of-conduct">Code of conduct</Link>
-            <a href={chapter}>Join us</a>
-          </nav>
+          <FooterLinks />
           <div className="footer-word" aria-hidden="true">
             GDGOC LASU
           </div>

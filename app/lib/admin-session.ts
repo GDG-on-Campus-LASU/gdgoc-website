@@ -3,7 +3,7 @@ import "server-only";
 import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { adminApproval, verifiedGoogleEmail } from "./admin-approval";
+import { adminApproval } from "./admin-approval";
 
 const sessionCookie = "gdgoc-admin";
 
@@ -61,11 +61,6 @@ async function sessionUser(auth?: SessionAuth) {
 export async function requireAdmin(auth?: SessionAuth) {
   const user = await sessionUser(auth);
   return typeof user === "string" ? user : adminApproval(user, process.env.ADMIN_GOOGLE_EMAILS ?? "");
-}
-
-export async function requireContributor(auth?: SessionAuth) {
-  const user = await sessionUser(auth);
-  return typeof user === "string" ? user : verifiedGoogleEmail(user) ? "approved" : "forbidden";
 }
 
 export async function clearAdminSession(auth: NonNullable<Awaited<ReturnType<typeof adminAuth>>>) {

@@ -1,28 +1,20 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { listPendingSubmissions } from "../blog/submission-actions";
-import { SubmissionQueue } from "./SubmissionQueue";
 import { RetryButton } from "../RetryButton";
-import { listArticles, listEvents, listMembers, readCodeOfConduct } from "../lib/content-store";
+import { readCodeOfConduct } from "../lib/content-store";
 import { signOutAdmin } from "./auth-actions";
 import { listManagedAlbums } from "../lib/gallery-store";
-import { AlbumForm, BlogForm, ConductForm, DeleteContent, DriveImportForm, EventForm, GalleryPhotoForm, MemberForm } from "./AdminForms";
+import { AlbumForm, ConductForm, DeleteContent, DriveImportForm, GalleryPhotoForm } from "./AdminForms";
 
 const section = "grid scroll-mt-6 gap-6 rounded-2xl border-2 bg-white p-5 sm:p-8";
 const listItem = "grid gap-3 border-t border-neutral-300 py-4 first:border-t-0 first:pt-0";
-const lagosDate = new Intl.DateTimeFormat("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" });
+const chapterAdmin = "https://gdgoc-lasu-admin.vercel.app";
 
 function ListUnavailable() {
   return <p role="alert">Couldn’t load the list. <RetryButton />.</p>;
 }
 
-async function PendingSubmissions() {
-  const entries = await listPendingSubmissions();
-  return entries ? <SubmissionQueue entries={entries} /> : <ListUnavailable />;
-}
-
 export async function AdminDashboard() {
-  const [members, events, articles, albums, conduct] = await Promise.all([listMembers(), listEvents(), listArticles(), listManagedAlbums(), readCodeOfConduct()]);
+  const [albums, conduct] = await Promise.all([listManagedAlbums(), readCodeOfConduct()]);
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -33,54 +25,12 @@ export async function AdminDashboard() {
         <form action={signOutAdmin}><button className="min-h-11 cursor-pointer rounded-full border-2 px-5 font-bold hover:bg-white" type="submit">Sign out</button></form>
       </header>
       <nav aria-label="Manage chapter content" className="flex flex-wrap gap-2">
-        {["Teams", "Events", "Blog", "Gallery", "Code of conduct"].map((name) => <a key={name} href={`#${name.toLowerCase().replaceAll(" ", "-")}`} className="rounded-full bg-white px-5 py-2.5 font-bold hover:underline">{name}</a>)}
+        {["Gallery", "Code of conduct"].map((name) => <a key={name} href={`#${name.toLowerCase().replaceAll(" ", "-")}`} className="rounded-full bg-white px-5 py-2.5 font-bold hover:underline">{name}</a>)}
       </nav>
-      <section id="teams" className={section} aria-labelledby="admin-teams">
-        <h2 id="admin-teams" className="text-3xl font-black">Teams</h2>
-        <MemberForm />
-        <div className="grid gap-3 border-t-2 border-neutral-300 pt-5">
-          <h3 className="text-xl font-extrabold">Roster entries</h3>
-          {members ? members.length ? <ul>{members.map((member) => (
-            <li key={member.id} className={listItem}>
-              <p className="break-words"><strong>{member.name}</strong>, {member.role}<span className="block text-sm text-neutral-700">{member.academicYearStart ? `${member.academicYearStart}/${member.academicYearStart + 1}` : "Current team"}</span></p>
-              <details className="rounded-lg border border-neutral-400 p-3">
-                <summary className="cursor-pointer font-bold">Edit member</summary>
-                <div className="mt-4"><MemberForm member={member} /></div>
-              </details>
-              <DeleteContent id={member.id} name={member.name} kind="member" />
-            </li>
-          ))}</ul> : <p>No members yet.</p> : <ListUnavailable />}
-        </div>
-      </section>
-      <section id="events" className={section} aria-labelledby="admin-events">
-        <h2 id="admin-events" className="text-3xl font-black">Events</h2>
-        <EventForm />
-        <div className="grid gap-3 border-t-2 border-neutral-300 pt-5">
-          <h3 className="text-xl font-extrabold">Published events</h3>
-          {events ? events.length ? <ul>{events.map((event) => (
-            <li key={event.id} className={listItem}>
-              <p className="break-words"><strong>{event.title}</strong><time className="block text-sm text-neutral-700" dateTime={event.startsAt}>{lagosDate.format(new Date(event.startsAt))} (Lagos)</time></p>
-              <DeleteContent id={event.id} name={event.title} kind="event" />
-            </li>
-          ))}</ul> : <p>No events yet.</p> : <ListUnavailable />}
-        </div>
-      </section>
-      <section id="blog" className={section} aria-labelledby="admin-blog">
-        <h2 id="admin-blog" className="text-3xl font-black">Blog</h2>
-        <div className="grid gap-3" aria-labelledby="pending-blog-submissions">
-          <h3 id="pending-blog-submissions" className="text-xl font-extrabold">Pending blog submissions</h3>
-          <Suspense fallback={<p role="status">Loading submissions…</p>}><PendingSubmissions /></Suspense>
-        </div>
-        <BlogForm />
-        <div className="grid gap-3 border-t-2 border-neutral-300 pt-5">
-          <h3 className="text-xl font-extrabold">Published articles</h3>
-          {articles ? articles.length ? <ul>{articles.map((article) => (
-            <li key={article.id} className={listItem}>
-              <p className="break-words"><strong>{article.title}</strong><span className="block text-sm text-neutral-700">By {article.authorName}</span></p>
-              <DeleteContent id={article.id} name={article.title} kind="article" />
-            </li>
-          ))}</ul> : <p>No articles yet.</p> : <ListUnavailable />}
-        </div>
+      <section className={section} aria-labelledby="admin-elsewhere">
+        <h2 id="admin-elsewhere" className="text-3xl font-black">Team, events and blog</h2>
+        <p>These are managed in the chapter’s separate admin app. Changes can take five minutes to appear here.</p>
+        <a className="w-fit font-semibold underline underline-offset-4" href={chapterAdmin}>Open the team, events and blog admin</a>
       </section>
       <section id="gallery" className={section} aria-labelledby="admin-gallery">
         <h2 id="admin-gallery" className="text-3xl font-black">Gallery</h2>

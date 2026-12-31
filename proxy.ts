@@ -1,23 +1,19 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createAdminAuth, isAdminCookie } from "./app/lib/admin-session";
 import { recordId } from "./app/lib/content-input";
-import { articleExists } from "./app/lib/content-store";
 import { galleryAlbumIsPublic } from "./app/lib/gallery-store";
 
 export async function proxy(request: NextRequest) {
   const [area, id] = request.nextUrl.pathname.slice(1).split("/");
-  const isSubmission = request.nextUrl.pathname === "/blog/submit";
-  if ((area === "blog" && !isSubmission) || area === "gallery") {
-    const exists = area === "blog" ? articleExists : galleryAlbumIsPublic;
+  if (area === "gallery") {
     // Once a page starts streaming, Next.js cannot turn its status from 200 into 404.
-    if (!recordId(id) || await exists(id) === false) {
+    if (!recordId(id) || await galleryAlbumIsPublic(id) === false) {
       return NextResponse.rewrite(new URL("/404", request.url), { status: 404, headers: { "Cache-Control": "no-store" } });
     }
     return NextResponse.next();
   }
 
   let response = NextResponse.next();
-  if (isSubmission) response.headers.set("Cache-Control", "private, no-store");
   if (!request.cookies.getAll().some(({ name }) => isAdminCookie(name))) return response;
 
   const auth = createAdminAuth({
@@ -38,4 +34,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/admin/:path*", "/blog/:id", "/gallery/:id"] };
+export const config = { matcher: ["/admin/:path*", "/gallery/:id"] };

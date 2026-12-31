@@ -16,9 +16,9 @@ Introduce Google Developer Groups on Campus LASU and make joining the community 
 
 ## Capabilities and Constraints
 
-The public site includes a landing page, a Teams directory, chapter events, a student blog and a code of conduct. The homepage previews upcoming events only. The public events page also lists past events and links to organizer-provided registration destinations. The official GDG chapter page handles chapter membership.
+The public site includes a landing page, About, learning tracks, a Teams directory, chapter events with a calendar, a student blog, a photo gallery, bootcamp registration, a display-picture maker, contact details and a code of conduct. The homepage previews upcoming events, then programmes that are open any time. The events page also lists past events. The official GDG chapter page handles chapter membership.
 
-Approved chapter admins sign in with Google to maintain team rosters, publish or remove event listings, publish or remove full student articles, and update the code of conduct. The Teams directory opens with built-in current and past rosters, followed by members entered in `/admin`, with entered past teams grouped by academic year. Public pages do not require sign-in.
+Approved chapter admins sign in with Google at `/admin` to manage the gallery and code of conduct. Team, events and blog are managed in the separate chapter admin app and read from the chapter API. The Teams directory falls back to built-in rosters when that API is unavailable. Students sign in with Google to write articles, which a lead reviews. Reading any public page does not require sign-in.
 
 ## Brand Commitments
 
