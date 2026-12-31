@@ -20,6 +20,11 @@
 .pastPanel { background: var(--blue); }
 .panelHeading { margin-bottom: clamp(18px, 2.5vw, 34px); }
 .panelHeading h2 { margin: 0; font-size: clamp(27px, 4.25vw, 59px); line-height: 1; font-weight: 900; letter-spacing: -.04em; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: clamp(18px, 2.5vw, 34px); }
+.filters button { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 99px; background: white; font-size: 16px; font-weight: 800; cursor: pointer; }
+.filters button:hover { background: var(--sun); }
+.filters button[aria-pressed="true"] { background: var(--ink); color: white; }
+.filters span { font-size: 14px; font-variant-numeric: tabular-nums; opacity: .72; }
 .roster { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 2vw, 30px) clamp(12px, 1.15vw, 20px); padding: 0; margin: 0; list-style: none; }
 .card { --tilt: -3deg; --portrait-ground: var(--yellow); display: flex; min-width: 0; flex-direction: column; gap: 4px; color: var(--ink); }
 .card:nth-child(even) { --tilt: 2.5deg; }
@@ -53,6 +58,7 @@
   .card:nth-child(3) { animation-delay: 90ms; }
   .card:nth-child(4) { animation-delay: 135ms; }
   .card:nth-child(5) { animation-delay: 180ms; }
+  .filters button { transition: background-color 150ms ease, color 150ms ease; }
   .socials a { transition: background-color 150ms ease, border-color 150ms ease; }
   .socials a:active svg { scale: .85; }
   .socials svg { transition: scale 120ms ease-out; }
@@ -101,6 +107,8 @@
 }
 
 @media (max-width: 540px) {
+  /* One row to swipe, running to the panel's edges so a cut-off button shows there is more. */
+  .filters { flex-wrap: nowrap; margin-inline: calc(clamp(20px, 3vw, 42px) * -1); padding: 4px clamp(20px, 3vw, 42px); overflow-x: auto; scrollbar-width: none; }
   .roster { grid-template-columns: 1fr; }
 }
 

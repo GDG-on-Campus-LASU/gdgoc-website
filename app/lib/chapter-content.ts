@@ -19,6 +19,16 @@ export function roleLabel({ role, category }: Pick<TeamMember, "role" | "categor
   return role.trim();
 }
 
+/** The built-in rosters only have roles, such as "Design Team Lead". Roles that name no team belong to the leads. */
+export function teamOfRole(role: string) {
+  return Object.keys(teamNames).find((id) => role.startsWith(teamLabel(id)!)) ?? "leads";
+}
+
+/** A team's name for a filter button, or undefined for a category this site doesn't know. */
+export function teamLabel(category: string) {
+  return category === "leads" ? "Leads" : teamNames[category]?.replace(/ Team$/, "");
+}
+
 /** Same person, whichever order their names were typed in. */
 export function nameKey(name: string) {
   return name.toLowerCase().replace(/-/g, " ").replace(/[^a-z ]/g, "").split(/\s+/).filter(Boolean).sort().join(" ");
