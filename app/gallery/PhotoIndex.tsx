@@ -11,19 +11,9 @@ import styles from "./gallery.module.css";
 
 const previewCount = 12;
 const pageSize = 60;
-const cards = ["var(--google-blue)", "var(--google-red)", "var(--google-yellow)", "var(--google-green)"];
-// Set after the first view in this browser tab, so coming back to the gallery deals different photos.
+// Set after the first view in this browser tab, so coming back to the gallery shows different photos.
 let viewed = false;
 
-/** Where a photo is thrown from. Uneven steps make neighbours differ, and whole numbers match between server and browser. */
-function thrown(index: number) {
-  return {
-    "--card": cards[(index + Math.floor(index / 8)) % 4],
-    "--throw-x": `${(index * 73) % 241 - 120}px`,
-    "--throw-turn": `${(index * 47) % 61 - 30}deg`,
-    "--throw-delay": `${Math.min(index % pageSize, 40) * 28}ms`,
-  } as CSSProperties;
-}
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = "cubic-bezier(.16, 1, .3, 1)";
 const number = (value: number, count: number) => String(value).padStart(Math.max(2, String(count).length), "0");
@@ -109,17 +99,16 @@ export function PhotoIndex({ albums, seed: firstSeed = 0 }: { albums: Album[]; s
     viewed = true;
   }, []);
 
-  // Photos further down land as they are scrolled to. The first screen is animated in CSS, so it needs no script.
+  // Photos further down fade in as they are scrolled to. The first screen is animated in CSS, so it needs no script.
   useEffect(() => {
     if (reduceMotion() || !grid.current) return;
     const observer = new IntersectionObserver((entries) => {
       const arriving = entries.filter(({ isIntersecting }) => isIntersecting);
       arriving.forEach(({ target }, order) => {
         observer.unobserve(target);
-        target.firstElementChild?.animate([
-          { transform: `translateY(90px) rotate(${order % 2 ? 7 : -7}deg) scale(.86)`, opacity: 0 },
-          { transform: "none", opacity: 1 },
-        ], { duration: 650, delay: order * 55, easing: ease, fill: "backwards" });
+        const timing = { duration: 900, delay: order * 45, easing: ease, fill: "backwards" } as const;
+        target.firstElementChild?.animate([{ opacity: 0 }, { opacity: 1 }], timing);
+        target.querySelector("img")?.animate([{ transform: "scale(1.14)" }, { transform: "none" }], timing);
       });
     });
     for (const tile of Array.from(grid.current.children)) {
@@ -234,7 +223,7 @@ export function PhotoIndex({ albums, seed: firstSeed = 0 }: { albums: Album[]; s
     <span className={styles.cursor} data-gallery-cursor aria-hidden="true" />
     <div className={styles.sheet}>
       <ul key={`${filter}-${seed}`} ref={grid} className={styles.contact} aria-label="Gallery photos" onPointerMove={spotlight} onPointerLeave={resetGrid}>
-        {tiles.map(({ entry, position, image }, index) => <li key={image.id} style={thrown(index)} data-muted={preview !== null && preview !== entry.id ? "" : undefined}>
+        {tiles.map(({ entry, position, image }, index) => <li key={image.id} style={{ "--order": Math.min(index % pageSize, 40) } as CSSProperties} data-muted={preview !== null && preview !== entry.id ? "" : undefined}>
           <a href={fullSizeUrl(image.id)} data-photo={image.id} data-cursor="VIEW" className={styles.thumbnail} onClick={(event) => open(event, entry.id, position)}>
             <span className={styles.tile}><GalleryImage id={image.id} alt={image.alt_text} thumbnail /></span>
           </a>

@@ -31,7 +31,7 @@
 .brand svg { width: 22px; height: 15px; }
 
 .canvas, .index { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.sheet { overflow: clip; display: grid; align-items: center; flex: 1; padding: clamp(20px, 5vh, 52px) var(--inset); }
+.sheet { display: grid; align-items: center; flex: 1; padding: clamp(20px, 5vh, 52px) var(--inset); }
 .contact {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
@@ -42,7 +42,7 @@
 }
 .contact > li { min-width: 0; position: relative; }
 .contact > li:has(:focus-visible) { z-index: 200 !important; }
-.thumbnail { position: relative; display: block; aspect-ratio: 4 / 5; cursor: pointer; }
+.thumbnail { display: block; aspect-ratio: 4 / 5; cursor: pointer; }
 .tile {
   display: grid;
   place-items: center;
@@ -161,18 +161,9 @@
   .contact > [data-muted]:not(:focus-within) { opacity: .28; }
   .tile { transform: var(--tile-transform, none); transition: transform 450ms var(--ease); }
   .contact:hover .tile { transition-duration: 330ms; }
-  /* Each photo is thrown onto the sheet as a coloured card, which then slides away to show the picture. */
-  .thumbnail { animation: throw 720ms cubic-bezier(.2, .9, .25, 1.12) var(--throw-delay, 0ms) backwards; }
-  .thumbnail::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--card, var(--muted));
-    pointer-events: none;
-    transform: scaleY(0);
-    transform-origin: top;
-    animation: uncover 560ms cubic-bezier(.7, 0, .2, 1) calc(var(--throw-delay, 0ms) + 430ms) backwards;
-  }
+  /* Photos fade in one after another where they belong, each easing back from slightly too close. */
+  .thumbnail { animation: appear 900ms var(--ease) calc(var(--order, 0) * 32ms) backwards; }
+  .tile img { animation: settle 1200ms var(--ease) calc(var(--order, 0) * 32ms) backwards; }
   .category > span { transition: opacity 160ms ease-out; }
   .viewer[open]::backdrop { animation: darken 300ms ease-out both; }
   .viewer[open] :is(.viewerBar, .viewerFooter) { animation: chrome-in 300ms ease-out; transition: opacity 450ms var(--ease); }
@@ -217,11 +208,8 @@
   .index:has(> .cursor[data-visible]) [data-cursor], .viewer:has(.cursor[data-visible]) [data-cursor], .viewer:has(.cursor[data-visible]) .ruler { cursor: none; }
 }
 
-@keyframes throw {
-  from { opacity: 0; transform: translate(var(--throw-x), 46vh) rotate(var(--throw-turn)) scale(.7); }
-  35% { opacity: 1; }
-}
-@keyframes uncover { from { transform: scaleY(1); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes settle { from { transform: scale(1.14); } }
 @keyframes darken { from { opacity: 0; } to { opacity: 1; } }
 @keyframes chrome-in { from { opacity: 0; } }
 @keyframes fade-away { from { opacity: 1; } to { opacity: 0; } }
