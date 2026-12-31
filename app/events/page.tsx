@@ -23,7 +23,7 @@ function EventCard({ event }: { event: GdgEvent }) {
   const details = [["Time", event.time], ["Duration", event.duration], ["Format", event.format], ["Venue", event.venue], ["Seats", event.seats]]
     .filter(([, value]) => value);
   return (
-    <li id={`event-${event.id}`} className="grid scroll-mt-5 content-start overflow-hidden rounded-2xl border-2 bg-white">
+    <li id={`event-${event.id}`} className="rise grid scroll-mt-5 content-start overflow-hidden rounded-2xl border-2 bg-white">
       <header className="grid gap-1 border-b-2 p-5 sm:px-7" style={{ background: `color-mix(in srgb, ${event.color} 28%, white)` } as CSSProperties}>
         <p className="font-bold">{event.label}</p>
         <p className="text-xl font-black">{event.date}</p>
@@ -45,7 +45,7 @@ function EventCard({ event }: { event: GdgEvent }) {
 function PastEventCard({ event }: { event: GdgEvent }) {
   const href = safeHref(event.cta?.href);
   return (
-    <li id={`event-${event.id}`} className="grid scroll-mt-5 content-start gap-2 rounded-2xl border-2 bg-white p-5">
+    <li id={`event-${event.id}`} className="rise grid scroll-mt-5 content-start gap-2 rounded-2xl border-2 bg-white p-5">
       <p className="flex items-baseline gap-2 text-sm font-bold"><span className="size-3 shrink-0 rounded-full border-2" style={{ background: event.color }} aria-hidden="true" />{event.label} · {event.date}</p>
       <h3 className="text-xl leading-tight font-black [overflow-wrap:anywhere]">{event.title}</h3>
       <p className="[overflow-wrap:anywhere]">{event.summary}</p>
@@ -90,7 +90,7 @@ export default function EventsPage() {
     <main id="main">
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 px-[var(--gutter)] pt-15 pb-20">
         <header className="grid gap-3">
-          <h1 className="text-5xl leading-none font-black tracking-tight sm:text-7xl">Chapter events</h1>
+          <h1 className="title-in text-5xl leading-none font-black tracking-tight sm:text-7xl">Chapter events</h1>
           <p className="max-w-xl text-lg">Find the next GDGOC LASU meetup, workshop or build day.</p>
           <a className="w-fit font-bold underline! underline-offset-4" href={`${chapter}#data-block-for-upcomingEvents-Z6QAvnSeCT`}>Official GDG calendar</a>
         </header>
@@ -98,7 +98,7 @@ export default function EventsPage() {
         <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby="formats">
           <h2 id="formats" className={heading}>The kinds of events we run</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {eventFormats.map(({ id, title, description, color }) => <li key={id} className="grid content-start gap-2 rounded-2xl border-2 p-5" style={{ background: `color-mix(in srgb, ${color} 24%, white)` }}>
+            {eventFormats.map(({ id, title, description, color }) => <li key={id} className="rise grid content-start gap-2 rounded-2xl border-2 p-5" style={{ background: `color-mix(in srgb, ${color} 24%, white)` }}>
               <h3 className="text-xl leading-tight font-black">{title}</h3><p>{description}</p>
             </li>)}
           </ul>

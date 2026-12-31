@@ -32,7 +32,7 @@ function Blocks({ blocks }: { blocks: ConductBlock[] }) {
 function Layout({ intro, children }: { intro?: ReactNode; children: ReactNode }) {
   return <>
     <header className={styles.hero}>
-      <div className={styles.shell}><h1 className={styles.title}>Code of conduct</h1>{intro}</div>
+      <div className={styles.shell}><h1 className={`title-in ${styles.title}`}>Code of conduct</h1>{intro}</div>
       <Mark className={styles.mark} />
       <span className={`${styles.badge} ${styles.star}`}><Sticker type="star" /></span>
       <span className={`${styles.badge} ${styles.people}`}><Sticker type="people" /></span>
@@ -59,7 +59,7 @@ async function Conduct() {
   const opening = <div className={sections.length ? styles.intro : styles.plain}><Blocks blocks={intro} /></div>;
   return <Layout intro={sections.length > 0 && intro.length > 0 && opening}>
     {!sections.length && opening}
-    {sections.map(({ heading, blocks }, index) => <section key={index} className={styles.rule}>
+    {sections.map(({ heading, blocks }, index) => <section key={index} className={`rise ${styles.rule}`}>
       {index % 2 === 1 && <span className={`${styles.badge} ${styles.seam}`}><Sticker type={seamIcons[(index >> 1) % seamIcons.length]} /></span>}
       <h2>{heading}</h2>
       <div className={styles.text}><Blocks blocks={blocks} /></div>

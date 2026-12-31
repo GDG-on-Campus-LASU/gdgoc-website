@@ -28,7 +28,7 @@ export function Sticker({
     design: "M8 9h48v46H8Zm0 13h48M20 36h24m-24 9h13",
   };
   return (
-    <svg className="sticker" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <svg className={`sticker sticker-${type}`} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <path
         d={paths[type]}
         stroke="currentColor"

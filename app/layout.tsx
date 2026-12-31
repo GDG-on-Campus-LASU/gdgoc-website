@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./chapter-pages.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: "GDGOC LASU",

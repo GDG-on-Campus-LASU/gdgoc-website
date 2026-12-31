@@ -36,7 +36,7 @@ async function ArticleIndex() {
   const [latest, ...earlier] = articles;
   if (!latest) return <p className={styles.note}>No student articles have been published yet.</p>;
   return <>
-    <Link href={`/blog/${latest.slug}`} prefetch={false} className={styles.feature}>
+    <Link href={`/blog/${latest.slug}`} prefetch={false} className={`rise ${styles.feature}`}>
       <p className="font-bold">Latest article</p>
       <h2>{latest.title}</h2>
       <p className={styles.lede}>{latest.excerpt}</p>
@@ -45,7 +45,7 @@ async function ArticleIndex() {
     </Link>
     {earlier.length > 0 && <section className={styles.earlier} aria-labelledby="earlier-articles">
       <h2 id="earlier-articles" className="mb-4 text-2xl font-black">Earlier articles</h2>
-      <ul>{earlier.map((article) => <li key={article.slug}>
+      <ul>{earlier.map((article) => <li className="rise" key={article.slug}>
         <Link href={`/blog/${article.slug}`} prefetch={false} className={styles.row}>
           <div className="min-w-0">
             <h3>{article.title}</h3>
@@ -65,7 +65,7 @@ export default function BlogPage() {
       <div className={styles.shell}>
         <header className={styles.mast}>
           <div className={styles.heading}>
-            <h1 className={styles.title}>Student blog</h1>
+            <h1 className={`title-in ${styles.title}`}>Student blog</h1>
             <p className={styles.lede}>Articles written by students in the GDGOC LASU community.</p>
           </div>
           <div className="flex flex-wrap items-center gap-5">

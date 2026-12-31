@@ -1,0 +1,171 @@
+/* Motion for the shared chapter pages. Everything plays on load, on scroll or on hover, so nothing keeps moving while
+   someone reads. Individual translate/rotate/scale properties leave each element's own resting transform alone, and
+   "backwards" hands back to it (and to hover) once an entrance is over. Without support or with reduced motion,
+   everything simply stays in place. */
+.campus-copy { display: none; }
+.campus-item { display: flex; align-items: center; gap: 14px; flex: none; }
+.footer-word i { display: inline-block; font-style: normal; white-space: pre; }
+.sticker { --line: 60; }
+.sticker-code { --line: 52; }
+.sticker-orbit, .sticker-design { --line: 190; }
+.sticker-people, .sticker-phone, .sticker-cloud { --line: 160; }
+.long-arrow { --line: 130; }
+.arches { --line: 240; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* ---------- On load ---------- */
+  .title-in { animation: wipe-in 850ms cubic-bezier(.7, 0, .15, 1) backwards; }
+  .hero h1 { animation: wipe-in 900ms 260ms cubic-bezier(.7, 0, .15, 1) backwards; }
+  .hero-copy > p { animation: lift-in 700ms 620ms cubic-bezier(.16, 1, .3, 1) backwards; }
+  .hero-actions { animation: lift-in 700ms 740ms cubic-bezier(.16, 1, .3, 1) backwards; }
+
+  /* The four bars of the chapter mark fly in and lock together. */
+  .hero-mark { overflow: visible; }
+  .hero-mark path { animation: lock-in 800ms cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .hero-mark path:nth-child(1) { --from: -70px -46px; }
+  .hero-mark path:nth-child(2) { --from: -70px 46px; animation-delay: 80ms; }
+  .hero-mark path:nth-child(3) { --from: 70px 46px; animation-delay: 160ms; }
+  .hero-mark path:nth-child(4) { --from: 70px -46px; animation-delay: 240ms; }
+
+  .greeting i { display: inline-block; transform-origin: 50% 100%; animation: hop-in 620ms calc(180ms + var(--letter, 0) * 75ms) cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  .greeting i:nth-child(2) { --letter: 1; }
+  .greeting i:nth-child(3) { --letter: 2; }
+  .greeting i:nth-child(4) { --letter: 3; }
+  .greeting i:nth-child(5) { --letter: 4; }
+  .greeting:hover i { animation: wave 560ms calc(var(--letter, 0) * 60ms) ease-in-out; }
+  .greeting .long-arrow path { animation: draw 800ms 620ms ease-in-out backwards; }
+  .hero-first .arches path { animation: draw 1100ms 700ms ease-in-out backwards; }
+  .dots i { animation: pop-in 480ms 900ms cubic-bezier(.3, 1.7, .5, 1) backwards; }
+  .dots i:nth-child(2) { animation-delay: 990ms; }
+  .dots i:nth-child(3) { animation-delay: 1080ms; }
+
+  /* Photos land one by one, then the little drawings in their corners appear. */
+  .plate { animation: land 900ms cubic-bezier(.2, 1.25, .4, 1) backwards; }
+  .plate-a { --from: -50px -90px; --turn: -14deg; animation-delay: 200ms; }
+  .plate-b { --from: 90px -40px; --turn: 16deg; animation-delay: 340ms; }
+  .plate-c { --from: -30px 90px; --turn: 10deg; animation-delay: 480ms; }
+  .plate-corner > * { animation: pop-in 520ms 1000ms cubic-bezier(.3, 1.7, .5, 1) backwards; }
+
+  /* ---------- On hover and press ---------- */
+  .brand svg { overflow: visible; }
+  .brand path { transition: translate 260ms cubic-bezier(.3, 1.6, .5, 1); }
+  .button, .btn-primary, .btn-outline, .btn-primary-cream { transition: transform 200ms ease, scale 160ms ease, background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+  :is(.button, .btn-primary, .btn-outline, .btn-primary-cream, .nav-join, .rail-arrows button):active { scale: .95; }
+  .nav-join, .rail-arrows button { transition: scale 160ms ease, translate 200ms ease; }
+  .arrow, :is(.btn-primary, .btn-outline, .btn-primary-cream) svg { transition: translate 220ms cubic-bezier(.3, 1.6, .5, 1); }
+  .activity-grid article, .event-list a, .topic-card, .conduct-slips li, .plate, .rise { transition: translate 260ms cubic-bezier(.2, 1.4, .4, 1), rotate 260ms cubic-bezier(.2, 1.4, .4, 1), scale 260ms cubic-bezier(.2, 1.4, .4, 1); }
+  .activity-corner svg, .topic-art svg { transition: rotate 380ms cubic-bezier(.3, 1.7, .5, 1), scale 380ms cubic-bezier(.3, 1.7, .5, 1); }
+  .footer-word i { transition: translate 320ms cubic-bezier(.3, 1.7, .5, 1), color 160ms ease; }
+  @media (hover: hover) {
+    .brand:hover path:nth-child(-n + 2) { translate: -7px 0; }
+    .brand:hover path:nth-child(n + 3) { translate: 7px 0; }
+    :is(.button, a):hover > .arrow, .event-list a:hover .arrow { translate: 5px 0; }
+    :is(.btn-primary, .btn-outline, .btn-primary-cream):hover svg { translate: 4px 0; }
+    .activity-grid article:hover { translate: 0 -8px; rotate: -1deg; }
+    .activity-grid article:nth-child(even):hover { rotate: 1deg; }
+    :is(.activity-grid article, .topic-card):hover svg { rotate: -14deg; scale: 1.12; }
+    .topic-card:hover { translate: 0 -5px; rotate: -1.5deg; }
+    .event-list a:hover, .rise:hover { translate: 0 -6px; }
+    .conduct-slips li:hover { scale: 1.03; rotate: 1deg; }
+    .plate:hover { scale: 1.05; rotate: -3deg; z-index: 1; }
+    .footer-word i:hover { translate: 0 -.07em; color: var(--lit); }
+  }
+  .footer-word { padding-top: .1em; margin-top: -.1em; }
+  .footer-word i { --lit: #4285f4; }
+  .footer-word i:nth-child(4n + 2) { --lit: #ea4335; }
+  .footer-word i:nth-child(4n + 3) { --lit: #f9ab00; }
+  .footer-word i:nth-child(4n) { --lit: #34a853; }
+
+  .mobile-menu[open] .mobile-links { transform-origin: calc(100% - 22px) 0; animation: menu-open 260ms cubic-bezier(.2, 1.3, .4, 1); }
+  .mobile-menu[open] .mobile-links a { animation: lift-in 320ms calc(30ms + var(--order, 0) * 28ms) cubic-bezier(.16, 1, .3, 1) backwards; }
+  .mobile-links a:nth-child(2) { --order: 1; }
+  .mobile-links a:nth-child(3) { --order: 2; }
+  .mobile-links a:nth-child(4) { --order: 3; }
+  .mobile-links a:nth-child(5) { --order: 4; }
+  .mobile-links a:nth-child(6) { --order: 5; }
+  .mobile-links a:nth-child(7) { --order: 6; }
+  .mobile-links a:nth-child(8) { --order: 7; }
+
+  /* The homepage footer is uncovered by the page above it, so its letters wait for the same signal as the stickers. */
+  .footer-art[data-dropped="true"] ~ .footer-word i { animation: letter-up 700ms calc(350ms + var(--i) * 55ms) cubic-bezier(.2, 1.3, .4, 1) backwards; }
+
+  /* ---------- On scroll ---------- */
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    /* A thin line in Google's colours shows how far down the page you are. */
+    body:has(.masthead)::before {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 4;
+      height: 5px;
+      background: linear-gradient(90deg, #4285f4 25%, #ea4335 0 50%, #f9ab00 0 75%, #34a853 0);
+      transform-origin: left;
+      pointer-events: none;
+      animation: fill linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* The hero comes apart gently: each photo drifts at its own speed and the campus drawing trails behind. */
+    .plate { animation: land 900ms cubic-bezier(.2, 1.25, .4, 1) backwards, drift linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 800px; }
+    .plate-a { --drift: -34px; animation-delay: 200ms, 0s; }
+    .plate-b { --drift: 60px; animation-delay: 340ms, 0s; }
+    .plate-c { --drift: 14px; animation-delay: 480ms, 0s; }
+    .hero::before { animation: backdrop linear both; animation-timeline: scroll(root); animation-range: 0 900px; }
+
+    /* The strip slides past as the page moves. */
+    .campus-strip { justify-content: flex-start; overflow: clip; padding-inline: 0; view-timeline: --strip; }
+    .campus-track { display: flex; gap: 56px; width: max-content; animation: slide linear both; animation-timeline: --strip; }
+    .campus-copy { display: flex; }
+
+    .section:not(.footer) h2 { animation: wipe-up linear backwards; animation-timeline: view(); animation-range: entry 10% cover 32%; }
+    :is(.section-heading, .community-lead) > .sticker { animation: turn linear both; animation-timeline: view(); }
+
+    .activity-grid article, .event-list li, .rise { animation: rise linear backwards; animation-timeline: view(); animation-range: entry calc(var(--step, 0) * 14%) entry calc(65% + var(--step, 0) * 14%); }
+    :is(.activity-grid article, .event-list li):nth-child(2) { --step: 1; }
+    :is(.activity-grid article, .event-list li):nth-child(3) { --step: 2; }
+    .activity-grid article:nth-child(4) { --step: 3; }
+    .activity-grid article { view-timeline: --card; }
+    .activity-corner path { animation: draw linear backwards; animation-timeline: --card; animation-range: entry 70% cover 48%; }
+
+    /* Topic cards drop onto the line one after another. The rail scrolls sideways, so its frame keeps the vertical timing. */
+    .topic-rail-frame { view-timeline: --rail; }
+    .topic-card { animation: swing linear both, clip-on linear backwards; animation-timeline: view(inline), --rail; animation-range: normal, entry calc(var(--step, 0) * 10%) entry calc(60% + var(--step, 0) * 10%); }
+    .topic-card:nth-child(2) { --step: 1; }
+    .topic-card:nth-child(3) { --step: 2; }
+    .topic-card:nth-child(n + 4) { --step: 3; }
+
+    .calendar-action .long-arrow { view-timeline: --arrow; }
+    .calendar-action .long-arrow path { animation: draw linear backwards; animation-timeline: --arrow; animation-range: entry 50% cover 45%; }
+
+    .conduct { overflow-x: clip; }
+    .conduct-slips li { --from: 60% 0; animation: slip-in linear backwards; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .conduct-slips li:nth-child(even) { --from: 30% 0; }
+
+    .feature-plate { animation: dangle linear both; animation-timeline: view(); }
+    .feature-plate .sticker { animation: turn linear both; animation-timeline: view(); }
+
+    .site-footer { view-timeline: --foot; }
+    .site-footer .footer-word i { animation: letter-up linear backwards; animation-timeline: --foot; animation-range: entry calc(14% + var(--i) * 4%) entry calc(58% + var(--i) * 4%); }
+  }
+}
+
+@keyframes wipe-in { from { clip-path: inset(-10% 100% -20% -5%); translate: -14px 0; } to { clip-path: inset(-10% -8% -20% -5%); } }
+@keyframes wipe-up { from { opacity: 0; translate: 0 .55em; rotate: 1.5deg; } }
+@keyframes lift-in { from { opacity: 0; translate: 0 22px; } }
+@keyframes lock-in { from { opacity: 0; translate: var(--from); } }
+@keyframes hop-in { from { opacity: 0; translate: 0 .7em; rotate: 24deg; } }
+@keyframes wave { 40% { translate: 0 -.24em; rotate: -8deg; } 75% { translate: 0 .03em; } }
+@keyframes pop-in { from { scale: 0; rotate: -90deg; } }
+@keyframes land { from { opacity: 0; translate: var(--from); rotate: var(--turn); scale: .7; } }
+@keyframes draw { from { stroke-dasharray: var(--line); stroke-dashoffset: var(--line); } to { stroke-dasharray: var(--line); stroke-dashoffset: 0; } }
+@keyframes menu-open { from { opacity: 0; scale: .9; } }
+@keyframes letter-up { from { opacity: 0; translate: 0 90%; rotate: 12deg; } }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes drift { to { transform: translateY(var(--drift)); } }
+@keyframes backdrop { to { transform: translateY(70px); } }
+@keyframes slide { to { transform: translateX(-26%); } }
+@keyframes turn { from { rotate: -100deg; } to { rotate: 100deg; } }
+@keyframes rise { from { opacity: 0; translate: 0 64px; rotate: 2.5deg; } }
+@keyframes clip-on { from { opacity: 0; translate: 0 -80px; } }
+@keyframes slip-in { from { opacity: 0; translate: var(--from); } }
+@keyframes dangle { from { rotate: -9deg; } to { rotate: 11deg; } }

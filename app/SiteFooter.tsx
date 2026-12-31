@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { chapter } from "./Masthead";
 
 export function FooterLinks() {
@@ -30,11 +31,18 @@ export function FooterSites() {
   );
 }
 
+/** One element per letter, so they can arrive one at a time and react to the pointer. */
+export function FooterWord() {
+  return <div className="footer-word" aria-hidden="true">
+    {Array.from("GDGOC LASU", (letter, i) => <i key={i} style={{ "--i": i } as CSSProperties}>{letter}</i>)}
+  </div>;
+}
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <FooterLinks />
-      <div className="footer-word" aria-hidden="true">GDGOC LASU</div>
+      <FooterWord />
       <FooterSites />
       <p className="footer-caption">Google Developer Groups on Campus, Lagos State University</p>
     </footer>

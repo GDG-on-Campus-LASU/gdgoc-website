@@ -158,3 +158,8 @@
 .articleBody table { display: block; overflow-x: auto; border-collapse: collapse; }
 .articleBody :is(th, td) { padding: .5rem .8rem; border: 1px solid #a8a298; text-align: start; }
 .articleBody hr { border: 0; border-block-start: 2px solid var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrow { transition: translate 220ms cubic-bezier(.3, 1.6, .5, 1); }
+  :is(.feature, .row):hover .arrow { translate: 6px 0; }
+}
