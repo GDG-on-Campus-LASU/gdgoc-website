@@ -49,13 +49,13 @@ async function ArticleIndex() {
   if (!latest) return <p className={styles.note}>No student articles have been published yet.</p>;
   return <>
     <Link href={`/blog/${latest.slug}`} prefetch={false} className={`rise ${styles.feature}`}>
-      <span className={styles.featurePicture}><Suspense fallback={null}><ArticlePicture post={latest} own sizes="(max-width: 900px) 100vw, 480px" eager /></Suspense></span>
+      <span className={styles.featurePicture}><Suspense fallback={null}><ArticlePicture post={latest} own sizes="(max-width: 900px) 100vw, 530px" eager /></Suspense></span>
       <div className={styles.featureCopy}>
-      <p className="font-bold">Latest article</p>
-      <h2>{latest.title}</h2>
-      <p className={styles.lede}>{latest.excerpt}</p>
-      <ArticleMeta post={latest} />
-      <span className="mt-2 inline-flex items-center gap-2 font-bold">Read article <Arrow /></span>
+        <p className={styles.tag}>Latest article</p>
+        <h2>{latest.title}</h2>
+        <p className={styles.lede}>{latest.excerpt}</p>
+        <ArticleMeta post={latest} />
+        <span className={styles.read}>Read article <Arrow /></span>
       </div>
     </Link>
     {earlier.length > 0 && <section className={styles.earlier} aria-labelledby="earlier-articles">
@@ -67,7 +67,7 @@ async function ArticleIndex() {
             <h3>{article.title}</h3>
             <ArticleMeta post={article} />
           </div>
-          <Arrow />
+          <span className={styles.go}><Arrow /></span>
         </Link>
       </li>)}</ul>
     </section>}
