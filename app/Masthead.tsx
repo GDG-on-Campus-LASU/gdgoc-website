@@ -16,13 +16,14 @@ export function Mark({ className }: { className?: string }) {
   );
 }
 
-type PublicPage = "home" | "about" | "tracks" | "teams" | "events" | "blog" | "gallery";
+type PublicPage = "home" | "about" | "community" | "tracks" | "teams" | "events" | "blog" | "gallery";
 
 function NavigationLinks({ page }: { page?: PublicPage }) {
   return (
     <>
       <Link href={page === "home" ? "#home" : "/"} aria-current={page === "home" ? "page" : undefined}>Home</Link>
       <Link href="/about" aria-current={page === "about" ? "page" : undefined}>About</Link>
+      <Link href="/community" aria-current={page === "community" ? "page" : undefined}>Community</Link>
       <Link href="/tracks" aria-current={page === "tracks" ? "page" : undefined}>Tracks</Link>
       <Link href="/teams" aria-current={page === "teams" ? "page" : undefined}>Teams</Link>
       <Link href="/events" aria-current={page === "events" ? "page" : undefined}>Events</Link>

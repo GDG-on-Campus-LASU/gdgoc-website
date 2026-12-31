@@ -5,6 +5,7 @@ export function FooterLinks() {
   return (
     <nav className="footer-bottom" aria-label="Footer navigation">
       <Link href="/about">About</Link>
+      <Link href="/community">Community</Link>
       <Link href="/tracks">Tracks</Link>
       <Link href="/events">Events</Link>
       <Link href="/teams">Teams</Link>

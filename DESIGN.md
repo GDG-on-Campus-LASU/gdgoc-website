@@ -30,3 +30,7 @@ Reference: [GDG on Campus OAU](https://gdgoau.com/). Adapt the layout and motion
 ## Chapter pages
 
 About, Tracks, Contact, the DP maker, registration and the student editor share `app/chapter-pages.css`, which maps their tokens onto this palette. They use the same outlines, pill buttons, masthead and footer.
+
+## Community
+
+`/community` drops member name stickers from the top of the page onto a pile, a few at a time. Size and colour follow the number of events registered: white for 1, green for 2 to 4, pink for 5 to 9 and sun yellow for 10 or more. A name picked in the search drops in blue. The pile clears and starts again when it is full. Visitors can pause it, and those who prefer reduced motion get a still set of stickers instead. Say "registered", never "attended": the count doesn't show who came.

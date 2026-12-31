@@ -50,7 +50,17 @@ The test rolls back its temporary fixture. Do not share API keys or logs contain
 Run the unit tests, which need no local services:
 
 ```sh
-node --test scripts/{admin-access,chapter-content,special-days,content-input,gallery-input,gallery-motion}.test.mjs
+node --test scripts/{admin-access,chapter-content,special-days,import-members,content-input,gallery-input,gallery-motion}.test.mjs
 ```
 
 The `scripts/*-local.test.mjs` suites need local Supabase and refuse non-loopback URLs. The `team_members`, `events` and `articles` tables remain in the migrations but the site no longer reads them.
+
+## Community names
+
+`/community` reads `app/community/members.json`: a total, and a short name ("Ada L.") with an event count for each member who has registered for at least one event. To refresh it, download the member list from the GDG community platform and run:
+
+```bash
+node scripts/import-members.mjs ~/Downloads/members.csv ~/Documents/leave-out.txt
+```
+
+The second file is optional: one email per line for people who asked not to be shown. Keep it, because every import rebuilds the list from scratch. Keep both files outside this repository, since they hold personal details. Entries that don't look like a name are skipped, and so are accounts with more than 500 registrations.
