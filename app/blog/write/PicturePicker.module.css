@@ -1,0 +1,25 @@
+.picker { width: min(46rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 1.5rem); margin: auto; padding: 1.25rem 1.25rem 0; overflow: auto; border: var(--outline); border-radius: var(--radius-lg); background: var(--paper-warm); color: var(--ink); }
+.picker::backdrop { background: rgb(30 30 30 / .7); }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.head h2 { font-size: 1.6rem; font-weight: 850; }
+.close, .more { min-height: 44px; padding-inline: 1rem; border: var(--outline); border-radius: 99px; background: white; font-weight: 750; cursor: pointer; }
+.picker label, .or { display: block; margin-bottom: .35rem; font-weight: 750; }
+.picker :is(input, select) { width: 100%; min-height: 48px; padding: .5rem .8rem; border: var(--outline); border-radius: .7rem; background: white; font: inherit; }
+.hint { margin-top: .35rem; color: var(--text-on-cream-muted); font-size: .92rem; }
+.or { margin-top: 1.25rem; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: .5rem; margin-block: .75rem; }
+.photos button { display: block; overflow: hidden; width: 100%; aspect-ratio: 1; border: 2px solid transparent; border-radius: .7rem; background: var(--cream-dark); cursor: pointer; }
+.photos button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 4px var(--sun); }
+.photos img, .preview img { width: 100%; height: 100%; object-fit: cover; }
+.foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin: 1rem -1.25rem 0; padding: 1rem 1.25rem; border-top: var(--outline); background: var(--paper-warm); }
+.describe { flex: 1 1 14rem; }
+.preview { overflow: hidden; width: 74px; height: 74px; border: var(--outline); border-radius: .7rem; }
+.problem { flex-basis: 100%; color: #a50e0e; font-weight: 650; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .picker[open] { animation: arrive 320ms cubic-bezier(.2, 1.2, .3, 1); }
+  .photos button { transition: scale 200ms cubic-bezier(.3, 1.6, .5, 1); }
+  .photos button:hover { scale: 1.05; }
+  .preview { animation: arrive 320ms cubic-bezier(.2, 1.2, .3, 1); }
+}
+@keyframes arrive { from { opacity: 0; translate: 0 24px; scale: .94; } }

@@ -21,6 +21,12 @@ turndown.addRule('codeBlock', {
   },
 });
 
+// Pictures pasted along with text can hold the whole file. The chapter API would drop them, so they never count towards the limit.
+turndown.addRule('embeddedPicture', {
+  filter: (node) => node.nodeName === 'IMG' && !/^(https:|\/gallery\/photos\/)/i.test(node.getAttribute('src') ?? ''),
+  replacement: () => '',
+});
+
 export function htmlToMarkdown(html: string): string {
   return turndown
     .turndown(html)
