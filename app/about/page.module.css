@@ -429,3 +429,22 @@
     box-shadow: var(--shadow-hard-sm);
   }
 }
+
+/* Once a card has scrolled in, its number, icon or label pops into place. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.visible) :is(.objectiveNumber, .trackIcon) { animation: pop 650ms 300ms cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .trackChip, .campusPill { transition: translate 240ms cubic-bezier(.2, 1.5, .4, 1), rotate 240ms cubic-bezier(.2, 1.5, .4, 1); }
+  .trackChip:hover { translate: 0 -5px; rotate: -1deg; }
+  .trackIcon { transition: rotate 380ms cubic-bezier(.3, 1.7, .5, 1), scale 380ms cubic-bezier(.3, 1.7, .5, 1); }
+  .trackChip:hover .trackIcon { rotate: -14deg; scale: 1.12; }
+  :global(.visible) .campusPill { animation: pop 520ms 250ms cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  :global(.visible) .campusPill:nth-child(2) { animation-delay: 370ms; }
+  :global(.visible) .campusPill:nth-child(n + 3) { animation-delay: 490ms; }
+  .campusPill:hover { translate: 0 -4px; }
+  .campusPill:hover svg { animation: hop 460ms ease-in-out; }
+  .deptName { background: linear-gradient(var(--sun), var(--sun)) 0 95% / 0 .28em no-repeat; transition: background-size 320ms cubic-bezier(.6, 0, .2, 1); }
+  .deptCard:hover .deptName { background-size: 100% .28em; }
+}
+
+@keyframes pop { from { opacity: 0; scale: 0; rotate: -60deg; } }
+@keyframes hop { 40% { translate: 0 -5px; } 70% { translate: 0 1px; } }

@@ -679,3 +679,9 @@
     padding: 2rem 1.35rem 1.5rem;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .eventBlock { animation: chipIn 460ms 420ms cubic-bezier(.3, 1.6, .5, 1) backwards; }
+}
+
+@keyframes chipIn { from { opacity: 0; scale: .5; } }

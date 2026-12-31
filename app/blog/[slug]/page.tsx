@@ -33,7 +33,7 @@ async function Article({ params }: Props) {
   return <article className="grid gap-7">
     <header className={styles.heading}>
       <p className="font-bold">{post.category}</p>
-      <h1 className={styles.title}>{post.title}</h1>
+      <h1 className={`title-in ${styles.title}`}>{post.title}</h1>
       <p className={styles.lede}>{post.excerpt}</p>
       <p className={styles.meta}>
         <span>By {post.author}</span>

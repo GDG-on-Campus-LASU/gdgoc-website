@@ -106,7 +106,7 @@ export default function RegisterForm() {
         <div className="container">
           <div className={styles.heroHeader}>
             <p className={styles.heroEyebrow}>Bootcamp Registration</p>
-            <h1 className={styles.heroTitle}>Register for the GDGOC LASU Bootcamp</h1>
+            <h1 className={`title-in ${styles.heroTitle}`}>Register for the GDGOC LASU Bootcamp</h1>
             <p className={styles.heroSubtitle}>
               Reserve your seat for our intensive learning experience. Once submitted, your details
               are securely captured and reviewed by our core team.
