@@ -1,3 +1,18 @@
+export const ease = "cubic-bezier(.16, 1, .3, 1)";
+
+/** Where a large print starts, or ends, so that it exactly covers its cropped thumbnail. */
+export function croppedFlight(source: DOMRect, target: DOMRect): Keyframe {
+  const scale = Math.max(source.width / target.width, source.height / target.height);
+  const x = (target.width - source.width / scale) / 2;
+  const y = (target.height - source.height / scale) / 2;
+  return {
+    transform: `translate(${source.left - target.left - x * scale}px, ${source.top - target.top - y * scale}px) scale(${scale})`,
+    clipPath: `inset(${y}px ${x}px)`,
+  };
+}
+
+export const fullPrint = { transform: "none", clipPath: "inset(0px)" };
+
 export function tileMotion(dx: number, dy: number) {
   const ring = Math.max(Math.abs(dx), Math.abs(dy));
   const scale = ring < .5 ? 1.65 : ring < 1.5 ? 1.37 : ring < 2.5 ? 1.1 : 1;

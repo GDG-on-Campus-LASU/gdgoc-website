@@ -10,12 +10,12 @@ import { readPost } from "../../lib/chapter-api";
 import driveAlbums from "../../data/drive-albums.json";
 import { formatPostDate } from "../../lib/dates";
 import styles from "../blog.module.css";
-import { chapterPictures, picturesIn, quietPictures, splitCover } from "../pictures";
-import { PictureStory } from "../PictureStory";
-import { PixelPicture } from "../PixelPicture";
+import { chapterCover, chapterPictures, picturesIn, quietPictures, splitCover } from "../pictures";
+import { PictureSheet } from "../PictureSheet";
+import { FadePicture } from "../FadePicture";
 import pictureStyles from "../pictures.module.css";
 
-const STORY_PICTURES = 7;
+const SHEET_PICTURES = 18;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -38,10 +38,9 @@ async function Article({ params }: Props) {
   if (result.status === "unavailable") return <p role="alert" className={styles.note}>Couldn’t load this article. <RetryButton />.</p>;
   const { post } = result;
   const { cover, body } = splitCover(post.html);
-  // The last of these stands in as the cover, so the section below never repeats it.
-  const chapter = chapterPictures(post, driveAlbums, STORY_PICTURES + 1);
-  const standIn = picturesIn(post.html).length === 0 ? chapter.pictures[STORY_PICTURES] : undefined;
+  const standIn = picturesIn(post.html).length === 0 ? chapterCover(post, driveAlbums) : undefined;
   const top = cover ?? standIn;
+  const { album } = chapterPictures(post, driveAlbums, 1);
   return <article className="grid gap-7">
     <header className={styles.heading}>
       <p className="font-bold">{post.category}</p>
@@ -54,8 +53,8 @@ async function Article({ params }: Props) {
       </p>
     </header>
     {top && <figure className={pictureStyles.cover}>
-      <PixelPicture src={top.src} alt={top.alt} sizes="(max-width: 780px) 100vw, 736px" eager />
-      {!cover && <figcaption>Chapter photo from <Link href={`/gallery/${chapter.album.id}`}>{chapter.album.title}</Link></figcaption>}
+      <FadePicture src={top.src} alt={top.alt} sizes="(max-width: 780px) 100vw, 736px" eager />
+      {!cover && <figcaption>Chapter photo from <Link href={`/gallery/${album.id}`}>{album.title}</Link></figcaption>}
     </figure>}
     {/* The API sanitises this HTML before sending it. */}
     <div className={styles.articleBody} dangerouslySetInnerHTML={{ __html: quietPictures(body) }} />
@@ -67,16 +66,18 @@ async function ArticlePictures({ params }: Props) {
   await connection();
   const result = await readPost((await params).slug);
   if (result.status !== "found") return null;
-  const own = picturesIn(result.post.html).slice(0, STORY_PICTURES);
-  const chapter = chapterPictures(result.post, driveAlbums, STORY_PICTURES + 1);
-  const pictures = [...own, ...chapter.pictures.filter(({ src }) => !own.some((picture) => picture.src === src))].slice(0, STORY_PICTURES);
+  const own = picturesIn(result.post.html).slice(0, SHEET_PICTURES);
+  const chapter = chapterPictures(result.post, driveAlbums, SHEET_PICTURES + 1);
+  // The cover above is already a chapter photo when the writer added none.
+  const used = own.length ? own : [chapterCover(result.post, driveAlbums)];
+  const pictures = [...own, ...chapter.pictures.filter(({ src }) => !used.some((picture) => picture.src === src))].slice(0, SHEET_PICTURES);
   const album = <Link className={styles.readLink} href={`/gallery/${chapter.album.id}`}>{chapter.album.title}</Link>;
   return <section className={pictureStyles.section} aria-labelledby="article-pictures">
     <div className={pictureStyles.intro}>
       <h2 id="article-pictures">In pictures</h2>
-      <p>{own.length === STORY_PICTURES ? "Pictures from this article." : own.length ? <>From this article and {album}.</> : <>Chapter photos from {album}.</>}</p>
+      <p>{own.length === SHEET_PICTURES ? "Pictures from this article." : own.length ? <>From this article and {album}.</> : <>Chapter photos from {album}.</>}</p>
     </div>
-    <PictureStory pictures={pictures} />
+    <PictureSheet pictures={pictures} />
     <p className={pictureStyles.outro}><Link className="button button-yellow" href="/gallery">See the whole gallery</Link></p>
   </section>;
 }

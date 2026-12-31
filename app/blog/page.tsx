@@ -10,16 +10,16 @@ import { readPost, readPosts } from "../lib/chapter-api";
 import { formatPostDate } from "../lib/dates";
 import { SiteFooter } from "../SiteFooter";
 import styles from "./blog.module.css";
-import { chapterPictures, picturesIn } from "./pictures";
-import { PixelPicture } from "./PixelPicture";
+import { chapterCover, picturesIn } from "./pictures";
+import { FadePicture } from "./FadePicture";
 
 // The list doesn't include article text, so finding a writer's own picture means reading the article.
 const WITH_OWN_PICTURE = 12;
 
 async function ArticlePicture({ post, own, sizes, eager }: { post: PostMeta; own: boolean; sizes: string; eager?: boolean }) {
   const article = own ? await readPost(post.slug) : null;
-  const picture = (article?.status === "found" ? picturesIn(article.post.html)[0] : undefined) ?? chapterPictures(post, driveAlbums, 8).pictures[7];
-  return <PixelPicture src={picture.src} alt="" sizes={sizes} eager={eager} />;
+  const picture = (article?.status === "found" ? picturesIn(article.post.html)[0] : undefined) ?? chapterCover(post, driveAlbums);
+  return <FadePicture src={picture.src} alt="" sizes={sizes} eager={eager} />;
 }
 
 function ArticleMeta({ post }: { post: PostMeta }) {
@@ -49,13 +49,13 @@ async function ArticleIndex() {
   if (!latest) return <p className={styles.note}>No student articles have been published yet.</p>;
   return <>
     <Link href={`/blog/${latest.slug}`} prefetch={false} className={`rise ${styles.feature}`}>
-      <span className={styles.featurePicture}><Suspense fallback={null}><ArticlePicture post={latest} own sizes="(max-width: 900px) 100vw, 480px" eager /></Suspense></span>
+      <span className={styles.featurePicture}><Suspense fallback={null}><ArticlePicture post={latest} own sizes="(max-width: 900px) 100vw, 530px" eager /></Suspense></span>
       <div className={styles.featureCopy}>
-      <p className="font-bold">Latest article</p>
-      <h2>{latest.title}</h2>
-      <p className={styles.lede}>{latest.excerpt}</p>
-      <ArticleMeta post={latest} />
-      <span className="mt-2 inline-flex items-center gap-2 font-bold">Read article <Arrow /></span>
+        <p className={styles.tag}>Latest article</p>
+        <h2>{latest.title}</h2>
+        <p className={styles.lede}>{latest.excerpt}</p>
+        <ArticleMeta post={latest} />
+        <span className={styles.read}>Read article <Arrow /></span>
       </div>
     </Link>
     {earlier.length > 0 && <section className={styles.earlier} aria-labelledby="earlier-articles">
@@ -67,7 +67,7 @@ async function ArticleIndex() {
             <h3>{article.title}</h3>
             <ArticleMeta post={article} />
           </div>
-          <Arrow />
+          <span className={styles.go}><Arrow /></span>
         </Link>
       </li>)}</ul>
     </section>}
