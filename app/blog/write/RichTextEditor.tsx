@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type Quill from 'quill';
 import type ImageBlot from 'quill/formats/image';
 import 'quill/dist/quill.snow.css';
@@ -60,7 +60,8 @@ export default function RichTextEditor({
   const initialHtmlRef = useRef(initialHtml);
   const isDisabledRef = useRef(isDisabled);
   /** Where the picture goes, or null while the picker is closed. */
-  const [pictureAt, setPictureAt] = useState<number | null>(null);
+  const [adding, setAdding] = useState<{ at: number; file: File | null } | null>(null);
+  const closePicker = useCallback(() => setAdding(null), []);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -94,10 +95,13 @@ export default function RichTextEditor({
         modules: {
           toolbar: {
             container: TOOLBAR,
-            handlers: { image: () => setPictureAt(quill.getSelection(true)?.index ?? quill.getLength()) },
+            handlers: { image: () => setAdding({ at: quill.getSelection(true)?.index ?? quill.getLength(), file: null }) },
           },
-          // Pasted files would be written into the article itself, which the chapter API then removes.
-          uploader: { mimetypes: [] },
+          // By default a pasted or dropped file is written into the article itself, which the chapter API then removes.
+          uploader: {
+            mimetypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/heic'],
+            handler: ({ index }: { index: number }, [file]: File[]) => { if (file) setAdding({ at: index, file }); },
+          },
         },
         formats: FORMATS,
       });
@@ -129,8 +133,8 @@ export default function RichTextEditor({
 
   function addPicture({ src, alt }: BlogPicture) {
     const quill = quillRef.current;
-    const at = pictureAt ?? 0;
-    setPictureAt(null);
+    const at = adding?.at ?? 0;
+    setAdding(null);
     if (!quill) return;
     // On its own line, so it stands between paragraphs.
     const isMidLine = quill.getLine(at)[1] > 0;
@@ -145,7 +149,7 @@ export default function RichTextEditor({
   return (
     <>
       <div ref={hostRef} className={styles.editor} />
-      {pictureAt !== null && !isDisabled && <PicturePicker onPick={addPicture} onClose={() => setPictureAt(null)} />}
+      {adding && !isDisabled && <PicturePicker initialFile={adding.file} onPick={addPicture} onClose={closePicker} />}
     </>
   );
 }

@@ -5,8 +5,12 @@
 .close, .more { min-height: 44px; padding-inline: 1rem; border: var(--outline); border-radius: 99px; background: white; font-weight: 750; cursor: pointer; }
 .picker label, .or { display: block; margin-bottom: .35rem; font-weight: 750; }
 .picker :is(input, select) { width: 100%; min-height: 48px; padding: .5rem .8rem; border: var(--outline); border-radius: .7rem; background: white; font: inherit; }
+/* The browser's own "No file chosen" would contradict the line below it, which also covers pasted pictures. */
+.picker input[type="file"] { color: transparent; padding: .35rem; cursor: pointer; }
+.picker input::file-selector-button { min-height: 36px; margin-inline-end: .8rem; padding-inline: 1rem; border: 0; border-radius: 99px; background: var(--ink); color: white; font-weight: 750; cursor: pointer; }
 .hint { margin-top: .35rem; color: var(--text-on-cream-muted); font-size: .92rem; }
-.or { margin-top: 1.25rem; }
+
+.picker .or { margin-top: 1.25rem; }
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: .5rem; margin-block: .75rem; }
 .photos button { display: block; overflow: hidden; width: 100%; aspect-ratio: 1; border: 2px solid transparent; border-radius: .7rem; background: var(--cream-dark); cursor: pointer; }
 .photos button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 4px var(--sun); }

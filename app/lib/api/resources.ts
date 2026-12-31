@@ -138,3 +138,11 @@ export async function withdrawSubmission(credential: string, id: string): Promis
 export async function deleteSubmission(credential: string, id: string): Promise<void> {
   await api.delete(`/posts/submissions/mine/${encodeURIComponent(id)}`, withCredential(credential));
 }
+
+/** Stores a picture for an article and returns its address. As above, the browser sets the multipart Content-Type. */
+export async function uploadBlogPicture(credential: string, file: File): Promise<string> {
+  const form = new FormData();
+  form.set('file', file);
+  const { data } = await api.post<{ url: string }>('/uploads/blog', form, withCredential(credential));
+  return data.url;
+}
