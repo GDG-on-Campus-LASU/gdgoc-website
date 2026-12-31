@@ -4,10 +4,10 @@ import { cacheLife, cacheTag } from "next/cache";
 import builtInCommunity from "../community/members.json";
 import { pastEvents } from "../data/past-events";
 import type { GdgEvent } from "./api/types";
-import { readEvents } from "./chapter-api";
+import { readEvents, readPosts } from "./chapter-api";
 import { lagosToday } from "./chapter-content";
 import { contentStore } from "./content-store";
-import { chapterEventLinks, eventFromPage, mergeEvents } from "./gdg-events";
+import { chapterEventLinks, eventFromPage, mergeEvents, tidyEvents } from "./gdg-events";
 import type { Community } from "./member-names";
 
 const chapterPage = "https://gdg.community.dev/gdg-on-campus-lagos-state-university-ojo-nigeria/";
@@ -43,8 +43,8 @@ export async function readCommunity(): Promise<Community> {
 
 /** The chapter's own events, plus those on its GDG page. "failed" means the chapter's own could not be read. */
 export async function readAllEvents() {
-  const [own, synced] = await Promise.all([readEvents(), readSynced("gdg_events")]);
-  return { failed: own === null, events: mergeEvents([...(own ?? []), ...pastEvents], synced ?? []) };
+  const [own, posts, synced] = await Promise.all([readEvents(), readPosts(), readSynced("gdg_events")]);
+  return { failed: own === null, events: mergeEvents([...tidyEvents(own ?? [], posts), ...pastEvents], synced ?? []) };
 }
 
 /** When each kind was last updated, for admins. Null means never. */

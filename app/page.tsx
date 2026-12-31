@@ -82,7 +82,7 @@ async function UpcomingPreview() {
   const { upcoming, open } = eventGroups(events, lagosToday());
   const next = [...upcoming, ...open].slice(0, 3);
   if (failed && !next.length) return <p className="intro" role="alert">Couldn’t load upcoming events. <Link className="underline" href="/events">Try the events page</Link>.</p>;
-  if (!next.length) return <p className="intro">No upcoming events are listed right now. <a className="font-bold underline!" href={chapter}>Join the chapter</a> to hear about the next one.</p>;
+  if (!next.length) return <p className="intro">No upcoming events are listed right now. <a className="font-bold underline! underline-offset-4" href={chapter}>Join the chapter</a> to hear about the next one.</p>;
   const icons = ["star", "code", "orbit"] as const;
   return <ul className="event-list">
     {next.map((event, index) => {

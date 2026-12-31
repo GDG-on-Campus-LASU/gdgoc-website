@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { readCommunity } from "../lib/synced-content";
@@ -31,7 +30,7 @@ export default function CommunityPage() {
         <h2 id="names-note" className="text-3xl font-black sm:text-4xl">About the names</h2>
         <p className="max-w-2xl text-lg">Each sticker is a member who has registered for at least one event on <a className={link} href={chapter}>our GDG community page</a>. The number is how many events they registered for.</p>
         <p className="max-w-2xl text-lg">New here? <a className={link} href={chapter}>Join the chapter</a> and register for an event. Your name joins the pile the next time we update the list.</p>
-        <p className="max-w-2xl text-lg">Don’t want your name here? <Link className={link} href="/contact">Contact us</Link> and we’ll take it off.</p>
+        <p className="max-w-2xl text-lg">Don’t want your name here? <a className={link} href={chapter}>Contact us on our GDG page</a>: tap the envelope near the top, and we’ll take it off.</p>
       </section>
     </main>
     <SiteFooter />

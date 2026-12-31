@@ -51,6 +51,22 @@ export function eventFromPage(html: string, href: string): GdgEvent | "cancelled
   return null;
 }
 
+const testText = /^(?:this is (?:just )?)?(?:a )?test(?:ing)?(?: event)?[.!]?$/i;
+/** Where to send visitors while a blog post an event links to hasn't been written. */
+const insteadOfPost: Record<string, string> = {
+  "/blog/builders-jam-2026": "https://gdg.community.dev/events/details/google-gdg-on-campus-lagos-state-university-ojo-nigeria-presents-gdg-on-campus-lasu-builder-jam/",
+};
+
+/** Leaves out events entered as a test, and replaces or removes links to blog posts that don't exist. Null means the posts couldn't be read. */
+export function tidyEvents(events: readonly GdgEvent[], posts: readonly { slug: string }[] | null) {
+  return events.filter(({ title, summary }) => !testText.test(title.trim()) && !testText.test(summary.trim())).map((event) => {
+    const slug = /^\/blog\/([^/?#]+)$/.exec(event.cta?.href ?? "")?.[1];
+    if (!slug || posts?.some((post) => post.slug === slug) || (!posts && !insteadOfPost[event.cta.href])) return event;
+    const href = insteadOfPost[event.cta.href] ?? "";
+    return { ...event, cta: { label: href ? "See the event page" : event.cta.label, href } };
+  });
+}
+
 const commonWords = new Set(["gdg", "gdgoc", "lasu", "campu", "and", "the", "for", "with", "event", "session", "workshop", "community", "chapter"]);
 const titleWords = (title: string) => title.toLowerCase().split(/[^a-z]+/).map((word) => word.replace(/s$/, "")).filter((word) => word.length > 2 && !commonWords.has(word));
 

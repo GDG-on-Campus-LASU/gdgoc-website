@@ -1,11 +1,8 @@
 /**
  * Chapter contact details.
  *
- * ⚠️ FILL THESE IN. Every `url` left as an empty string is simply not rendered
- * on the Contact page or in the footer — nothing breaks, but the link is
- * missing. Replace the empty strings below with the chapter's real accounts.
- *
- * `GDG_COMMUNITY_URL` is the only one that is already correct.
+ * The links match the ones on the chapter's GDG page. Any `url` left as an
+ * empty string is not shown on the Contact page.
  */
 
 export const GDG_COMMUNITY_URL =
@@ -24,10 +21,10 @@ export interface SocialLink {
 }
 
 export const socials: SocialLink[] = [
-  { id: 'x', label: 'X (Twitter)', url: '', handle: '' },
-  { id: 'linkedin', label: 'LinkedIn', url: '', handle: '' },
-  { id: 'instagram', label: 'Instagram', url: '', handle: '' },
-  { id: 'whatsapp', label: 'WhatsApp community', url: '', handle: '' },
+  { id: 'x', label: 'X (Twitter)', url: 'https://x.com/gdgoc_lasu', handle: '@gdgoc_lasu' },
+  { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/gdg-on-campus-lasu', handle: 'GDG on Campus LASU' },
+  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/gdgoc_lasu', handle: '@gdgoc_lasu' },
+  { id: 'whatsapp', label: 'WhatsApp community', url: 'https://chat.whatsapp.com/KiGTFlGEeNcCXDmGaS4O1p', handle: 'GDG on Campus LASU Community' },
   { id: 'youtube', label: 'YouTube', url: '', handle: '' },
 ];
 

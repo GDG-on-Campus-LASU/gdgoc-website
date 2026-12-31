@@ -49,7 +49,7 @@ function PastEventCard({ event }: { event: GdgEvent }) {
       <p className="flex items-baseline gap-2 text-sm font-bold"><span className="size-3 shrink-0 rounded-full border-2" style={{ background: event.color }} aria-hidden="true" />{event.label} · {event.date}</p>
       <h3 className="text-xl leading-tight font-black [overflow-wrap:anywhere]">{event.title}</h3>
       <p className="[overflow-wrap:anywhere]">{event.summary}</p>
-      {event.venue && <p className="text-sm font-bold">{event.venue}</p>}
+      {event.venue && event.venue !== "To be confirmed" && <p className="text-sm font-bold">{event.venue}</p>}
       {href && href !== "/register" && <Link className="w-fit font-bold underline! underline-offset-4" href={href} aria-label={`${event.cta.label}: ${event.title}`}>{event.cta.label}</Link>}
     </li>
   );
@@ -60,7 +60,7 @@ function EventSection({ id, title, events, empty }: { id: string; title: string;
   return <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby={id}>
     <h2 id={id} className={heading}>{title}</h2>
     {events.length ? <ul className="grid gap-5 md:grid-cols-2">{events.map((event) => <EventCard key={event.id} event={event} />)}</ul>
-      : <p className="rounded-xl border bg-white p-5">{empty}</p>}
+      : <div className="grid justify-items-start gap-4 rounded-2xl border-2 bg-white p-5 sm:p-7">{empty}</div>}
   </section>;
 }
 
@@ -75,7 +75,7 @@ async function EventSchedule() {
       <h2 id="calendar" className={heading}>What’s on, and when</h2>
       <EventCalendar events={events} openOn={today} />
     </section>
-    {(!failed || upcoming.length > 0) && <EventSection id="upcoming" title="Upcoming events" events={upcoming} empty={<>No dated events are coming up right now. <a className="font-bold underline! underline-offset-4" href={chapter}>Join the chapter</a> to hear about the next one.</>} />}
+    {(!failed || upcoming.length > 0) && <EventSection id="upcoming" title="Upcoming events" events={upcoming} empty={<><p className="text-lg">No dated events are coming up right now. Join the chapter to hear about the next one.</p><a className="button" href={chapter}>Join the chapter</a></>} />}
     <EventSection id="open" title="Open any time" events={open} />
     <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby="past">
       <h2 id="past" className={heading}>Past events</h2>
