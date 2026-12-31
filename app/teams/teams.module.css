@@ -103,3 +103,15 @@
 @media (max-width: 540px) {
   .roster { grid-template-columns: 1fr; }
 }
+
+/* The photo zooms inside its plate, and its icons hop in order. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .portrait { transition: object-view-box 420ms cubic-bezier(.16, 1, .3, 1); object-view-box: inset(0); }
+  .card:hover .portrait { object-view-box: inset(5%); }
+  .card:hover .socials a { animation: icon-hop 420ms calc(var(--n, 0) * 45ms) ease-in-out; }
+  .socials li:nth-child(2) { --n: 1; }
+  .socials li:nth-child(3) { --n: 2; }
+  .socials li:nth-child(4) { --n: 3; }
+  .socials li:nth-child(5) { --n: 4; }
+  @keyframes icon-hop { 40% { translate: 0 -6px; } 75% { translate: 0 1px; } }
+}

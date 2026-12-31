@@ -98,7 +98,7 @@ export default function TeamsPage() {
       <main id="main" className={styles.main}>
         <header className={styles.hero}>
           <div className={styles.mark}><Mark /></div>
-          <h1>Meet the team</h1>
+          <h1 className="title-in">Meet the team</h1>
           <p>The students behind GDGOC LASU.</p>
         </header>
         <Suspense fallback={<p className="text-center" role="status">Loading team rosters…</p>}><TeamDirectory /></Suspense>

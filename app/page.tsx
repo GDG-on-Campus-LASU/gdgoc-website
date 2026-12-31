@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Greeting } from "./Greeting";
 import { FooterStickers } from "./FooterStickers";
 import { chapter, Mark, Masthead } from "./Masthead";
 import { Arches, Sticker } from "./Sticker";
@@ -130,20 +131,14 @@ export default function Home() {
             <div className="hero-copy">
               <Mark className="hero-mark" />
               <div className="greeting" aria-hidden="true">
-                <span>
-                  <i>H</i>
-                  <i>e</i>
-                  <i>l</i>
-                  <i>l</i>
-                  <i>o</i>
-                </span>
+                <Greeting />
                 <Arrow long />
               </div>
               <h1 id="hero-title">
                 <span className="hero-first">
                   <Arches /> Learn, build
                 </span>{" "}
-                and ship together.
+                and ship <span className="hero-mark-under">together.</span>
               </h1>
               <p>
                 GDGOC LASU is where students at Lagos State University learn new

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import CountUp from './CountUp';
 import GDGMark from './GDGMark';
 import { Sparkle } from './Doodles';
 import styles from './SplitHero.module.css';
@@ -62,7 +63,7 @@ export default function SplitHero({
           {strip.map((item) => (
             <div key={item.label} className={styles.stripItem}>
               <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
+              <dd>{stripKind === 'stats' ? <CountUp value={item.value} /> : item.value}</dd>
             </div>
           ))}
         </dl>

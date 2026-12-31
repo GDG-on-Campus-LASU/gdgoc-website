@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Playful } from "./Playful";
 import "./globals.css";
 import "./chapter-pages.css";
 import "./motion.css";
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body>{children}<Playful /></body></html>;
 }
