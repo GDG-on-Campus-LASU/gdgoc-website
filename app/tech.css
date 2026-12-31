@@ -1,0 +1,144 @@
+/* The code-flavoured layer: a dot grid that lights up, a commit line down the homepage, labels that decode, a terminal
+   that types, and a trace around buttons. Like motion.css, everything answers scroll, hover or a press, and then stops. */
+@property --beam { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --ring { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --px { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
+@property --py { syntax: "<length-percentage>"; inherits: true; initial-value: 50%; }
+@property --trace { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+/* ---------- Dots that light up ---------- */
+/* Above the section's own background and below everything in it. */
+:where(:has(> .grid-light)) { position: relative; isolation: isolate; }
+.grid-light { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
+.grid-light::before, .grid-light::after, .grid-ripple { content: ""; position: absolute; inset: 0; }
+.grid-light::before { background: radial-gradient(circle, #ffffff24 1.2px, transparent 1.6px) 0 0 / 26px 26px; }
+.grid-light::after, .grid-ripple {
+  background: linear-gradient(115deg, #4285f4, #ea4335 34%, #f9ab00 67%, #34a853) 0 0 / 700px 700px;
+  mask: radial-gradient(circle, black 2px, transparent 2.6px) 0 0 / 26px 26px, var(--light);
+  mask-composite: intersect;
+}
+.grid-light::after { --light: radial-gradient(circle var(--beam) at var(--px) var(--py), black, transparent); }
+.grid-ripple { --light: radial-gradient(circle at var(--px) var(--py), transparent max(0px, var(--ring) - 130px), black var(--ring), transparent calc(var(--ring) + 14px)); }
+
+/* ---------- Labels written as code ---------- */
+.code-tag { width: fit-content; margin: 0 0 14px; font: 700 clamp(14px, 1.15vw, 17px)/1.4 ui-monospace, Menlo, Consolas, monospace; color: #174ea6; }
+:is(.events, .footer) .code-tag { color: var(--sun); }
+.conduct .code-tag { color: #0b5a26; }
+.featured .code-tag { color: #a50e0e; }
+.decode { position: relative; }
+.decode[data-noise] { color: transparent; }
+.decode[data-noise]::after { content: attr(data-noise) / ""; position: absolute; inset: 0 auto auto 0; white-space: pre; color: var(--decode, #4285f4); }
+.code-tag .decode { --decode: currentColor; }
+.code-tag .decode[data-noise]::after { color: #ea4335; }
+
+/* ---------- Terminal ---------- */
+.event-list > .event-terminal { grid-column: span var(--spare); }
+.terminal { display: flex; flex-direction: column; height: 100%; min-height: 260px; overflow: clip; border: 2px solid #fff; border-radius: 22px; background: #101010; color: #f3efe6; font: 500 clamp(14px, 1.3vw, 19px)/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.terminal-bar { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 18px; border-bottom: 2px solid #fff; font-size: 14px; }
+.terminal-bar i { width: 12px; height: 12px; border-radius: 50%; background: #ea4335; }
+.terminal-bar i:nth-child(2) { background: #f9ab00; }
+.terminal-bar i:nth-child(3) { background: #34a853; }
+.terminal-bar span { margin-left: 8px; color: #bdb7aa; }
+.terminal-lines { padding: clamp(14px, 1.6vw, 26px) clamp(16px, 2vw, 28px); }
+.terminal-lines p { margin: 0; overflow-wrap: anywhere; }
+.terminal-lines p + p[data-kind="command"], .terminal-end { margin-top: 12px; }
+.terminal-lines [data-kind="command"]::before, .terminal-end::before { content: "$ "; color: #34a853; font-weight: 700; }
+.terminal-lines [data-kind="command"] { color: var(--sun); }
+.terminal-lines [data-kind="done"] { color: #81c995; }
+.terminal-end b { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.18em; background: var(--sun); }
+@media (min-width: 761px) and (max-width: 1000px) { .event-list > .event-terminal { grid-column: span 1; } .event-terminal[data-events="2"] { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .event-list > .event-terminal { grid-column: auto; } }
+
+/* ---------- Homepage commit line ---------- */
+#main > .section { position: relative; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .grid-light::after { transition: --beam 500ms ease-out; }
+  .grid-light[data-live] { --beam: 230px; }
+
+  /* The pointer works like a torch on the campus drawing behind the headline. */
+  .hero { transition: --beam 600ms ease-out; }
+  .hero[data-live] { --beam: 300px; }
+  .hero::after { mask: radial-gradient(circle var(--beam) at var(--px) var(--py), #0007 20%, black); }
+
+  /* A light runs once around a button's edge. */
+  :is(.button, .btn-primary, .btn-outline, .btn-primary-cream) { position: relative; }
+  :is(.button, .btn-primary, .btn-outline, .btn-primary-cream)::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    padding: 3px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--trace), transparent 55%, #4285f4 66%, #ea4335 78%, #f9ab00 89%, #34a853 99%, transparent);
+    mask: linear-gradient(black, black) content-box exclude, linear-gradient(black, black);
+    opacity: 0;
+    pointer-events: none;
+  }
+  :is(.button, .btn-primary, .btn-outline, .btn-primary-cream):focus-visible::after { animation: trace 1100ms cubic-bezier(.5, 0, .3, 1); }
+
+  @media (hover: hover) {
+    :is(.button, .btn-primary, .btn-outline, .btn-primary-cream):hover::after { animation: trace 1100ms cubic-bezier(.5, 0, .3, 1); }
+    /* Line drawings redraw themselves. */
+    :is(.topic-card, .activity-grid article, .event-list a):hover .sticker path { animation: draw 800ms ease-in-out; }
+  }
+
+  @media (scripting: enabled) {
+    .terminal-lines span { clip-path: inset(0 100% 0 0); }
+    .terminal-lines [data-kind="command"]::before, .terminal-end::before { opacity: 0; }
+    .terminal[data-run] .terminal-lines span { clip-path: none; animation: type var(--typing) var(--wait) steps(var(--letters)) backwards; }
+    .terminal[data-run] .terminal-lines p::before { opacity: 1; animation: appear-at 1ms calc(var(--wait) - 200ms) backwards; }
+    .terminal[data-run] .terminal-end b { animation: blink 900ms var(--wait) steps(1) 6; }
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry) {
+    /* Without a pointer, the light crosses the dots as the section scrolls by. */
+    .grid-light:not([data-live])::after { animation: sweep linear both; animation-timeline: view(); }
+
+    @media (min-width: 1100px) {
+      #main > .section { view-timeline: --section; }
+      #main > .section::before {
+        --signal: #4285f4;
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 calc(var(--gutter) * .42);
+        width: 3px;
+        background: linear-gradient(to top, var(--signal) 90px, var(--ink) 180px);
+        clip-path: inset(0);
+        animation: commit linear both;
+        animation-timeline: --section;
+        animation-range: cover 55vh cover calc(100% - 45vh);
+      }
+      #main > .events::before { background: linear-gradient(to top, var(--sun) 90px, #8a8371 180px); }
+      #main > .tracks::before { --signal: #ea4335; }
+      #main > .conduct::before { --signal: #188038; }
+      #main > .featured::before { --signal: #ea4335; bottom: 42%; }
+      /* Its top is left to where the label sits, so each commit lines up with its section's name. */
+      #main .code-tag::before {
+        content: "";
+        position: absolute;
+        left: calc(var(--gutter) * .42 + 1.5px);
+        width: 17px;
+        height: 17px;
+        margin: 2px 0 0 -8.5px;
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        background: var(--commit, #4285f4);
+        animation: commit-node linear both;
+        animation-timeline: view();
+        animation-range: cover 38% cover 48%;
+      }
+      #main .tracks .code-tag::before { --commit: #ea4335; }
+      #main .events .code-tag::before { --commit: var(--sun); border-color: #f3efe6; }
+      #main .conduct .code-tag::before { --commit: #34a853; }
+      #main .featured .code-tag::before { --commit: #f9ab00; }
+    }
+  }
+}
+
+@keyframes trace { from { --trace: 0deg; opacity: 1; } 75% { opacity: 1; } to { --trace: 400deg; opacity: 0; } }
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes appear-at { from { opacity: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes sweep { from { --beam: 260px; --px: -10%; --py: 20%; } 50% { --beam: 260px; } to { --beam: 260px; --px: 110%; --py: 80%; } }
+@keyframes commit { from { clip-path: inset(0 0 100%); } }
+@keyframes commit-node { from { scale: 0; } 70% { scale: 1.5; } to { scale: 1; } }

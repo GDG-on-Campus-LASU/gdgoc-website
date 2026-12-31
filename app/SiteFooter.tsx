@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { GridLight } from "./GridLight";
 import { chapter } from "./Masthead";
 
 export function FooterLinks() {
@@ -41,6 +42,7 @@ export function FooterWord() {
 export function SiteFooter() {
   return (
     <footer className="site-footer">
+      <GridLight />
       <FooterLinks />
       <FooterWord />
       <FooterSites />

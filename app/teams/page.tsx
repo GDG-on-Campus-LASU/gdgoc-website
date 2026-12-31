@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { type ComponentProps, Suspense } from "react";
 import Link from "next/link";
+import { GridLight } from "../GridLight";
 import { Mark, Masthead } from "../Masthead";
 import type { TeamMember } from "../lib/api/types";
 import { readTeam, readTenures } from "../lib/chapter-api";
@@ -94,6 +95,7 @@ async function TeamDirectory() {
 export default function TeamsPage() {
   return (
     <div className={styles.page}>
+      <GridLight />
       <Masthead page="teams" />
       <main id="main" className={styles.main}>
         <header className={styles.hero}>

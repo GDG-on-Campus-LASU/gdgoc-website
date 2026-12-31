@@ -10,6 +10,8 @@ import { GDG_COMMUNITY_URL } from "../data/contact";
 import AboutPhotoCarousel from "./AboutPhotoCarousel";
 import { Masthead } from "../Masthead";
 import { SiteFooter } from "../SiteFooter";
+import { Decode } from "../Decode";
+import { GridLight } from "../GridLight";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -119,7 +121,7 @@ export default function AboutPage() {
           <div className={styles.missionGrid}>
             <ScrollReveal>
               <div>
-                <p className={styles.eyebrow}>Our mission</p>
+                <p className={styles.eyebrow}><Decode>{"Our mission"}</Decode></p>
                 <h2 className={`${styles.sectionTitle} heading-font`}>
                   Give students the room, the people and the reason to build.
                 </h2>
@@ -152,12 +154,11 @@ export default function AboutPage() {
 
       {/* ── OBJECTIVES ── */}
       <section className={`${styles.objectivesSection} section-dark`}>
+        <GridLight />
         <div className="container">
           <ScrollReveal>
             <div className={styles.sectionHeader}>
-              <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>
-                What we&apos;re aiming at
-              </p>
+              <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}><Decode>{"What we’re aiming at"}</Decode></p>
               <h2
                 className={`${styles.sectionTitle} ${styles.titleLight} heading-font`}
               >
@@ -192,7 +193,7 @@ export default function AboutPage() {
         <div className="container">
           <ScrollReveal>
             <div className={styles.sectionHeader}>
-              <p className={styles.eyebrow}>What we actually do</p>
+              <p className={styles.eyebrow}><Decode>{"What we actually do"}</Decode></p>
               <h2 className={`${styles.sectionTitle} heading-font`}>
                 Four tracks, run all year
               </h2>
@@ -243,7 +244,7 @@ export default function AboutPage() {
         <div className="container">
           <ScrollReveal>
             <div className={styles.sectionHeader}>
-              <p className={styles.eyebrow}>How we&apos;re organised</p>
+              <p className={styles.eyebrow}><Decode>{"How we’re organised"}</Decode></p>
               <h2 className={`${styles.sectionTitle} heading-font`}>
                 Student-run, six departments
               </h2>

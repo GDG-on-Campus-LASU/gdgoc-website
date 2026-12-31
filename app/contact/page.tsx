@@ -13,6 +13,8 @@ import {
 } from '../data/contact';
 import { Masthead } from '../Masthead';
 import { SiteFooter } from '../SiteFooter';
+import { Decode } from "../Decode";
+import { GridLight } from "../GridLight";
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -70,7 +72,7 @@ export default function ContactPage() {
         <div className="container">
           <ScrollReveal>
             <div className={styles.sectionHeader}>
-              <p className={styles.eyebrow}>Who to talk to</p>
+              <p className={styles.eyebrow}><Decode>{"Who to talk to"}</Decode></p>
               <h2 className={`${styles.sectionTitle} heading-font`}>
                 Reach the right team first
               </h2>
@@ -100,11 +102,12 @@ export default function ContactPage() {
 
       {/* ── CHANNELS ── */}
       <section className={`${styles.channelsSection} section-dark`}>
+        <GridLight />
         <div className="container">
           <div className={styles.channelsGrid}>
             <ScrollReveal>
               <div>
-                <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}>Find us online</p>
+                <p className={`${styles.eyebrow} ${styles.eyebrowLight}`}><Decode>{"Find us online"}</Decode></p>
                 <h2 className={`${styles.sectionTitle} ${styles.titleLight} heading-font`}>
                   Where the chapter lives
                 </h2>
