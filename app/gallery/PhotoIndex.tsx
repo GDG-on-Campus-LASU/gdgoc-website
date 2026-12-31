@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { Mark } from "../Masthead";
 import { GalleryImage } from "./GalleryImage";
+import { fullSizeUrl, spread, type Album } from "./drive-photos";
 import { PhotoRuler } from "./PhotoRuler";
 import { nextZoom, tileMotion } from "./gallery-motion";
 import styles from "./gallery.module.css";
 
-type Album = { id: string; title: string; gallery_photos: { id: string; alt_text: string }[] };
-const imageUrl = (id: string) => `/gallery/photos/${id}`;
+const previewCount = 12;
+const pageSize = 60;
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = "cubic-bezier(.16, 1, .3, 1)";
 const number = (value: number, count: number) => String(value).padStart(Math.max(2, String(count).length), "0");
@@ -50,6 +51,7 @@ function hideCursor(event: PointerEvent<HTMLElement>) {
 
 export function PhotoIndex({ albums }: { albums: Album[] }) {
   const [filter, setFilter] = useState<string | null>(null);
+  const [limit, setLimit] = useState(pageSize);
   const [preview, setPreview] = useState<string | null>(null);
   const [selection, setSelection] = useState<{ albumId: string; index: number; previous: number } | null>(null);
   const [zoom, setZoom] = useState<0 | 1 | 2>(0);
@@ -74,6 +76,10 @@ export function PhotoIndex({ albums }: { albums: Album[] }) {
   const count = album?.gallery_photos.length ?? 0;
   const visible = filter ? albums.filter(({ id }) => id === filter) : albums;
   const total = visible.reduce((length, entry) => length + entry.gallery_photos.length, 0);
+
+  const sampled = visible.length > 1;
+  const tiles = visible.flatMap((entry) => (sampled ? spread(entry.gallery_photos.length, previewCount) : spread(Math.min(entry.gallery_photos.length, limit), limit))
+    .map((position) => ({ entry, position, image: entry.gallery_photos[position] })));
 
   useEffect(() => () => cancelAnimationFrame(gridFrame.current), []);
 
@@ -183,21 +189,22 @@ export function PhotoIndex({ albums }: { albums: Album[] }) {
     <span className={styles.cursor} data-gallery-cursor aria-hidden="true" />
     <div className={styles.sheet}>
       <ul ref={grid} className={styles.contact} aria-label="Gallery photos" onPointerMove={spotlight} onPointerLeave={resetGrid}>
-        {visible.flatMap((entry) => entry.gallery_photos.map((image, position) => <li key={image.id} data-muted={preview !== null && preview !== entry.id ? "" : undefined}>
-          <a href={imageUrl(image.id)} data-photo={image.id} data-cursor="VIEW" className={styles.thumbnail} onClick={(event) => open(event, entry.id, position)}>
+        {tiles.map(({ entry, position, image }) => <li key={image.id} data-muted={preview !== null && preview !== entry.id ? "" : undefined}>
+          <a href={fullSizeUrl(image.id)} data-photo={image.id} data-cursor="VIEW" className={styles.thumbnail} onClick={(event) => open(event, entry.id, position)}>
             <span className={styles.tile}><GalleryImage id={image.id} alt={image.alt_text} thumbnail /></span>
           </a>
-        </li>))}
+        </li>)}
       </ul>
+      {!sampled && total > tiles.length && <button type="button" className={styles.more} data-cursor="MORE" onClick={() => setLimit(limit + pageSize)}>Show more photos</button>}
     </div>
     <footer className={styles.indexFooter}>
       {albums.length > 1 ? <div className={styles.filters} role="group" aria-label="Filter by album" onPointerLeave={() => setPreview(null)}>
         {[{ id: null, title: "All photos" }, ...albums].map(({ id, title }) => <button key={id ?? "all"} data-cursor="BROWSE" type="button" aria-pressed={filter === id}
-          onPointerEnter={() => setPreview(id)} onFocus={() => setPreview(id)} onBlur={() => setPreview(null)} onClick={() => { resetGrid(); setFilter(id); }}>
+          onPointerEnter={() => setPreview(id)} onFocus={() => setPreview(id)} onBlur={() => setPreview(null)} onClick={() => { resetGrid(); setFilter(id); setLimit(pageSize); window.scrollTo({ top: 0, behavior: "instant" }); }}>
           <span className={styles.category} data-gallery-category={id ?? "all"}>{title}<span /></span>
         </button>)}
       </div> : <Link href={`/gallery/${albums[0].id}`} data-cursor="BROWSE"><span className={styles.category} data-gallery-category="all">{albums[0].title}<span /></span></Link>}
-      <p role="status">{total} {total === 1 ? "photo" : "photos"}</p>
+      <p role="status">{tiles.length < total && `${tiles.length} of `}{total.toLocaleString("en")} {total === 1 ? "photo" : "photos"}</p>
     </footer>
     <dialog
       ref={dialog}
@@ -227,7 +234,7 @@ export function PhotoIndex({ albums }: { albums: Album[] }) {
           <button className={styles.indexButton} data-cursor="INDEX" type="button" onClick={close} aria-label="Back to photo index">
             <Mark />
           </button>
-          <a href={imageUrl(photo.id)} target="_blank" rel="noopener noreferrer">Full size</a>
+          <a href={fullSizeUrl(photo.id)} target="_blank" rel="noopener noreferrer">Full size</a>
         </header>
         <div className={styles.stage}>
           <div className={styles.print} ref={print}>

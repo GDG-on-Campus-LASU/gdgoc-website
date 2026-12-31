@@ -27,7 +27,9 @@ Configure the Next.js server using `.env.local` or your private environment:
 
 ## Chapter API
 
-The gallery, code of conduct and `/admin` use Supabase. Team, events and blog come from the chapter API and are managed in its [separate admin app](https://gdgoc-lasu-admin.vercel.app). If the API can't be read, `/teams` shows the built-in rosters, and events and blog show a retry message.
+The gallery's older albums (`app/data/drive-albums.json`) load from the chapter's shared Google Drive folders, so they work without Supabase. Those folders must stay shared as "Anyone with the link". Albums added in `/admin` show first, and one with the same name replaces the Drive album.
+
+Uploaded gallery photos, the code of conduct and `/admin` use Supabase. Team, events and blog come from the chapter API and are managed in its [separate admin app](https://gdgoc-lasu-admin.vercel.app). If the API can't be read, `/teams` shows the built-in rosters, and events and blog show a retry message.
 
 Before deploying to a new address, add its origin to the API's `CORS_ORIGINS` and to the Google client's authorized JavaScript origins. Team profiles and blog posts are sent from the browser, so they fail without this.
 
@@ -51,7 +53,7 @@ The test rolls back its temporary fixture. Do not share API keys or logs contain
 Run the unit tests, which need no local services:
 
 ```sh
-node --test scripts/{admin-access,chapter-content,special-days,past-events,gdg-events,import-members,content-input,gallery-input,gallery-motion}.test.mjs
+node --test scripts/{admin-access,chapter-content,special-days,past-events,gdg-events,import-members,content-input,drive-photos,gallery-input,gallery-motion}.test.mjs
 ```
 
 The `scripts/*-local.test.mjs` suites need local Supabase and refuse non-loopback URLs. The `team_members`, `events` and `articles` tables remain in the migrations but the site no longer reads them.

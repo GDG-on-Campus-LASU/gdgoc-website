@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RetryButton } from "../../RetryButton";
 import { recordId } from "../../lib/content-input";
-import { findGalleryAlbum } from "../../lib/gallery-store";
+import { findDriveAlbum, findGalleryAlbum } from "../../lib/gallery-store";
 import { PhotoIndex } from "../PhotoIndex";
 import styles from "../gallery.module.css";
 
@@ -11,8 +11,9 @@ type Props = { params: Promise<{ id: string }> };
 
 async function Album({ params }: Props) {
   const { id } = await params;
-  if (!recordId(id)) notFound();
-  const result = await findGalleryAlbum(id);
+  const drive = findDriveAlbum(id);
+  if (!drive && !recordId(id)) notFound();
+  const result = drive ? { status: "found", album: drive } as const : await findGalleryAlbum(id);
   if (result.status === "not-found") notFound();
   if (result.status === "unavailable") return <p className={styles.note} role="alert">Couldn’t load this album. <RetryButton /></p>;
   return <>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { RetryButton } from "../RetryButton";
 import { listGalleryAlbums } from "../lib/gallery-store";
 import { PhotoIndex } from "./PhotoIndex";
 import styles from "./gallery.module.css";
@@ -13,10 +12,7 @@ export const metadata: Metadata = {
 
 async function Photos() {
   await connection();
-  const albums = await listGalleryAlbums();
-  if (!albums) return <p className={styles.note} role="alert">Couldn’t load the gallery. <RetryButton /></p>;
-  if (!albums.length) return <p className={styles.note}>No photos have been published yet.</p>;
-  return <PhotoIndex albums={albums} />;
+  return <PhotoIndex albums={await listGalleryAlbums()} />;
 }
 
 export default function GalleryPage() {
