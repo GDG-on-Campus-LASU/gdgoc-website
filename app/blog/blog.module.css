@@ -71,7 +71,7 @@
 }
 
 @media (min-width: 900px) {
-  .feature { grid-template-columns: 1.6fr 1fr; }
+  .feature { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* Out of the flow, so the words set the height of the card and the picture fills it. */
   .featurePicture { position: relative; order: 1; aspect-ratio: auto; border-block-end: 0; border-inline-start: 2px solid var(--ink); }
   .featurePicture > span { position: absolute; inset: 0; }
