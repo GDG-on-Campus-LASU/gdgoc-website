@@ -18,7 +18,11 @@ export function MobileMenu({ children }: { children: ReactNode }) {
         }
       }}
     >
-      <summary>Menu</summary>
+      <summary aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+          <path d="M3 5h16" /><path d="M3 11h16" /><path d="M3 17h16" />
+        </svg>
+      </summary>
       <div className="nav-links mobile-links">{children}</div>
     </details>
   );
