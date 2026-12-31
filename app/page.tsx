@@ -13,7 +13,7 @@ import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import HomeContent from './HomeContent';
 import { makeQueryClient } from './lib/api/queryClient';
 import { queryKeys } from './lib/api/queryKeys';
-import { fetchTeamMembers } from './lib/api/resources';
+import { fetchEvents, fetchTeamMembers } from './lib/api/resources';
 
 export const revalidate = 300;
 
@@ -22,14 +22,22 @@ export default async function Home() {
 
   // prefetchQuery does not throw: if the API is down the page still renders
   // and the browser retries, so a deploy is not coupled to the API being up.
-  await queryClient.prefetchQuery({
-    queryKey: queryKeys.team.list(),
-    queryFn: () => fetchTeamMembers(),
-  });
+  await Promise.all([
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.team.list(),
+      queryFn: () => fetchTeamMembers(),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: queryKeys.events.list(),
+      queryFn: fetchEvents,
+    }),
+  ]);
+
+  const today = new Date().toISOString().slice(0, 10);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
-      <HomeContent />
+      <HomeContent today={today} />
     </HydrationBoundary>
   );
 }

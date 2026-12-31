@@ -29,10 +29,10 @@ import {
   WindowMark,
 } from './components/Doodles';
 import { tracks } from './data/tracks';
-import { events } from './data/events';
 import { campuses } from './data/campuses';
 import { GDG_COMMUNITY_URL } from './data/contact';
-import { useTeamMembers } from './lib/api/hooks';
+import { useEvents, useTeamMembers } from './lib/api/hooks';
+import type { GdgEvent } from './lib/api/types';
 import styles from './page.module.css';
 
 /* ────────────────────────────────────────────────
@@ -119,10 +119,27 @@ function posterDate(startDate?: string) {
   };
 }
 
+const BOOTCAMP_EVENT_ID = 'bootcamp-2026';
+const MAX_HOME_EVENTS = 3;
+
+function selectHomeEvents(events: GdgEvent[], today: string): GdgEvent[] {
+  const startOf = (event: GdgEvent) => event.startDate ?? '';
+  const isPast = (event: GdgEvent) => (event.endDate ?? startOf(event)) < today;
+
+  const dated = events
+    .filter((event) => event.startDate)
+    .sort((a, b) => startOf(a).localeCompare(startOf(b)));
+  const upcoming = dated.filter((event) => !isPast(event));
+  const undated = events.filter((event) => !event.startDate);
+  const mostRecentPast = dated.filter(isPast).reverse();
+
+  return [...upcoming, ...undated, ...mostRecentPast].slice(0, MAX_HOME_EVENTS);
+}
+
 /* ════════════════════════════════════════════════
    PAGE
    ════════════════════════════════════════════════ */
-export default function HomeContent() {
+export default function HomeContent({ today }: { today: string }) {
   const railRef = useRef<HTMLUListElement>(null);
 
   /**
@@ -142,7 +159,9 @@ export default function HomeContent() {
     rail.scrollBy({ left: step * direction, behavior: 'smooth' });
   };
 
-  const bootcamp = events.find((e) => e.id === 'bootcamp-2026') ?? events[0];
+  const { data: events = [], isPending: eventsPending, isError: eventsFailed } = useEvents();
+  const homeEvents = selectHomeEvents(events, today);
+  const bootcamp = events.find((event) => event.id === BOOTCAMP_EVENT_ID);
 
   /**
    * Finds the lead for a campus by the name pinned in `campuses.ts`.
@@ -400,8 +419,18 @@ export default function HomeContent() {
             <Asterisk className={styles.headingSticker} />
           </div>
 
+          {homeEvents.length === 0 && (
+            <p className={styles.eventNotice}>
+              {eventsPending
+                ? 'Loading events…'
+                : eventsFailed
+                  ? 'We could not load the events just now. Please try again shortly.'
+                  : 'No events are listed right now. Check back soon.'}
+            </p>
+          )}
+
           <ul className={styles.eventList}>
-            {events.map((event) => {
+            {homeEvents.map((event) => {
               const date = posterDate(event.startDate);
               return (
                 <li key={event.id}>
@@ -457,44 +486,46 @@ export default function HomeContent() {
       </section>
 
       {/* ══ FEATURED — the bootcamp ══ */}
-      <section id="featured" className={`${styles.section} ${styles.featured}`} aria-labelledby="featured-title">
-        <div className={styles.inner}>
-          <div className={styles.sectionHeading}>
-            <h2 id="featured-title" className={styles.heading}>
-              Built at LASU.<br /> Shared with others.
-            </h2>
-            <Globe className={styles.headingSticker} />
-          </div>
+      {bootcamp && (
+        <section id="featured" className={`${styles.section} ${styles.featured}`} aria-labelledby="featured-title">
+          <div className={styles.inner}>
+            <div className={styles.sectionHeading}>
+              <h2 id="featured-title" className={styles.heading}>
+                Built at LASU.<br /> Shared with others.
+              </h2>
+              <Globe className={styles.headingSticker} />
+            </div>
 
-          <article className={styles.featureCard}>
-            <div className={styles.featureArt} aria-hidden="true">
-              <div className={styles.featurePlate}>
-                <GDGMark size={59} />
-                <span className={styles.featurePlateTitle}>
-                  CAREER
-                  <br />
-                  <span className={styles.featurePeriod}>BOOT&shy;CAMP</span>
-                </span>
-                <Asterisk className={styles.plateSticker} />
+            <article className={styles.featureCard}>
+              <div className={styles.featureArt} aria-hidden="true">
+                <div className={styles.featurePlate}>
+                  <GDGMark size={59} />
+                  <span className={styles.featurePlateTitle}>
+                    CAREER
+                    <br />
+                    <span className={styles.featurePeriod}>BOOT&shy;CAMP</span>
+                  </span>
+                  <Asterisk className={styles.plateSticker} />
+                </div>
               </div>
-            </div>
 
-            <div className={styles.featureCopy}>
-              <h3>{bootcamp.title}</h3>
-              <p>{bootcamp.summary}</p>
-              <ul>
-                <li>{bootcamp.duration}</li>
-                <li>{bootcamp.format}</li>
-                <li>{bootcamp.venue}</li>
-                <li>{bootcamp.seats}</li>
-              </ul>
-              <Link href={bootcamp.cta.href} className="poster-button">
-                {bootcamp.cta.label}
-              </Link>
-            </div>
-          </article>
-        </div>
-      </section>
+              <div className={styles.featureCopy}>
+                <h3>{bootcamp.title}</h3>
+                <p>{bootcamp.summary}</p>
+                <ul>
+                  <li>{bootcamp.duration}</li>
+                  <li>{bootcamp.format}</li>
+                  <li>{bootcamp.venue}</li>
+                  <li>{bootcamp.seats}</li>
+                </ul>
+                <Link href={bootcamp.cta.href} className="poster-button">
+                  {bootcamp.cta.label}
+                </Link>
+              </div>
+            </article>
+          </div>
+        </section>
+      )}
 
       {/* ══ TEAM ══ */}
       <section className={`${styles.section} ${styles.team}`} aria-labelledby="team-title">

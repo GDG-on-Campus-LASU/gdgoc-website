@@ -24,8 +24,8 @@ export interface GdgEvent {
   cta: { label: string; href: string };
 }
 
-// Add new events here — the landing teaser, the /events page and the calendar
-// all read from this list. Give an event a `startDate` to put it on the calendar.
+// Backup for the /events cards when the API cannot be reached. Add new events in
+// the admin dashboard instead.
 export const events: GdgEvent[] = [
   {
     id: 'bootcamp-2026',

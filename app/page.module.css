@@ -832,6 +832,10 @@
   outline-offset: 3px;
 }
 
+.eventNotice {
+  margin: 0 0 36px;
+}
+
 .eventList {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
