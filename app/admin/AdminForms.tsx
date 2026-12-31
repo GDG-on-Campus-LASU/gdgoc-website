@@ -2,8 +2,10 @@
 
 import { useActionState, useId, useState, type ReactNode } from "react";
 import type { GalleryResult, FieldErrors } from "../lib/content-input";
+import { leaveOutList, memberColumns, parseCsv, publicMembers } from "../lib/member-names";
 import { saveCodeOfConduct } from "./content-actions";
 import { createGalleryAlbum, deleteGalleryAlbum, importDrivePhotos, publishGalleryPhoto, removeGalleryPhoto } from "./gallery-actions";
+import { saveMembers, syncEventsNow } from "./sync-actions";
 
 type Action = (state: null, form: FormData) => Promise<GalleryResult>;
 const control = "w-full rounded-lg border border-neutral-500 bg-white px-3 py-2 text-base aria-invalid:border-red-700";
@@ -61,6 +63,43 @@ function ContentForm({ action, submit, success, clear, children }: {
 export function ConductForm({ body }: { body: string }) {
   return <ContentForm action={saveCodeOfConduct} submit="Save code of conduct" success="Code of conduct saved.">
     {(errors) => <Field name="body" label="Full text" initial={body} error={errors.body} required maxLength={30000} multiline hint="Start a line with ## and a space for a section title, or - and a space for a bullet point. Put ** on both sides of words to make them bold. Use blank lines to separate paragraphs. Saving replaces the public text." />}
+  </ContentForm>;
+}
+
+export function SyncEventsForm() {
+  // A dropped connection rejects the call. Uncaught, it would replace the whole admin page.
+  const action = () => syncEventsNow().catch(() => ({ ok: false, code: "unavailable" }) as const);
+  return <ContentForm action={action} submit="Sync events now" success="Events are up to date.">
+    {() => <p>This can take up to a minute. Keep this page open.</p>}
+  </ContentForm>;
+}
+
+export function MembersForm() {
+  const id = useId();
+  const [saved, setSaved] = useState("");
+
+  // The file is read here in the browser, so emails and other details never leave the admin's device.
+  async function upload(_: null, form: FormData): Promise<GalleryResult> {
+    const file = form.get("members");
+    const rows = file instanceof File ? parseCsv(await file.text()) : [];
+    const wrong = { ok: false, code: "invalid", fieldErrors: { members: "This doesn’t look like the member list. Download it from the Members page of the GDG dashboard and choose that CSV file." } } as const;
+    if (!rows.length || !memberColumns.every((column) => column in rows[0])) return wrong;
+    const members = publicMembers(rows, leaveOutList(String(form.get("leaveOut") ?? "")));
+    if (!members.length) return wrong;
+    const result = await saveMembers({ total: rows.length, members }).catch(() => ({ ok: false, code: "unavailable" }) as const);
+    if (result.ok) setSaved(`Community page updated: ${rows.length.toLocaleString("en-NG")} members, ${members.length.toLocaleString("en-NG")} names shown.`);
+    return result;
+  }
+
+  return <ContentForm action={upload} submit="Update member names" success={saved} clear>
+    {(errors) => <>
+      <div className="grid gap-1">
+        <label className="font-bold" htmlFor={`${id}-file`}>Member list (CSV)</label>
+        <input className={control} id={`${id}-file`} name="members" type="file" accept=".csv,text/csv" required aria-invalid={Boolean(errors.members)} aria-describedby={`${id}-help`} />
+        <p id={`${id}-help`} className={`text-sm ${errors.members ? "font-semibold text-red-800" : "text-neutral-700"}`}>{errors.members ?? "Only a first name, last initial and event count are sent and shown. Emails stay on your device."}</p>
+      </div>
+      <Field name="leaveOut" label="Emails to leave out (optional)" multiline hint="Anyone who asked not to be shown, one per line. This list isn’t saved, so keep your own copy and paste it every time." />
+    </>}
   </ContentForm>;
 }
 

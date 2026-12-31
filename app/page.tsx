@@ -7,8 +7,8 @@ import { chapter, Mark, Masthead } from "./Masthead";
 import { Arches, Sticker } from "./Sticker";
 import { TopicRail } from "./TopicRail";
 import { conductSections } from "./lib/content-input";
-import { readEvents } from "./lib/chapter-api";
 import { eventGroups, lagosToday } from "./lib/chapter-content";
+import { readAllEvents } from "./lib/synced-content";
 import { readCodeOfConduct } from "./lib/content-store";
 import { FooterLinks, FooterSites } from "./SiteFooter";
 
@@ -78,11 +78,11 @@ function Arrow({ long = false }: { long?: boolean }) {
 
 async function UpcomingPreview() {
   await connection();
-  const events = await readEvents();
-  if (events === null) return <p className="intro" role="alert">Couldn’t load upcoming events. <Link className="underline" href="/events">Try the events page</Link>.</p>;
+  const { events, failed } = await readAllEvents();
   const { upcoming, open } = eventGroups(events, lagosToday());
   const next = [...upcoming, ...open].slice(0, 3);
-  if (!next.length) return <p className="intro">No upcoming events are listed right now.</p>;
+  if (failed && !next.length) return <p className="intro" role="alert">Couldn’t load upcoming events. <Link className="underline" href="/events">Try the events page</Link>.</p>;
+  if (!next.length) return <p className="intro">No upcoming events are listed right now. <a className="font-bold underline!" href={chapter}>Join the chapter</a> to hear about the next one.</p>;
   const icons = ["star", "code", "orbit"] as const;
   return <ul className="event-list">
     {next.map((event, index) => {

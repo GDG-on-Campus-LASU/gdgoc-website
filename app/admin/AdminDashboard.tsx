@@ -3,18 +3,23 @@ import { RetryButton } from "../RetryButton";
 import { readCodeOfConduct } from "../lib/content-store";
 import { signOutAdmin } from "./auth-actions";
 import { listManagedAlbums } from "../lib/gallery-store";
-import { AlbumForm, ConductForm, DeleteContent, DriveImportForm, GalleryPhotoForm } from "./AdminForms";
+import { chapter } from "../Masthead";
+import { syncTimes } from "../lib/synced-content";
+import { AlbumForm, ConductForm, DeleteContent, DriveImportForm, GalleryPhotoForm, MembersForm, SyncEventsForm } from "./AdminForms";
 
 const section = "grid scroll-mt-6 gap-6 rounded-2xl border-2 bg-white p-5 sm:p-8";
 const listItem = "grid gap-3 border-t border-neutral-300 py-4 first:border-t-0 first:pt-0";
 const chapterAdmin = "https://gdgoc-lasu-admin.vercel.app";
+
+const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Africa/Lagos" });
+const lastUpdated = (time: string | null) => time ? `Last updated ${when.format(new Date(time))}.` : "Not updated from here yet.";
 
 function ListUnavailable() {
   return <p role="alert">Couldn’t load the list. <RetryButton />.</p>;
 }
 
 export async function AdminDashboard() {
-  const [albums, conduct] = await Promise.all([listManagedAlbums(), readCodeOfConduct()]);
+  const [albums, conduct, synced] = await Promise.all([listManagedAlbums(), readCodeOfConduct(), syncTimes()]);
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
@@ -25,12 +30,26 @@ export async function AdminDashboard() {
         <form action={signOutAdmin}><button className="min-h-11 cursor-pointer rounded-full border-2 px-5 font-bold hover:bg-white" type="submit">Sign out</button></form>
       </header>
       <nav aria-label="Manage chapter content" className="flex flex-wrap gap-2">
-        {["Gallery", "Code of conduct"].map((name) => <a key={name} href={`#${name.toLowerCase().replaceAll(" ", "-")}`} className="rounded-full bg-white px-5 py-2.5 font-bold hover:underline">{name}</a>)}
+        {["Google sync", "Gallery", "Code of conduct"].map((name) => <a key={name} href={`#${name.toLowerCase().replaceAll(" ", "-")}`} className="rounded-full bg-white px-5 py-2.5 font-bold hover:underline">{name}</a>)}
       </nav>
       <section className={section} aria-labelledby="admin-elsewhere">
         <h2 id="admin-elsewhere" className="text-3xl font-black">Team, events and blog</h2>
         <p>These are managed in the chapter’s separate admin app. Changes can take five minutes to appear here.</p>
         <a className="w-fit font-semibold underline underline-offset-4" href={chapterAdmin}>Open the team, events and blog admin</a>
+      </section>
+      <section id="google-sync" className={section} aria-labelledby="admin-sync">
+        <h2 id="admin-sync" className="text-3xl font-black">Google sync</h2>
+        <a className="w-fit font-semibold underline! underline-offset-4" href={chapter}>Open the chapter’s GDG page</a>
+        <div className="grid gap-4">
+          <h3 className="text-xl font-extrabold">Events</h3>
+          <p>Events on the GDG page are copied here every morning. Use the button to copy them straight away. {lastUpdated(synced.events)}</p>
+          <SyncEventsForm />
+        </div>
+        <div className="grid gap-4 border-t-2 border-neutral-300 pt-5">
+          <h3 className="text-xl font-extrabold">Member names</h3>
+          <p>Google only shows the member list to signed-in organisers, so it can’t be copied automatically. Upload a new download to refresh the <Link className="underline!" href="/community">Community page</Link>. {lastUpdated(synced.members)}</p>
+          <MembersForm />
+        </div>
       </section>
       <section id="gallery" className={section} aria-labelledby="admin-gallery">
         <h2 id="admin-gallery" className="text-3xl font-black">Gallery</h2>

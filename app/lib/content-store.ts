@@ -8,11 +8,13 @@ type ValidValue<T> = T extends { ok: true; value: infer V } ? V : never;
 type ConductFields = ValidValue<ReturnType<typeof conductInput>> & { updated_at: string };
 type Table<Row, Insert, Relationships = []> = { Row: Row; Insert: Insert; Update: Partial<Insert>; Relationships: Relationships };
 type AlbumFields = { title: string };
+type SyncedFields = { key: "gdg_events" | "members"; value: unknown; updated_at: string };
 type GalleryPhotoFields = { album_id: string; storage_key: string; alt_text: string };
 type Database = {
   public: {
     Tables: {
       code_of_conduct: Table<ConductFields & { id: true }, ConductFields & { id: true }>;
+      synced_content: Table<SyncedFields, SyncedFields>;
       gallery_albums: Table<AlbumFields & { id: string; created_at: string }, AlbumFields>;
       gallery_photos: Table<GalleryPhotoFields & { id: string; created_at: string }, GalleryPhotoFields, [{
         foreignKeyName: "gallery_photos_album_fkey";

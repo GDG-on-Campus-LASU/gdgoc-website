@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { type CSSProperties, Suspense } from "react";
+import { type CSSProperties, type ReactNode, Suspense } from "react";
 import EventCalendar from "../components/EventCalendar";
 import { eventFormats } from "../data/events";
-import { pastEvents } from "../data/past-events";
 import type { GdgEvent } from "../lib/api/types";
-import { readEvents } from "../lib/chapter-api";
 import { eventGroups, lagosToday, safeHref } from "../lib/chapter-content";
+import { readAllEvents } from "../lib/synced-content";
 import { chapter, Masthead } from "../Masthead";
 import { RetryButton } from "../RetryButton";
 import { SiteFooter } from "../SiteFooter";
@@ -56,7 +55,7 @@ function PastEventCard({ event }: { event: GdgEvent }) {
   );
 }
 
-function EventSection({ id, title, events, empty }: { id: string; title: string; events: GdgEvent[]; empty?: string }) {
+function EventSection({ id, title, events, empty }: { id: string; title: string; events: GdgEvent[]; empty?: ReactNode }) {
   if (!events.length && !empty) return null;
   return <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby={id}>
     <h2 id={id} className={heading}>{title}</h2>
@@ -67,16 +66,16 @@ function EventSection({ id, title, events, empty }: { id: string; title: string;
 
 async function EventSchedule() {
   await connection();
-  const events = await readEvents();
+  const { events, failed } = await readAllEvents();
   const today = lagosToday();
-  const { upcoming, open, past } = eventGroups([...(events ?? []), ...pastEvents], today);
+  const { upcoming, open, past } = eventGroups(events, today);
   return <div className="grid grid-cols-[minmax(0,1fr)] gap-16">
-    {events === null && <p role="alert" className="rounded-xl border bg-white p-5">Couldn’t load upcoming events. <RetryButton />.</p>}
+    {failed && <p role="alert" className="rounded-xl border bg-white p-5">Couldn’t load upcoming events. <RetryButton />.</p>}
     <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby="calendar">
       <h2 id="calendar" className={heading}>What’s on, and when</h2>
-      <EventCalendar events={[...(events ?? []), ...pastEvents]} openOn={today} />
+      <EventCalendar events={events} openOn={today} />
     </section>
-    {events && <EventSection id="upcoming" title="Upcoming events" events={upcoming} empty="No dated events are coming up right now. Join the chapter to hear about the next one." />}
+    {(!failed || upcoming.length > 0) && <EventSection id="upcoming" title="Upcoming events" events={upcoming} empty={<>No dated events are coming up right now. <a className="font-bold underline! underline-offset-4" href={chapter}>Join the chapter</a> to hear about the next one.</>} />}
     <EventSection id="open" title="Open any time" events={open} />
     <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby="past">
       <h2 id="past" className={heading}>Past events</h2>

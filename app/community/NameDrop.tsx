@@ -2,15 +2,15 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Body } from "matter-js";
+import { type Member, shortName } from "../lib/member-names";
 import styles from "./community.module.css";
 
-/** A short name and the number of events that person registered for. */
-export type Member = [name: string, events: number];
-
-const DROP_EVERY_MS = 240;
-const HOLD_FULL_MS = 6_000;
-/** The share of the space below the text that stickers may cover before the pile clears. */
+const FIRST_PILE_MS = 240;
+const LATER_PILES_MS = 450;
+/** The share of the space below the text that one pile may cover before the next starts in front of it. */
 const FULL = 0.5;
+/** How many new piles a searched-for name stays through, so there is time to pause and take a screenshot. */
+const PICKED_STAYS = 5;
 const STILL_COUNT = 60;
 
 const tiers = [
@@ -58,7 +58,7 @@ function makeSticker([name, events]: Member, picked = false) {
   sticker.dataset.tier = String(tierOf(events));
   if (picked) sticker.dataset.picked = "";
   const count = document.createElement("span");
-  count.textContent = String(events);
+  count.textContent = events ? String(events) : "New";
   sticker.append(name, count);
   return sticker;
 }
@@ -111,28 +111,41 @@ export function NameDrop({ total, members }: { total: number; members: Member[] 
       const { Bodies, Body: Bodily, Composite, Engine } = Matter;
       const engine = Engine.create({ enableSleeping: true });
       const stickers = new Map<Body, HTMLElement>();
-      let width = 0, height = 0, room = 0, covered = 0, sinceDrop = DROP_EVERY_MS, fullFor = 0;
-      let floor: Body | null = null;
+      /** The pile each sticker leaves with. */
+      const leavesAt = new Map<Body, number>();
+      let width = 0, height = 0, room = 0, covered = 0, sinceDrop = FIRST_PILE_MS, pile = 0;
       let edges: Body[] = [];
-      let waiting: Member[] = [];
 
-      const remove = (body: Body) => {
-        stickers.get(body)?.remove();
+      const forget = (body: Body) => {
         stickers.delete(body);
+        leavesAt.delete(body);
         Composite.remove(engine.world, body);
       };
 
       function layOut() {
-        for (const body of [...stickers.keys()]) remove(body);
+        for (const body of [...stickers.keys()]) forget(body);
+        layer!.replaceChildren();
         Composite.remove(engine.world, edges);
-        if (floor) Composite.remove(engine.world, floor);
         ({ width, height } = { width: hero!.clientWidth, height: hero!.clientHeight });
         room = width * Math.max(160, height - copy!.offsetTop - copy!.offsetHeight) * FULL;
-        covered = 0;
+        covered = pile = 0;
         const fixed = { isStatic: true };
-        edges = [-50, width + 50].map((x) => Bodies.rectangle(x, 0, 100, height * 6, fixed));
-        floor = Bodies.rectangle(width / 2, height + 50, width + 400, 100, fixed);
-        Composite.add(engine.world, [...edges, floor]);
+        edges = [
+          ...[-50, width + 50].map((x) => Bodies.rectangle(x, 0, 100, height * 6, fixed)),
+          Bodies.rectangle(width / 2, height + 50, width + 400, 100, fixed),
+        ];
+        Composite.add(engine.world, edges);
+      }
+
+      /** The full pile stays put while the next one lands in front of it. The one behind both, now hidden, fades away. */
+      function nextPile() {
+        pile++;
+        covered = 0;
+        for (const [body, element] of [...stickers]) {
+          if (leavesAt.get(body)! > pile) continue;
+          forget(body);
+          element.animate({ opacity: 0 }, { duration: 900, fill: "forwards" }).onfinish = () => element.remove();
+        }
       }
 
       function drop(member: Member, picked = false) {
@@ -142,8 +155,11 @@ export function NameDrop({ total, members }: { total: number; members: Member[] 
         const x = picked ? width / 2 : w / 2 + Math.random() * Math.max(0, width - w);
         const body = Bodies.rectangle(x, -h, w, h, {
           angle: (Math.random() - 0.5) * 0.7, chamfer: { radius: h / 2 - 1 }, restitution: 0.35, friction: 0.4, frictionAir: 0.012,
+          // Neighbouring piles pass through each other; the floor and walls (category 1) stop both.
+          collisionFilter: { category: pile % 2 ? 2 : 4, mask: pile % 2 ? 3 : 5 },
         });
         stickers.set(body, element);
+        leavesAt.set(body, pile + (picked ? PICKED_STAYS : 2));
         Composite.add(engine.world, body);
         covered += w * h;
       }
@@ -158,25 +174,11 @@ export function NameDrop({ total, members }: { total: number; members: Member[] 
       }
 
       function step(ms: number) {
-        if (!floor) {
-          // The floor is open: wait for the pile to fall out before starting the next one.
-          for (const body of [...stickers.keys()]) if (body.position.y > height + 120) remove(body);
-          if (!stickers.size) {
-            layOut();
-            for (const member of waiting) drop(member, true);
-            waiting = [];
-          }
-        } else if (covered >= room) {
-          fullFor += ms;
-          if (fullFor > HOLD_FULL_MS) {
-            Composite.remove(engine.world, floor);
-            floor = null;
-            fullFor = 0;
-            for (const body of stickers.keys()) Matter.Sleeping.set(body, false);
-          }
-        } else {
-          sinceDrop += ms;
-          if (sinceDrop >= DROP_EVERY_MS) { sinceDrop = 0; drop(deal()); }
+        sinceDrop += ms;
+        if (sinceDrop >= (pile ? LATER_PILES_MS : FIRST_PILE_MS)) {
+          sinceDrop = 0;
+          if (covered >= room) nextPile();
+          drop(deal());
         }
         Engine.update(engine, ms);
         for (const [body, element] of stickers) {
@@ -208,14 +210,7 @@ export function NameDrop({ total, members }: { total: number; members: Member[] 
       seen.observe(hero);
       sized.observe(hero);
       layer.addEventListener("pointerdown", toss);
-      stageRef.current = {
-        drop: (member) => {
-          // A chosen name gets its full time on screen, even if the pile was about to clear.
-          fullFor = 0;
-          if (floor) drop(member, true);
-          else waiting.push(member);
-        },
-      };
+      stageRef.current = { drop: (member) => drop(member, true) };
       stop = () => {
         cancelAnimationFrame(frame);
         seen.disconnect();
@@ -237,11 +232,14 @@ export function NameDrop({ total, members }: { total: number; members: Member[] 
     return [...new Map(found.map((member) => [member.join(), member])).values()].slice(0, 6);
   }, [key, members]);
 
+  // Only drawn on this visitor's screen: nothing they type is saved or sent.
+  const newcomer = shortName(search, "");
+
   function choose(member: Member) {
     setPaused(false);
     pausedRef.current = false;
     stageRef.current?.drop(member);
-    setDropped(`${member[0]} dropped in: ${eventsLabel(member[1])} registered.`);
+    setDropped(`${member[0]} dropped in: ${member[1] ? `${eventsLabel(member[1])} registered` : "new here"}. Press Pause to take a screenshot.`);
     setSearch("");
   }
 
@@ -253,14 +251,17 @@ export function NameDrop({ total, members }: { total: number; members: Member[] 
           <span ref={counterRef} aria-hidden="true">{total.toLocaleString("en-NG")}</span>
           {" "}of us, and counting.
         </h1>
-        <p>Meet the members signing up for our events. Find your name and drop it in.</p>
+        <p>Meet the members signing up for our events. Find your name, drop it in, then pause to take a screenshot.</p>
         <div className={styles.controls}>
-          <form className={styles.search} role="search" onSubmit={(event) => { event.preventDefault(); if (matches[0]) choose(matches[0]); }}>
+          <form className={styles.search} role="search" onSubmit={(event) => { event.preventDefault(); if (matches[0]) choose(matches[0]); else if (newcomer) choose([newcomer, 0]); }}>
             <label className="sr-only" htmlFor={searchId}>Find your first name</label>
             <input id={searchId} type="search" autoComplete="off" placeholder="Your first name" value={search} onChange={(event) => { setSearch(event.target.value); setDropped(""); }} />
             {key.length > 1 && <div className={styles.matches}>
               {matches.map((member) => <button key={member.join()} type="button" onClick={() => choose(member)}><strong>{member[0]}</strong> {eventsLabel(member[1])}</button>)}
-              {!matches.length && <p>No match. Only members who have registered for an event are here.</p>}
+              {!matches.length && <>
+                <p>No match yet. Names appear after your first event registration.</p>
+                {newcomer && <button type="button" onClick={() => choose([newcomer, 0])}><strong>Drop “{newcomer}” in anyway</strong> New</button>}
+              </>}
             </div>}
           </form>
           {still

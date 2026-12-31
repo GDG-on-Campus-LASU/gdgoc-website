@@ -22,6 +22,7 @@ Configure the Next.js server using `.env.local` or your private environment:
 | `NEXT_PUBLIC_API_BASE_URL` | Chapter API origin, `https://gdgoc-lasu-backend.vercel.app`. Supplies team, events and blog. Read at build time |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google web client ID for blog authors. Must match the one the API verifies. Read at build time |
 | `GOOGLE_SHEETS_WEB_APP_URL` | Server-only. Google Apps Script URL that receives bootcamp registrations |
+| `CRON_SECRET` | Server-only. A long random value. Vercel sends it with the daily events sync; without it the daily sync is refused and only the button at `/admin` works |
 | `SITE_REVALIDATE_SECRET` | Server-only. Shared with the API, which calls `/api/revalidate` after an admin change. Without it, changes appear within about five minutes |
 
 ## Chapter API
@@ -50,17 +51,21 @@ The test rolls back its temporary fixture. Do not share API keys or logs contain
 Run the unit tests, which need no local services:
 
 ```sh
-node --test scripts/{admin-access,chapter-content,special-days,past-events,import-members,content-input,gallery-input,gallery-motion}.test.mjs
+node --test scripts/{admin-access,chapter-content,special-days,past-events,gdg-events,import-members,content-input,gallery-input,gallery-motion}.test.mjs
 ```
 
 The `scripts/*-local.test.mjs` suites need local Supabase and refuse non-loopback URLs. The `team_members`, `events` and `articles` tables remain in the migrations but the site no longer reads them.
 
-## Community names
+## Google sync
 
-`/community` reads `app/community/members.json`: a total, and a short name ("Ada L.") with an event count for each member who has registered for at least one event. To refresh it, download the member list from the GDG community platform and run:
+Both kinds of synced content live in the `synced_content` table, one row each. Until its migration is applied, the site uses the lists built into the code.
+
+**Events** are copied from the chapter's public GDG page every day at 05:00 UTC (6 am in Lagos) by the schedule in `vercel.json`, or straight away with "Sync events now" at `/admin`. The sync reads the page's event links, then the schema.org summary on each event page. It keeps to that site's `robots.txt`: it waits two seconds between requests and never calls `/api/`. The page lists upcoming events and only the last few finished ones, so earlier events are in `app/data/past-events.ts`. An event the chapter already wrote up in its own admin app, on the same day with a similar title, is not shown twice.
+
+**Member names** can't be copied automatically, because Google only shows the member list to signed-in organisers. Download the list from the Members page of the GDG dashboard and upload it under "Google sync" at `/admin`. The browser turns each member with at least one event into a short name ("Ada L.") and a count, and only those are sent. Entries that don't look like a name are skipped, and so are accounts with more than 500 registrations. Keep a list of the emails of people who asked not to be shown and paste it with every upload, because each upload replaces all the names.
+
+To update the built-in names instead, run the command below. Keep both files outside this repository, since they hold personal details.
 
 ```bash
 node scripts/import-members.mjs ~/Downloads/members.csv ~/Documents/leave-out.txt
 ```
-
-The second file is optional: one email per line for people who asked not to be shown. Keep it, because every import rebuilds the list from scratch. Keep both files outside this repository, since they hold personal details. Entries that don't look like a name are skipped, and so are accounts with more than 500 registrations.
