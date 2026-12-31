@@ -5,7 +5,7 @@ import type { GalleryResult, FieldErrors } from "../lib/content-input";
 import { leaveOutList, memberColumns, parseCsv, publicMembers } from "../lib/member-names";
 import { saveCodeOfConduct } from "./content-actions";
 import { deleteGalleryAlbum, importDrivePhotos, openGalleryAlbum, publishGalleryPhoto, removeGalleryPhoto } from "./gallery-actions";
-import { saveMembers, syncEventsNow } from "./sync-actions";
+import { saveMembers, syncNow } from "./sync-actions";
 
 type Action = (state: null, form: FormData) => Promise<GalleryResult>;
 const control = "w-full rounded-lg border border-neutral-500 bg-white px-3 py-2 text-base aria-invalid:border-red-700";
@@ -67,10 +67,10 @@ export function ConductForm({ body }: { body: string }) {
   </ContentForm>;
 }
 
-export function SyncEventsForm() {
+export function SyncForm() {
   // A dropped connection rejects the call. Uncaught, it would replace the whole admin page.
-  const action = () => syncEventsNow().catch(() => ({ ok: false, code: "unavailable" }) as const);
-  return <ContentForm action={action} submit="Sync events now" success="Events are up to date.">
+  const action = () => syncNow().catch(() => ({ ok: false, code: "unavailable" }) as const);
+  return <ContentForm action={action} submit="Sync now" success="Events and the member count are up to date.">
     {() => <p>This can take up to a minute. Keep this page open.</p>}
   </ContentForm>;
 }

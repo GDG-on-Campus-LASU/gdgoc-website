@@ -7,14 +7,14 @@ import type { GdgEvent } from "./api/types";
 import { readEvents, readPosts } from "./chapter-api";
 import { lagosToday } from "./chapter-content";
 import { contentStore } from "./content-store";
-import { chapterEventLinks, eventFromPage, mergeEvents, tidyEvents } from "./gdg-events";
+import { chapterEventLinks, eventFromPage, memberCount, mergeEvents, tidyEvents } from "./gdg-events";
 import type { Community } from "./member-names";
 
 const chapterPage = "https://gdg.community.dev/gdg-on-campus-lagos-state-university-ojo-nigeria/";
 /** The pause that site's robots.txt asks for between requests. It also rules out /api/, so only public pages are read. */
 const CRAWL_DELAY_MS = 2_000;
 
-type Synced = { gdg_events: GdgEvent[]; members: Community };
+type Synced = { gdg_events: GdgEvent[]; members: Community; member_count: number };
 export type SyncedKey = keyof Synced;
 
 async function load(key: SyncedKey) {
@@ -38,7 +38,9 @@ async function readSynced<K extends SyncedKey>(key: K) {
 }
 
 export async function readCommunity(): Promise<Community> {
-  return await readSynced("members") ?? builtInCommunity as Community;
+  const [community, count] = await Promise.all([readSynced("members"), readSynced("member_count")]);
+  const { total, members } = community ?? builtInCommunity as Community;
+  return { total: count ?? total, members };
 }
 
 /** The chapter's own events, plus those on its GDG page. "failed" means the chapter's own could not be read. */
@@ -65,8 +67,8 @@ async function page(url: string) {
   return response.text();
 }
 
-/** Copies new and upcoming events from the chapter's public GDG page. Finished ones already saved are kept as they are. */
-export async function syncGdgEvents(): Promise<"synced" | "unreadable" | "unsaved"> {
+/** Copies the member total, and new and upcoming events, from the chapter's public GDG page. Finished ones already saved are kept as they are. */
+export async function syncGdgPage(): Promise<"synced" | "unreadable" | "unsaved"> {
   let saved: GdgEvent[];
   try {
     saved = ((await load("gdg_events"))?.value ?? []) as GdgEvent[];
@@ -75,6 +77,8 @@ export async function syncGdgEvents(): Promise<"synced" | "unreadable" | "unsave
   }
   try {
     const listing = await page(chapterPage);
+    const count = listing && memberCount(listing);
+    if (count && !await saveSynced("member_count", count)) return "unsaved";
     const links = listing ? chapterEventLinks(listing) : [];
     // The page always lists recent events, so none at all means its layout changed.
     if (!links.length) return "unreadable";

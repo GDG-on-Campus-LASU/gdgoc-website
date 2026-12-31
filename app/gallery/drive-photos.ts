@@ -35,7 +35,17 @@ export function joinAlbums(own: readonly StoredAlbum[], drive: readonly Album[])
   return [...joined, ...left];
 }
 
-/** Positions spread evenly through an album, so a preview doesn't show the same moment over and over. */
-export function spread(length: number, count: number) {
-  return Array.from({ length: Math.min(length, count) }, (_, i) => length <= count ? i : Math.floor((i * length) / count));
+/** A repeatable shuffle: the same seed gives the same order on the server and in the browser. */
+export function shuffled<T>(items: readonly T[], seed: number): T[] {
+  const result = [...items];
+  let state = seed >>> 0;
+  for (let i = result.length - 1; i > 0; i--) {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    const j = ((mixed ^ (mixed >>> 14)) >>> 0) % (i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
+export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];

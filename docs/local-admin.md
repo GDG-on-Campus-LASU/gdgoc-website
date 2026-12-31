@@ -60,9 +60,9 @@ The `scripts/*-local.test.mjs` suites need local Supabase and refuse non-loopbac
 
 ## Google sync
 
-Both kinds of synced content live in the `synced_content` table, one row each. Until its migration is applied, the site uses the lists built into the code.
+All synced content lives in the `synced_content` table, one row per kind. Until its migration is applied, the site uses the lists built into the code.
 
-**Events** are copied from the chapter's public GDG page every day at 05:00 UTC (6 am in Lagos) by the schedule in `vercel.json`, or straight away with "Sync events now" at `/admin`. The sync reads the page's event links, then the schema.org summary on each event page. It keeps to that site's `robots.txt`: it waits two seconds between requests and never calls `/api/`. The page lists upcoming events and only the last few finished ones, so earlier events are in `app/data/past-events.ts`. An event the chapter already wrote up in its own admin app, on the same day with a similar title, is not shown twice.
+**Events and the member count** are copied from the chapter's public GDG page every day at 05:00 UTC (6 am in Lagos) by the schedule in `vercel.json`, or straight away with "Sync now" at `/admin`. The sync reads the page's event links, then the schema.org summary on each event page. It keeps to that site's `robots.txt`: it waits two seconds between requests and never calls `/api/`. The page lists upcoming events and only the last few finished ones, so earlier events are in `app/data/past-events.ts`. An event the chapter already wrote up in its own admin app, on the same day with a similar title, is not shown twice.
 
 **Member names** can't be copied automatically, because Google only shows the member list to signed-in organisers. Download the list from the Members page of the GDG dashboard and upload it under "Google sync" at `/admin`. The browser turns each member with at least one event into a short name ("Ada L.") and a count, and only those are sent. Entries that don't look like a name are skipped, and so are accounts with more than 500 registrations. Keep a list of the emails of people who asked not to be shown and paste it with every upload, because each upload replaces all the names.
 

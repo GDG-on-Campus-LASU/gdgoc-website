@@ -5,7 +5,7 @@ import { signOutAdmin } from "./auth-actions";
 import { driveAlbumNames, listManagedAlbums } from "../lib/gallery-store";
 import { chapter } from "../Masthead";
 import { syncTimes } from "../lib/synced-content";
-import { ConductForm, DeleteContent, EventPhotosForm, MembersForm, SyncEventsForm } from "./AdminForms";
+import { ConductForm, DeleteContent, EventPhotosForm, MembersForm, SyncForm } from "./AdminForms";
 
 const section = "grid scroll-mt-6 gap-6 rounded-2xl border-2 bg-white p-5 sm:p-8";
 const listItem = "grid gap-3 border-t border-neutral-300 py-4 first:border-t-0 first:pt-0";
@@ -41,13 +41,13 @@ export async function AdminDashboard() {
         <h2 id="admin-sync" className="text-3xl font-black">Google sync</h2>
         <a className="w-fit font-semibold underline! underline-offset-4" href={chapter}>Open the chapter’s GDG page</a>
         <div className="grid gap-4">
-          <h3 className="text-xl font-extrabold">Events</h3>
-          <p>Events on the GDG page are copied here every morning. Use the button to copy them straight away. {lastUpdated(synced.events)}</p>
-          <SyncEventsForm />
+          <h3 className="text-xl font-extrabold">Events and member count</h3>
+          <p>Events and the number of members are copied from the GDG page every morning. Use the button to copy them straight away. {lastUpdated(synced.events)}</p>
+          <SyncForm />
         </div>
         <div className="grid gap-4 border-t-2 border-neutral-300 pt-5">
           <h3 className="text-xl font-extrabold">Member names</h3>
-          <p>Google only shows the member list to signed-in organisers, so it can’t be copied automatically. Upload a new download to refresh the <Link className="underline!" href="/community">Community page</Link>. {lastUpdated(synced.members)}</p>
+          <p>Google only shows members’ names to signed-in organisers, so they can’t be copied automatically. Upload a new download to refresh the <Link className="underline!" href="/community">Community page</Link>. {lastUpdated(synced.members)}</p>
           <MembersForm />
         </div>
       </section>

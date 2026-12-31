@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { Mark } from "../Masthead";
 import { GalleryImage } from "./GalleryImage";
-import { fullSizeUrl, spread, type Album } from "./drive-photos";
+import { fullSizeUrl, newSeed, shuffled, type Album } from "./drive-photos";
 import { PhotoRuler } from "./PhotoRuler";
 import { nextZoom, tileMotion } from "./gallery-motion";
 import styles from "./gallery.module.css";
@@ -49,7 +49,8 @@ function hideCursor(event: PointerEvent<HTMLElement>) {
   if (cursor) delete cursor.dataset.visible;
 }
 
-export function PhotoIndex({ albums }: { albums: Album[] }) {
+export function PhotoIndex({ albums, seed: firstSeed = 0 }: { albums: Album[]; seed?: number }) {
+  const [seed, setSeed] = useState(firstSeed);
   const [filter, setFilter] = useState<string | null>(null);
   const [limit, setLimit] = useState(pageSize);
   const [preview, setPreview] = useState<string | null>(null);
@@ -74,12 +75,16 @@ export function PhotoIndex({ albums }: { albums: Album[] }) {
   const index = selection?.index ?? 0;
   const photo = album?.gallery_photos[index];
   const count = album?.gallery_photos.length ?? 0;
-  const visible = filter ? albums.filter(({ id }) => id === filter) : albums;
+  const visible = useMemo(() => filter ? albums.filter(({ id }) => id === filter) : albums, [albums, filter]);
   const total = visible.reduce((length, entry) => length + entry.gallery_photos.length, 0);
 
   const sampled = visible.length > 1;
-  const tiles = visible.flatMap((entry) => (sampled ? spread(entry.gallery_photos.length, previewCount) : spread(Math.min(entry.gallery_photos.length, limit), limit))
-    .map((position) => ({ entry, position, image: entry.gallery_photos[position] })));
+  const tiles = useMemo(() => {
+    const photosOf = (entry: Album) => entry.gallery_photos.map((image, position) => ({ entry, position, image }));
+    // A few random photos from every album, mixed together, so small albums aren't lost among large ones.
+    return sampled ? shuffled(visible.flatMap((entry, index) => shuffled(photosOf(entry), seed + index + 1).slice(0, previewCount)), seed)
+      : visible.flatMap((entry) => photosOf(entry).slice(0, limit));
+  }, [visible, sampled, seed, limit]);
 
   useEffect(() => () => cancelAnimationFrame(gridFrame.current), []);
 
@@ -204,6 +209,7 @@ export function PhotoIndex({ albums }: { albums: Album[] }) {
           <span className={styles.category} data-gallery-category={id ?? "all"}>{title}<span /></span>
         </button>)}
       </div> : <Link href={`/gallery/${albums[0].id}`} data-cursor="BROWSE"><span className={styles.category} data-gallery-category="all">{albums[0].title}<span /></span></Link>}
+      {sampled && <button type="button" className={styles.shuffle} data-cursor="MIX" onClick={() => { resetGrid(); setSeed(newSeed()); window.scrollTo({ top: 0, behavior: "instant" }); }}>Shuffle</button>}
       <p role="status">{tiles.length < total && `${tiles.length} of `}{total.toLocaleString("en")} {total === 1 ? "photo" : "photos"}</p>
     </footer>
     <dialog

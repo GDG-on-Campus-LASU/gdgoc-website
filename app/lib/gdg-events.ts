@@ -7,6 +7,12 @@ export function chapterEventLinks(html: string) {
   return [...new Set(html.match(eventLink) ?? [])].map((href) => `${href}/`);
 }
 
+/** The chapter's member total. Its public page shows the number but not who the members are. */
+export function memberCount(html: string) {
+  const count = Number(/"members_count":(\d{1,7})\b/.exec(html)?.[1]);
+  return count > 0 ? count : null;
+}
+
 const entities: Record<string, string> = { "&amp;": "&", "&quot;": '"', "&#39;": "'", "&#x27;": "'", "&nbsp;": " ", "&lt;": "<", "&gt;": ">" };
 const plain = (value: unknown) => typeof value === "string"
   ? value.replace(/&(?:amp|quot|#39|#x27|nbsp|lt|gt);/g, (entity) => entities[entity]).replace(/\s+/g, " ").trim() : "";

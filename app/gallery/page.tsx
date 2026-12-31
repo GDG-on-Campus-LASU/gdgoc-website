@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { listGalleryAlbums } from "../lib/gallery-store";
+import { newSeed } from "./drive-photos";
 import { PhotoIndex } from "./PhotoIndex";
 import styles from "./gallery.module.css";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 async function Photos() {
   await connection();
-  return <PhotoIndex albums={await listGalleryAlbums()} />;
+  return <PhotoIndex albums={await listGalleryAlbums()} seed={newSeed()} />;
 }
 
 export default function GalleryPage() {

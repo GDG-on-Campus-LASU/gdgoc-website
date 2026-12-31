@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { chapterEventLinks, eventFromPage, mergeEvents, tidyEvents } from "../app/lib/gdg-events.ts";
+import { chapterEventLinks, eventFromPage, memberCount, mergeEvents, tidyEvents } from "../app/lib/gdg-events.ts";
 
 const base = "https://gdg.community.dev/events/details/google-gdg-on-campus-lagos-state-university-ojo-nigeria-presents-";
 const page = (data) => `<script type="application/ld+json">{"@type":"Organization"}</script><script type="application/ld+json">${JSON.stringify({ "@type": "Event", name: "Build &amp; Ship", startDate: "2027-02-05T23:30:00Z", endDate: "2027-02-06T01:00:00Z", description: "Line one.\nLine two.", eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode", ...data })}</script>`;
@@ -8,6 +8,11 @@ const page = (data) => `<script type="application/ld+json">{"@type":"Organizatio
 test("only this chapter's event links are followed", () => {
   const html = `<a href="${base}build-and-ship/"></a><a href="${base}build-and-ship/"></a><a href="https://gdg.community.dev/events/details/google-gdg-lagos-presents-other/"></a>`;
   assert.deepEqual(chapterEventLinks(html), [`${base}build-and-ship/`]);
+});
+
+test("the member total is read from the chapter page", () => {
+  assert.equal(memberCount('{"members_count":2814,"member_count_is_at_limit":false}'), 2814);
+  for (const html of ["<html></html>", '{"members_count":0}']) assert.equal(memberCount(html), null);
 });
 
 test("a GDG page becomes an event on its Lagos date", () => {

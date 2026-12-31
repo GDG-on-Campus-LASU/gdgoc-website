@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
 import { imagesInFolderPage, previewKey } from "../app/lib/drive.ts";
-import { driveAlbum, fullSizeUrl, joinAlbums, photoUrl, spread } from "../app/gallery/drive-photos.ts";
+import { driveAlbum, fullSizeUrl, joinAlbums, photoUrl, shuffled } from "../app/gallery/drive-photos.ts";
 
 const albums = JSON.parse(fs.readFileSync(new URL("../app/data/drive-albums.json", import.meta.url)));
 
@@ -40,7 +40,11 @@ test("imported and uploaded photos have a small copy", () => {
   assert.equal(previewKey("3f2504e0"), null);
 });
 
-test("previews are spread through an album", () => {
-  assert.deepEqual(spread(3, 12), [0, 1, 2]);
-  assert.deepEqual(spread(100, 4), [0, 25, 50, 75]);
+test("a shuffle keeps every photo and repeats for the same seed", () => {
+  const items = Array.from({ length: 50 }, (_, i) => i);
+  const order = shuffled(items, 7);
+  assert.deepEqual([...order].sort((a, b) => a - b), items);
+  assert.deepEqual(shuffled(items, 7), order);
+  assert.notDeepEqual(shuffled(items, 8), order);
+  assert.notDeepEqual(order, items);
 });
