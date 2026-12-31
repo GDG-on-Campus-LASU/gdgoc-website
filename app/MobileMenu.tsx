@@ -1,10 +1,22 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 export function MobileMenu({ children }: { children: ReactNode }) {
+  const menu = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    // Not "click": iPhones don't send one for a tap on plain page content.
+    function closeOutside(event: PointerEvent) {
+      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, []);
+
   return (
     <details
+      ref={menu}
       className="mobile-menu"
       onClick={(event) => {
         if (event.target instanceof Element && event.target.closest("a")) {

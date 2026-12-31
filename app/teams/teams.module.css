@@ -30,8 +30,10 @@
 .portrait { display: block; object-fit: cover; object-position: center 30%; }
 .initials { display: grid; place-items: center; font-size: clamp(44px, 6vw, 90px); font-weight: 900; letter-spacing: -.04em; text-transform: uppercase; }
 .details { display: grid; flex: 1; grid-template-rows: 1fr auto; gap: 8px; padding: 15px clamp(12px, 1.25vw, 20px) 12px; border-radius: 2px 2px 13px 13px; background: white; }
-.socials { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.socials a, .socials span { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e5d2a4; border-radius: 50%; }
+/* Every card leaves room for five icons, so they stay on one row and match in size across cards. */
+.socials { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.socials li { flex: none; width: min(44px, (100% - 16px) / 5); }
+.socials a, .socials span { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 1px solid #e5d2a4; border-radius: 50%; }
 .socials a { background: #fff6dd; color: var(--ink); }
 .socials a:hover { background: var(--yellow); border-color: var(--ink); }
 .socials span { color: #71695d; border-color: #e8e0d5; }

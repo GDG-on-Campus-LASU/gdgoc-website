@@ -10,7 +10,7 @@ import { conductSections } from "./lib/content-input";
 import { readEvents } from "./lib/chapter-api";
 import { eventGroups, lagosToday } from "./lib/chapter-content";
 import { readCodeOfConduct } from "./lib/content-store";
-import { FooterLinks } from "./SiteFooter";
+import { FooterLinks, FooterSites } from "./SiteFooter";
 
 const calendar = `${chapter}#data-block-for-upcomingEvents-Z6QAvnSeCT`;
 const eventDay = new Intl.DateTimeFormat("en-NG", { day: "2-digit", timeZone: "UTC" });
@@ -378,6 +378,7 @@ export default function Home() {
           <div className="footer-word" aria-hidden="true">
             GDGOC LASU
           </div>
+          <FooterSites />
           <p className="footer-caption">
             Google Developer Groups on Campus, Lagos State University
           </p>

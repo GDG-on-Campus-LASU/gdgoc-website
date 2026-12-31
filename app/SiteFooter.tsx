@@ -20,11 +20,22 @@ export function FooterLinks() {
   );
 }
 
+const sites = ["lasutechx.gdgoclasu.com", "bootcamp.gdgoclasu.com", "lms.gdgoclasu.com"];
+
+export function FooterSites() {
+  return (
+    <ul className="footer-sites" aria-label="More GDGOC LASU sites">
+      {sites.map((site) => <li key={site}><a href={`https://${site}/`}>{site}</a></li>)}
+    </ul>
+  );
+}
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <FooterLinks />
       <div className="footer-word" aria-hidden="true">GDGOC LASU</div>
+      <FooterSites />
       <p className="footer-caption">Google Developer Groups on Campus, Lagos State University</p>
     </footer>
   );
