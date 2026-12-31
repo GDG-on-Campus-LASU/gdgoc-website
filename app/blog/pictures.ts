@@ -40,6 +40,9 @@ export function chapterPictures(post: { slug: string; title: string; tags: strin
   return { album: { id: album.id, title: album.title }, pictures };
 }
 
+/** The chapter photo standing in as a cover. The blog list and the article must agree on it. */
+export const chapterCover = (post: { slug: string; title: string; tags: string[] }, albums: readonly ChapterAlbum[]) => chapterPictures(post, albums, 8).pictures[7];
+
 const drivePhoto = /^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)=w\d+$/;
 /** Drive photos come in any width, and have a second address to try when the first fails. */
 export function pictureSources(src: string) {

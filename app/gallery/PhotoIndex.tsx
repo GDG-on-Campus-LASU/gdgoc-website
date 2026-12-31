@@ -6,7 +6,7 @@ import { Mark } from "../Masthead";
 import { GalleryImage } from "./GalleryImage";
 import { fullSizeUrl, newSeed, shuffled, type Album } from "./drive-photos";
 import { PhotoRuler } from "./PhotoRuler";
-import { nextZoom, tileMotion } from "./gallery-motion";
+import { croppedFlight, ease, fullPrint, nextZoom, tileMotion } from "./gallery-motion";
 import styles from "./gallery.module.css";
 
 const previewCount = 12;
@@ -15,24 +15,11 @@ const pageSize = 60;
 let viewed = false;
 
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const ease = "cubic-bezier(.16, 1, .3, 1)";
 const number = (value: number, count: number) => String(value).padStart(Math.max(2, String(count).length), "0");
 
 function mapped(source: DOMRect, target: DOMRect) {
   return `translate(${source.left - target.left}px, ${source.top - target.top}px) scale(${source.width / target.width}, ${source.height / target.height})`;
 }
-
-function croppedFlight(source: DOMRect, target: DOMRect): Keyframe {
-  const scale = Math.max(source.width / target.width, source.height / target.height);
-  const x = (target.width - source.width / scale) / 2;
-  const y = (target.height - source.height / scale) / 2;
-  return {
-    transform: `translate(${source.left - target.left - x * scale}px, ${source.top - target.top - y * scale}px) scale(${scale})`,
-    clipPath: `inset(${y}px ${x}px)`,
-  };
-}
-
-const fullPrint = { transform: "none", clipPath: "inset(0px)" };
 
 function trackCursor(event: PointerEvent<HTMLElement>) {
   if (event.pointerType !== "mouse") return;

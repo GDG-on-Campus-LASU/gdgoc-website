@@ -60,20 +60,20 @@
 .featureCopy {
   display: grid;
   align-content: center;
-  gap: 1rem;
-  padding: clamp(1.4rem, 4vw, 3rem);
+  gap: .7rem;
+  padding: clamp(1.25rem, 2.6vw, 2rem);
 }
 
 .featurePicture {
   display: block;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 2 / 1;
   border-block-end: 2px solid var(--ink);
 }
 
 @media (min-width: 900px) {
-  .feature { grid-template-columns: 1.1fr 1fr; }
+  .feature { grid-template-columns: 1.6fr 1fr; }
   /* Out of the flow, so the words set the height of the card and the picture fills it. */
-  .featurePicture { position: relative; order: 1; aspect-ratio: auto; min-height: 26rem; border-block-end: 0; border-inline-start: 2px solid var(--ink); }
+  .featurePicture { position: relative; order: 1; aspect-ratio: auto; border-block-end: 0; border-inline-start: 2px solid var(--ink); }
   .featurePicture > span { position: absolute; inset: 0; }
 }
 
@@ -93,9 +93,11 @@
 }
 
 .feature h2 {
-  font-size: clamp(1.9rem, 4.4vw, 3.1rem);
-  max-width: 22ch;
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  max-width: 26ch;
 }
+
+.feature .lede { font-size: 1.05rem; }
 
 .meta {
   display: flex;
@@ -190,13 +192,11 @@
 @media (prefers-reduced-motion: no-preference) {
   .arrow { transition: translate 220ms cubic-bezier(.3, 1.6, .5, 1); }
   :is(.feature, .row):hover .arrow { translate: 6px 0; }
-  .rowPicture { transition: rotate 320ms cubic-bezier(.3, 1.6, .5, 1), scale 320ms cubic-bezier(.3, 1.6, .5, 1); }
-  .row:hover .rowPicture { rotate: -3deg; scale: 1.06; }
 
   @supports (animation-timeline: view()) and (animation-range: entry) {
-    /* Pictures in the text open up from a thin strip as they come into view. */
-    .articleBody img { animation: unfold linear backwards; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+    /* Pictures in the text fade in as they come into view. */
+    .articleBody img { animation: fade-in linear backwards; animation-timeline: view(); animation-range: entry 0% entry 70%; }
   }
 }
 
-@keyframes unfold { from { clip-path: inset(38% 12% round 1rem); scale: .92; } to { clip-path: inset(0 round 1rem); } }
+@keyframes fade-in { from { opacity: 0; } }
