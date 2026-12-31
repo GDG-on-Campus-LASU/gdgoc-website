@@ -4,7 +4,7 @@ import { useActionState, useId, useState, type ReactNode } from "react";
 import type { GalleryResult, FieldErrors } from "../lib/content-input";
 import { leaveOutList, memberColumns, parseCsv, publicMembers } from "../lib/member-names";
 import { saveCodeOfConduct } from "./content-actions";
-import { createGalleryAlbum, deleteGalleryAlbum, importDrivePhotos, publishGalleryPhoto, removeGalleryPhoto } from "./gallery-actions";
+import { deleteGalleryAlbum, importDrivePhotos, openGalleryAlbum, publishGalleryPhoto, removeGalleryPhoto } from "./gallery-actions";
 import { saveMembers, syncEventsNow } from "./sync-actions";
 
 type Action = (state: null, form: FormData) => Promise<GalleryResult>;
@@ -21,8 +21,8 @@ const failureCopy = {
   unavailable: "The change could not be confirmed. Reload the page before trying again.",
 };
 
-function Field({ name, label, error, initial = "", type = "text", required, maxLength, multiline, hint }: {
-  name: string; label: string; error?: string; initial?: string; type?: string; required?: boolean; maxLength?: number; multiline?: boolean; hint?: string;
+function Field({ name, label, error, initial = "", type = "text", required, maxLength, multiline, hint, choices }: {
+  name: string; label: string; error?: string; initial?: string; type?: string; required?: boolean; maxLength?: number; multiline?: boolean; hint?: string; choices?: string[];
 }) {
   const id = useId();
   const [value, setValue] = useState(initial);
@@ -31,7 +31,8 @@ function Field({ name, label, error, initial = "", type = "text", required, maxL
     <div className="grid gap-1">
       <label htmlFor={id} className="font-bold">{label}</label>
       {multiline ? <textarea {...common} rows={name === "body" ? 10 : 4} onChange={(event) => setValue(event.target.value)} />
-        : <input {...common} type={type} onChange={(event) => setValue(event.target.value)} />}
+        : <input {...common} type={type} list={choices && `${id}-choices`} onChange={(event) => setValue(event.target.value)} />}
+      {choices && <datalist id={`${id}-choices`}>{choices.map((choice) => <option key={choice} value={choice} />)}</datalist>}
       {(error || hint) && <p id={`${id}-help`} className={`text-sm ${error ? "font-semibold text-red-800" : "text-neutral-700"}`}>{error || hint}</p>}
     </div>
   );
@@ -103,81 +104,103 @@ export function MembersForm() {
   </ContentForm>;
 }
 
-export function AlbumForm() {
-  return <ContentForm action={createGalleryAlbum} submit="Create album" success="Album created." clear>
-    {(errors) => <Field name="title" label="Album name" error={errors.title} required maxLength={120} />}
-  </ContentForm>;
-}
-
-type AlbumOption = { id: string; title: string };
-
-function AlbumSelect({ albums, error }: { albums: AlbumOption[]; error?: string }) {
-  const id = useId();
-  const [value, setValue] = useState("");
-  return <>
-    <label className="grid gap-1 font-bold" htmlFor={id}>Album
-      <select className={control} id={id} name="albumId" required value={value} onChange={(event) => setValue(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}>
-        <option value="" disabled>Choose an album</option>
-        {albums.map((album) => <option value={album.id} key={album.id}>{album.title}</option>)}
-      </select>
-    </label>
-    {error && <p id={`${id}-error`} className="text-sm font-semibold text-red-800">{error}</p>}
-  </>;
-}
-
 const photoCount = (count: number) => `${count} ${count === 1 ? "photo" : "photos"}`;
 
-export function DriveImportForm({ albums }: { albums: AlbumOption[] }) {
-  const [progress, setProgress] = useState<{ added: number; left: number; failed: number; stopped?: boolean } | null>(null);
+/** Redrawing the photo makes it small enough to send and leaves out hidden details such as where it was taken. */
+async function resized(image: ImageBitmap, longest: number) {
+  const scale = Math.min(1, longest / Math.max(image.width, image.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const context = canvas.getContext("2d")!;
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  for (const quality of [.85, .65, .45]) {
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+    if (blob && blob.size < 1_900_000) return new File([blob], "photo.jpg", { type: "image/jpeg" });
+  }
+  return null;
+}
 
-  async function importAll(_: null, form: FormData): Promise<GalleryResult> {
+type Progress = { added: number; left: number; failed: number; stopped?: boolean };
+const stopped = { ok: false, code: "unavailable", fieldErrors: { id: "This stopped before finishing. Check your connection, then add the same photos again. Ones already added won’t be repeated." } } as const;
+
+export function EventPhotosForm({ albums }: { albums: string[] }) {
+  const id = useId();
+  const [progress, setProgress] = useState<Progress | null>(null);
+
+  // A dropped connection rejects a call. Uncaught, it would replace the whole admin page.
+  const lost = () => ({ ok: false, code: "unavailable" }) as const;
+
+  async function add(_: null, form: FormData): Promise<GalleryResult> {
+    const files = form.getAll("photos").filter((file): file is File => file instanceof File && file.size > 0);
+    const folder = String(form.get("folder") ?? "").trim();
+    const title = String(form.get("title") ?? "").trim();
+    if (!files.length && !folder) return { ok: false, code: "invalid", fieldErrors: { folder: "Paste a Google Drive folder link, or choose photos below." } };
+    const name = new FormData();
+    name.set("title", title);
+    const album = await openGalleryAlbum(name).catch(lost);
+    if (!album.ok) return album;
+
     let added = 0;
     let failed = 0;
-    while (true) {
-      // A dropped connection rejects the call. Uncaught, it would replace the whole admin page.
-      const result = await importDrivePhotos(form).catch(() => ({ ok: false, code: "unavailable" }) as const);
-      if (!result.ok) {
-        setProgress((current) => current && { ...current, stopped: true });
-        return result.code === "unavailable"
-          ? { ...result, fieldErrors: { id: "The import stopped. Check your connection, then import the same folder again. Photos already added won’t be repeated." } }
-          : result;
+    const stop = (result: Exclude<GalleryResult, { ok: true }>) => {
+      setProgress((current) => current && { ...current, stopped: true });
+      return result.code === "unavailable" ? stopped : result;
+    };
+    if (folder) {
+      const drive = new FormData();
+      drive.set("albumId", album.id);
+      drive.set("folder", folder);
+      while (true) {
+        const result = await importDrivePhotos(drive).catch(lost);
+        if (!result.ok) return stop(result);
+        added += result.added;
+        failed += result.failed;
+        // Never offering a photo twice guarantees the loop ends.
+        for (const tried of result.tried) drive.append("skip", tried);
+        setProgress({ added, left: result.left + files.length, failed });
+        if (!result.left) break;
       }
-      added += result.added;
-      failed += result.failed;
-      // Never offering a photo twice guarantees the loop ends.
-      for (const id of result.tried) form.append("skip", id);
-      setProgress({ added, left: result.left, failed });
-      if (!result.left) return { ok: true };
     }
+    for (const [index, file] of files.entries()) {
+      const image = await createImageBitmap(file).catch(() => null);
+      const [photo, small] = image ? [await resized(image, 1600), await resized(image, 480)] : [];
+      image?.close();
+      if (photo) {
+        const upload = new FormData();
+        upload.set("albumId", album.id);
+        upload.set("altText", `${title}, uploaded photo ${index + 1}`);
+        upload.set("photo", photo);
+        if (small) upload.set("small", small);
+        const result = await publishGalleryPhoto(null, upload).catch(lost);
+        if (result.ok) added += 1;
+        else if (result.code === "invalid") failed += 1;
+        else return stop(result);
+      } else failed += 1;
+      setProgress({ added, left: files.length - index - 1, failed });
+    }
+    return { ok: true };
   }
 
-  const missed = progress?.failed ? ` ${photoCount(progress.failed)} couldn’t be copied.` : "";
+  const missed = progress?.failed ? ` ${photoCount(progress.failed)} couldn’t be read, so save ${progress.failed === 1 ? "it" : "them"} as JPEG and try again.` : "";
   return <div className="grid gap-4" onSubmit={() => setProgress(null)}>
-    <ContentForm action={importAll} submit="Import photos" success={progress?.added ? `Added ${photoCount(progress.added)}.${missed}` : missed.trim() || "This album already has every photo in the folder."} clear>
+    <ContentForm action={add} submit="Add photos" success={progress?.added ? `Added ${photoCount(progress.added)}. They’re in the gallery now.${missed}` : missed.trim() || "This album already has every photo in the folder."} clear>
       {(errors) => <>
-        <AlbumSelect albums={albums} error={errors.albumId} />
-        <Field name="folder" label="Google Drive folder link" type="url" error={errors.folder} required maxLength={2048} hint="Share the folder as “Anyone with the link” first. Every photo in it becomes public here, so remove any that aren’t approved. If you delete a photo here later, delete it from the folder too, or the next import adds it back." />
+        <Field name="title" label="Event name" error={errors.title} required maxLength={120} choices={albums} hint="This becomes the album name. Use an existing name to add more photos to that album." />
+        <Field name="folder" label="Google Drive folder link" type="url" error={errors.folder} maxLength={2048} hint="Share the folder as “Anyone with the link” first. Photos inside other folders aren’t included. If you later delete a photo here, delete it from the folder too, or the next import adds it back." />
+        <div className="grid gap-1">
+          <label className="font-bold" htmlFor={`${id}-files`}>Or choose photos from this device</label>
+          <input className={control} id={`${id}-files`} name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-describedby={`${id}-files-help`} />
+          <p id={`${id}-files-help`} className="text-sm text-neutral-700">Choose as many as you like. Large photos are made smaller for you. Everything you add is public, so leave out any that aren’t approved.</p>
+        </div>
       </>}
     </ContentForm>
     {/* Outside the form, because assistive technology may hold back updates inside a busy region. */}
     <p role="status" className="empty:hidden">{progress?.stopped ? `Added ${photoCount(progress.added)} before stopping.`
       : progress?.left ? `Added ${photoCount(progress.added)}, ${progress.left} left. Keep this page open.` : ""}</p>
   </div>;
-}
-
-export function GalleryPhotoForm({ albums }: { albums: AlbumOption[] }) {
-  const id = useId();
-  return <ContentForm action={publishGalleryPhoto} submit="Publish photo" success="Photo published." clear>
-    {(errors) => <>
-      <AlbumSelect albums={albums} error={errors.albumId} />
-      <Field name="altText" label="Photo description" error={errors.altText} required maxLength={160} hint="Describe what’s in the photo for people who can’t see it." />
-      <div className="grid gap-1">
-        <label className="font-bold" htmlFor={`${id}-file`}>Photo</label>
-        <input className={control} id={`${id}-file`} name="photo" type="file" accept="image/jpeg,image/png,image/webp" required aria-invalid={Boolean(errors.photo)} aria-describedby={`${id}-file-help`} />
-        <p id={`${id}-file-help`} className={`text-sm ${errors.photo ? "font-semibold text-red-800" : "text-neutral-700"}`}>{errors.photo ?? "JPEG, PNG or WebP, up to 2 MB. Upload only approved photos and remove private location data before publishing."}</p>
-      </div>
-    </>}
-  </ContentForm>;
 }
 
 export function DeleteContent({ id, name, kind }: { id: string; name: string; kind: "album" | "photo" }) {

@@ -17,10 +17,22 @@ export function driveAlbum({ id, title, photos }: { id: string; title: string; p
   return { id, title, gallery_photos: photos.map((photo, index) => ({ id: photo, alt_text: `${title}, photo ${index + 1}` })) };
 }
 
-/** Uploaded albums come first and replace a Drive album with the same name. */
-export function joinAlbums(own: readonly Album[], drive: readonly Album[]) {
-  const names = new Set(own.map(({ title }) => title.trim().toLowerCase()));
-  return [...own, ...drive.filter(({ title }) => !names.has(title.toLowerCase()))];
+type StoredAlbum = { id: string; title: string; gallery_photos: (Photo & { storage_key: string })[] };
+export const sameTitle = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Uploaded albums come first. One with the same name as a Drive album is shown together with it, without repeating photos imported from it. */
+export function joinAlbums(own: readonly StoredAlbum[], drive: readonly Album[]): Album[] {
+  const left = [...drive];
+  const joined = own.map(({ id, title, gallery_photos }) => {
+    const match = left.findIndex((album) => sameTitle(album.title, title));
+    const [older] = match < 0 ? [] : left.splice(match, 1);
+    const imported = new Set(gallery_photos.map(({ storage_key }) => storage_key.split("/").pop()));
+    return { id, title, gallery_photos: [
+      ...gallery_photos.map(({ id, alt_text }) => ({ id, alt_text })),
+      ...(older?.gallery_photos.filter((photo) => !imported.has(photo.id)) ?? []),
+    ] };
+  });
+  return [...joined, ...left];
 }
 
 /** Positions spread evenly through an album, so a preview doesn't show the same moment over and over. */

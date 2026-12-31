@@ -1,9 +1,9 @@
 export type DriveImage = { id: string; thumbnailLink?: string };
 type Folder = { id: string; resourceKey: string | null };
 
-/* @info - Imported photos have a small copy for the gallery grid. Photos uploaded one at a time do not. */
+/* @info - Every photo has a small copy for the gallery grid, except older ones whose key has no folder. */
 export function previewKey(storageKey: string) {
-  return storageKey.startsWith("drive/") ? storageKey.replace("drive/", "drive-small/") : null;
+  return /^(?:drive|upload)\//.test(storageKey) ? storageKey.replace("/", "-small/") : null;
 }
 
 export function driveFolder(link: string): Folder | null {
@@ -16,6 +16,27 @@ export function driveFolder(link: string): Folder | null {
     return { id, resourceKey };
   } catch {
     return null;
+  }
+}
+
+/** Photos in Drive's own public view of a shared folder. Used when no Google API key is set up. */
+export function imagesInFolderPage(html: string): DriveImage[] {
+  return html.split('<div class="flip-entry"').slice(1).flatMap((entry) => {
+    const id = /^ id="entry-([\w-]+)"/.exec(entry)?.[1];
+    const name = /flip-entry-title">([^<]*)</.exec(entry)?.[1] ?? "";
+    return id && /\.(?:jpe?g|png|webp|heic|heif)$/i.test(name.trim()) ? [{ id, thumbnailLink: `https://lh3.googleusercontent.com/d/${id}=s1600` }] : [];
+  });
+}
+
+export async function listSharedImages({ id, resourceKey }: Folder) {
+  const query = new URLSearchParams({ id, ...(resourceKey && { resourcekey: resourceKey }) });
+  try {
+    const response = await fetch(`https://drive.google.com/embeddedfolderview?${query}`, { cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(20_000) });
+    if (response.status === 404 || response.status === 403 || (response.status >= 300 && response.status < 400)) return { status: "not-shared" } as const;
+    if (!response.ok) return { status: "unavailable" } as const;
+    return { status: "found", images: imagesInFolderPage(await response.text()) } as const;
+  } catch {
+    return { status: "unavailable" } as const;
   }
 }
 

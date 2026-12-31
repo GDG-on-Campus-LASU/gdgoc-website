@@ -2,10 +2,10 @@ import Link from "next/link";
 import { RetryButton } from "../RetryButton";
 import { readCodeOfConduct } from "../lib/content-store";
 import { signOutAdmin } from "./auth-actions";
-import { listManagedAlbums } from "../lib/gallery-store";
+import { driveAlbumNames, listManagedAlbums } from "../lib/gallery-store";
 import { chapter } from "../Masthead";
 import { syncTimes } from "../lib/synced-content";
-import { AlbumForm, ConductForm, DeleteContent, DriveImportForm, GalleryPhotoForm, MembersForm, SyncEventsForm } from "./AdminForms";
+import { ConductForm, DeleteContent, EventPhotosForm, MembersForm, SyncEventsForm } from "./AdminForms";
 
 const section = "grid scroll-mt-6 gap-6 rounded-2xl border-2 bg-white p-5 sm:p-8";
 const listItem = "grid gap-3 border-t border-neutral-300 py-4 first:border-t-0 first:pt-0";
@@ -54,29 +54,25 @@ export async function AdminDashboard() {
       <section id="gallery" className={section} aria-labelledby="admin-gallery">
         <h2 id="admin-gallery" className="text-3xl font-black">Gallery</h2>
         {albums === null ? <ListUnavailable /> : <>
-          <AlbumForm />
-          {albums.length ? <>
-            <div className="grid gap-4 border-t-2 border-neutral-300 pt-5">
-              <h3 className="text-xl font-extrabold">Publish a photo</h3>
-              <GalleryPhotoForm albums={albums.map(({ id, title }) => ({ id, title }))} />
-            </div>
-            <div className="grid gap-4 border-t-2 border-neutral-300 pt-5">
-              <h3 className="text-xl font-extrabold">Import from Google Drive</h3>
-              <DriveImportForm albums={albums.map(({ id, title }) => ({ id, title }))} />
-            </div>
+          <div className="grid gap-4">
+            <h3 className="text-xl font-extrabold">Add event photos</h3>
+            <EventPhotosForm albums={[...new Set([...albums.map(({ title }) => title), ...driveAlbumNames])]} />
+          </div>
+          {albums.length > 0 && <div className="grid gap-4 border-t-2 border-neutral-300 pt-5">
+            <h3 className="text-xl font-extrabold">Albums added here</h3>
             <ul className="grid gap-4" aria-label="Albums">
               {albums.map((album) => <li key={album.id} className={listItem}>
-                <h3 className="text-xl font-extrabold [overflow-wrap:anywhere]">{album.title}</h3>
-                {album.gallery_photos.length ? <ul className="grid gap-3">
+                <h4 className="text-lg font-extrabold [overflow-wrap:anywhere]">{album.title}</h4>
+                {album.gallery_photos.length ? <details><summary className="cursor-pointer py-2 font-semibold">Show {album.gallery_photos.length} {album.gallery_photos.length === 1 ? "photo" : "photos"}</summary><ul className="grid gap-3">
                   {album.gallery_photos.map((photo) => <li key={photo.id} className="grid gap-2 rounded-xl border border-neutral-300 p-3">
                     <a href={`/gallery/photos/${photo.id}`} className="w-fit font-semibold underline [overflow-wrap:anywhere]">{photo.alt_text}</a>
                     <DeleteContent id={photo.id} name={photo.alt_text} kind="photo" />
                   </li>)}
-                </ul> : <p>No photos yet. This album is not public.</p>}
+                </ul></details> : <p>No photos yet. This album is not public.</p>}
                 <DeleteContent id={album.id} name={album.title} kind="album" />
               </li>)}
             </ul>
-          </> : <p>Create an album before publishing your first photo.</p>}
+          </div>}
         </>}
       </section>
       <section id="code-of-conduct" className={section} aria-labelledby="admin-conduct">

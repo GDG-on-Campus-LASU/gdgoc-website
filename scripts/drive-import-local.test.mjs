@@ -137,8 +137,6 @@ test("an approved admin copies a shared folder once", async () => {
     assert.match((await importDrivePhotos(form(albumId, "https://example.com/x"))).fieldErrors.folder, /Google Drive folder/);
     drive = { status: 200, files: race };
     assert.deepEqual(await importDrivePhotos(form(randomUUID())), { ok: false, code: "not_found" });
-    delete process.env.GOOGLE_DRIVE_API_KEY;
-    assert.match((await importDrivePhotos(form(albumId))).fieldErrors.folder, /isn’t set up/);
   } finally {
     const saved = await photos(albumId);
     await db.from("gallery_photos").delete().eq("album_id", albumId);

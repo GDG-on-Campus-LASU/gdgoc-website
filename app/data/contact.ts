@@ -24,7 +24,6 @@ export const socials: SocialLink[] = [
   { id: 'x', label: 'X (Twitter)', url: 'https://x.com/gdgoc_lasu', handle: '@gdgoc_lasu' },
   { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/gdg-on-campus-lasu', handle: 'GDG on Campus LASU' },
   { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/gdgoc_lasu', handle: '@gdgoc_lasu' },
-  { id: 'whatsapp', label: 'WhatsApp community', url: 'https://chat.whatsapp.com/KiGTFlGEeNcCXDmGaS4O1p', handle: 'GDG on Campus LASU Community' },
   { id: 'youtube', label: 'YouTube', url: '', handle: '' },
 ];
 

@@ -1,11 +1,11 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../lib/admin-session";
 import { driveImportInput, galleryAlbumInput, galleryPhotoInput, imageProblem, recordId, type GalleryResult } from "../lib/content-input";
 import { contentStore } from "../lib/content-store";
-import { downloadDriveImage, driveFolder, listDriveImages, previewKey, type DriveImage } from "../lib/drive";
+import { downloadDriveImage, driveFolder, listDriveImages, listSharedImages, previewKey, type DriveImage } from "../lib/drive";
 import { GALLERY_PHOTOS } from "../lib/gallery-store";
 
 type Database = NonNullable<ReturnType<typeof contentStore>>;
@@ -37,13 +37,18 @@ async function removeObject(db: Database, key: string) {
   if (error) console.warn("Private gallery photo cleanup failed.");
 }
 
-export async function createGalleryAlbum(_: GalleryResult | null, form: FormData): Promise<GalleryResult> {
+/** Finds the album with this name, or creates it. An album stays hidden until it has a photo. */
+export async function openGalleryAlbum(form: FormData): Promise<{ ok: true; id: string } | Exclude<GalleryResult, { ok: true }>> {
   const admin = await galleryAdmin();
   if (!admin.ok) return admin;
   const input = galleryAlbumInput(form);
   if (!input.ok) return { ok: false, code: "invalid", fieldErrors: input.fieldErrors };
-  const result = await admin.db.from("gallery_albums").insert(input.value);
-  return result.error ? unavailable : galleryChanged();
+  const albums = await admin.db.from("gallery_albums").select("id,title");
+  if (albums.error) return unavailable;
+  const same = albums.data.find(({ title }) => title.trim().toLowerCase() === input.value.title.toLowerCase());
+  if (same) return { ok: true, id: same.id };
+  const created = await admin.db.from("gallery_albums").insert(input.value).select("id").single();
+  return created.error ? unavailable : { ok: true, id: created.data.id };
 }
 
 export async function publishGalleryPhoto(_: GalleryResult | null, form: FormData): Promise<GalleryResult> {
@@ -57,11 +62,16 @@ export async function publishGalleryPhoto(_: GalleryResult | null, form: FormDat
   if (album.error) return unavailable;
   if (!album.data) return notFound;
 
-  const key = randomUUID();
-  const uploaded = await db.storage.from(GALLERY_PHOTOS).upload(key, photo, { contentType: photo.type });
+  // The same photo always gets the same key, so choosing it again never adds a second copy.
+  const key = `upload/${albumId}/${createHash("sha256").update(new Uint8Array(await photo.arrayBuffer())).digest("hex")}`;
+  const small = form.get("small");
+  const [uploaded] = await Promise.all([
+    db.storage.from(GALLERY_PHOTOS).upload(key, photo, { contentType: photo.type, upsert: true }),
+    small instanceof File ? savePreview(db, small, key) : null,
+  ]);
   if (uploaded.error) return unavailable;
   const { error } = await db.from("gallery_photos").insert({ album_id: albumId, storage_key: key, alt_text: altText });
-  if (error) {
+  if (error && error.code !== "23505") {
     if (error.code === "23503") await removeObject(db, key);
     else console.warn("Could not confirm gallery publication. Check private storage references.");
     return error.code === "23503" ? notFound : unavailable;
@@ -75,9 +85,8 @@ const DRIVE_BATCH = 6;
 const ALBUM_LIMIT = 1000;
 
 /* @info - Best effort: without a preview the grid falls back to the full photo. */
-async function copyDrivePreview(db: Database, image: DriveImage, storageKey: string) {
+async function savePreview(db: Database, preview: File | null, storageKey: string) {
   const path = previewKey(storageKey);
-  const preview = await downloadDriveImage(image, 480);
   if (!path || !preview || await imageProblem(preview)) return;
   const { error } = await db.storage.from(GALLERY_PHOTOS).upload(path, preview, { contentType: preview.type, upsert: true });
   if (error) console.warn("Gallery preview could not be saved.");
@@ -92,7 +101,7 @@ async function copyDriveImage(db: Database, image: DriveImage, albumId: string, 
     // The key repeats for the same photo and album, so a retry replaces a half-finished copy instead of adding another.
     const [uploaded] = await Promise.all([
       db.storage.from(GALLERY_PHOTOS).upload(storageKey, photo, { contentType: photo.type, upsert: true }),
-      copyDrivePreview(db, image, storageKey),
+      downloadDriveImage(image, 480).then((preview) => savePreview(db, preview, storageKey)),
     ]);
     if (uploaded.error) return "unavailable";
     const { error } = await db.from("gallery_photos").insert({ album_id: albumId, storage_key: storageKey, alt_text: altText });
@@ -117,12 +126,11 @@ export async function importDrivePhotos(form: FormData): Promise<DriveImport> {
   const folder = driveFolder(input.value.folder);
   if (!folder) return folderProblem("Paste the link to a Google Drive folder, not a single photo.");
   const key = process.env.GOOGLE_DRIVE_API_KEY;
-  if (!key) return folderProblem("Google Drive import isn’t set up yet. Ask your site maintainer to add the Google API key.");
 
   const [album, saved, drive] = await Promise.all([
     db.from("gallery_albums").select("id,title").eq("id", input.value.albumId).maybeSingle(),
     db.from("gallery_photos").select("storage_key", { count: "exact" }).eq("album_id", input.value.albumId),
-    listDriveImages(folder, key),
+    key ? listDriveImages(folder, key) : listSharedImages(folder),
   ]);
   if (album.error || saved.error) return unavailable;
   if (!album.data) return notFound;

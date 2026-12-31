@@ -18,7 +18,7 @@ Configure the Next.js server using `.env.local` or your private environment:
 | `SUPABASE_SECRET_KEY` | Local privileged API key for the server data layer only |
 | `SITE_ORIGIN` | Trusted site origin, `http://localhost:3000` for local development |
 | `ADMIN_GOOGLE_EMAILS` | Comma-separated list of approved Google account emails; blank denies all |
-| `GOOGLE_DRIVE_API_KEY` | Optional. Server-only Google API key, restricted to the Google Drive API, for importing gallery photos from link-shared folders |
+| `GOOGLE_DRIVE_API_KEY` | Optional. Server-only Google API key, restricted to the Google Drive API. Without it, photo imports read Drive's public folder page, which Google could change |
 | `NEXT_PUBLIC_API_BASE_URL` | Chapter API origin, `https://gdgoc-lasu-backend.vercel.app`. Supplies team, events and blog. Read at build time |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google web client ID for blog authors. Must match the one the API verifies. Read at build time |
 | `GOOGLE_SHEETS_WEB_APP_URL` | Server-only. Google Apps Script URL that receives bootcamp registrations |
@@ -27,7 +27,7 @@ Configure the Next.js server using `.env.local` or your private environment:
 
 ## Chapter API
 
-The gallery's older albums (`app/data/drive-albums.json`) load from the chapter's shared Google Drive folders, so they work without Supabase. Those folders must stay shared as "Anyone with the link". Albums added in `/admin` show first, and one with the same name replaces the Drive album.
+The gallery's older albums (`app/data/drive-albums.json`) load from the chapter's shared Google Drive folders, so they work without Supabase. Those folders must stay shared as "Anyone with the link". After an event, use **Add event photos** in `/admin`: type the event name, then paste a Drive folder link or choose photos. New albums show first. Photos added under an older album's name join that album.
 
 Uploaded gallery photos, the code of conduct and `/admin` use Supabase. Team, events and blog come from the chapter API and are managed in its [separate admin app](https://gdgoc-lasu-admin.vercel.app). If the API can't be read, `/teams` shows the built-in rosters, and events and blog show a retry message.
 
