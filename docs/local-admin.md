@@ -50,7 +50,7 @@ The test rolls back its temporary fixture. Do not share API keys or logs contain
 Run the unit tests, which need no local services:
 
 ```sh
-node --test scripts/{admin-access,chapter-content,content-input,gallery-input,gallery-motion}.test.mjs
+node --test scripts/{admin-access,chapter-content,special-days,content-input,gallery-input,gallery-motion}.test.mjs
 ```
 
 The `scripts/*-local.test.mjs` suites need local Supabase and refuse non-loopback URLs. The `team_members`, `events` and `articles` tables remain in the migrations but the site no longer reads them.

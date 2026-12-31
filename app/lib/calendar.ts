@@ -6,12 +6,16 @@
  */
 import type { GdgEvent } from './api/types';
 import { safeHref } from './chapter-content';
+import { specialDays, type SpecialDay } from './special-days';
 
 /** One thing shown on one day. */
 export interface CalendarItem {
   /** Unique per day — a multi-day event yields a different key each day. */
   key: string;
   id: string;
+  kind: 'event' | SpecialDay['kind'];
+  /** The ISO day this copy of the item sits on. */
+  iso: string;
   title: string;
   color: string;
   summary: string;
@@ -67,6 +71,8 @@ function eventToItem(event: GdgEvent, iso: string): CalendarItem {
   return {
     key: `${event.id}-${iso}`,
     id: event.id,
+    kind: 'event',
+    iso,
     title: event.title,
     color: event.color,
     summary: event.summary,
@@ -75,6 +81,19 @@ function eventToItem(event: GdgEvent, iso: string): CalendarItem {
     venue: event.venue,
     cta: safeHref(event.cta?.href) ? event.cta : undefined,
     expandHref: `/events#event-${event.id}`,
+  };
+}
+
+function specialToItem({ id, iso, kind, title, note }: SpecialDay): CalendarItem {
+  return {
+    key: id,
+    id,
+    kind,
+    iso,
+    title,
+    color: kind === 'holiday' ? 'var(--green)' : 'var(--pink)',
+    summary: note,
+    dateLabel: formatLongDate(iso),
   };
 }
 
@@ -118,7 +137,20 @@ export function buildMonth({
     }
   }
 
+  // Chapter events come first, so a busy day never hides one behind a holiday.
+  for (const day of specialDays(year)) {
+    if (parseISO(day.iso).getMonth() === month) push(day.iso, specialToItem(day));
+  }
+
   return map;
+}
+
+/** Everything in the month in date order, with a multi-day event listed once. */
+export function monthAgenda(byDay: Map<string, CalendarItem[]>) {
+  const seen = new Set<string>();
+  return [...byDay.values()].flat()
+    .sort((a, b) => a.iso.localeCompare(b.iso))
+    .filter(({ id }) => !seen.has(id) && seen.add(id));
 }
 
 /** Open on the next event still to come, or the current month when there is none. */
