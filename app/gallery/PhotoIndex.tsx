@@ -11,6 +11,19 @@ import styles from "./gallery.module.css";
 
 const previewCount = 12;
 const pageSize = 60;
+const cards = ["var(--google-blue)", "var(--google-red)", "var(--google-yellow)", "var(--google-green)"];
+// Set after the first view in this browser tab, so coming back to the gallery deals different photos.
+let viewed = false;
+
+/** Where a photo is thrown from. Uneven steps make neighbours differ, and whole numbers match between server and browser. */
+function thrown(index: number) {
+  return {
+    "--card": cards[(index + Math.floor(index / 8)) % 4],
+    "--throw-x": `${(index * 73) % 241 - 120}px`,
+    "--throw-turn": `${(index * 47) % 61 - 30}deg`,
+    "--throw-delay": `${Math.min(index % pageSize, 40) * 28}ms`,
+  } as CSSProperties;
+}
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = "cubic-bezier(.16, 1, .3, 1)";
 const number = (value: number, count: number) => String(value).padStart(Math.max(2, String(count).length), "0");
@@ -88,6 +101,33 @@ export function PhotoIndex({ albums, seed: firstSeed = 0 }: { albums: Album[]; s
 
   useEffect(() => () => cancelAnimationFrame(gridFrame.current), []);
 
+  // Next.js keeps a visited page and runs this again when it is shown again. Before paint, so the old photos never flash.
+  useLayoutEffect(() => {
+    // The extra render is the point: being shown again is the only signal that the visitor came back.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (viewed) setSeed(newSeed());
+    viewed = true;
+  }, []);
+
+  // Photos further down land as they are scrolled to. The first screen is animated in CSS, so it needs no script.
+  useEffect(() => {
+    if (reduceMotion() || !grid.current) return;
+    const observer = new IntersectionObserver((entries) => {
+      const arriving = entries.filter(({ isIntersecting }) => isIntersecting);
+      arriving.forEach(({ target }, order) => {
+        observer.unobserve(target);
+        target.firstElementChild?.animate([
+          { transform: `translateY(90px) rotate(${order % 2 ? 7 : -7}deg) scale(.86)`, opacity: 0 },
+          { transform: "none", opacity: 1 },
+        ], { duration: 650, delay: order * 55, easing: ease, fill: "backwards" });
+      });
+    });
+    for (const tile of Array.from(grid.current.children)) {
+      if (tile.getBoundingClientRect().top > innerHeight) observer.observe(tile);
+    }
+    return () => observer.disconnect();
+  }, [tiles]);
+
   useLayoutEffect(() => {
     const element = dialog.current;
     const frame = print.current;
@@ -131,7 +171,7 @@ export function PhotoIndex({ albums, seed: firstSeed = 0 }: { albums: Album[]; s
   function resetGrid() {
     cancelAnimationFrame(gridFrame.current);
     for (const tile of Array.from(grid.current?.children ?? [])) {
-      (tile as HTMLElement).style.cssText = "";
+      for (const name of ["--tile-transform", "--tile-opacity", "z-index"]) (tile as HTMLElement).style.removeProperty(name);
     }
   }
 
@@ -193,8 +233,8 @@ export function PhotoIndex({ albums, seed: firstSeed = 0 }: { albums: Album[]; s
   return <div className={styles.index} onPointerMove={trackCursor} onPointerLeave={hideCursor}>
     <span className={styles.cursor} data-gallery-cursor aria-hidden="true" />
     <div className={styles.sheet}>
-      <ul ref={grid} className={styles.contact} aria-label="Gallery photos" onPointerMove={spotlight} onPointerLeave={resetGrid}>
-        {tiles.map(({ entry, position, image }) => <li key={image.id} data-muted={preview !== null && preview !== entry.id ? "" : undefined}>
+      <ul key={`${filter}-${seed}`} ref={grid} className={styles.contact} aria-label="Gallery photos" onPointerMove={spotlight} onPointerLeave={resetGrid}>
+        {tiles.map(({ entry, position, image }, index) => <li key={image.id} style={thrown(index)} data-muted={preview !== null && preview !== entry.id ? "" : undefined}>
           <a href={fullSizeUrl(image.id)} data-photo={image.id} data-cursor="VIEW" className={styles.thumbnail} onClick={(event) => open(event, entry.id, position)}>
             <span className={styles.tile}><GalleryImage id={image.id} alt={image.alt_text} thumbnail /></span>
           </a>
@@ -205,11 +245,10 @@ export function PhotoIndex({ albums, seed: firstSeed = 0 }: { albums: Album[]; s
     <footer className={styles.indexFooter}>
       {albums.length > 1 ? <div className={styles.filters} role="group" aria-label="Filter by album" onPointerLeave={() => setPreview(null)}>
         {[{ id: null, title: "All photos" }, ...albums].map(({ id, title }) => <button key={id ?? "all"} data-cursor="BROWSE" type="button" aria-pressed={filter === id}
-          onPointerEnter={() => setPreview(id)} onFocus={() => setPreview(id)} onBlur={() => setPreview(null)} onClick={() => { resetGrid(); setFilter(id); setLimit(pageSize); window.scrollTo({ top: 0, behavior: "instant" }); }}>
+          onPointerEnter={() => setPreview(id)} onFocus={() => setPreview(id)} onBlur={() => setPreview(null)} onClick={() => { resetGrid(); if (filter && !id) setSeed(newSeed()); setFilter(id); setLimit(pageSize); window.scrollTo({ top: 0, behavior: "instant" }); }}>
           <span className={styles.category} data-gallery-category={id ?? "all"}>{title}<span /></span>
         </button>)}
       </div> : <Link href={`/gallery/${albums[0].id}`} data-cursor="BROWSE"><span className={styles.category} data-gallery-category="all">{albums[0].title}<span /></span></Link>}
-      {sampled && <button type="button" className={styles.shuffle} data-cursor="MIX" onClick={() => { resetGrid(); setSeed(newSeed()); window.scrollTo({ top: 0, behavior: "instant" }); }}>Shuffle</button>}
       <p role="status">{tiles.length < total && `${tiles.length} of `}{total.toLocaleString("en")} {total === 1 ? "photo" : "photos"}</p>
     </footer>
     <dialog
