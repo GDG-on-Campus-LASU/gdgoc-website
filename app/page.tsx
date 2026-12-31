@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Suspense } from "react";
+import { type CSSProperties, Suspense } from "react";
+import { Decode } from "./Decode";
 import { Greeting } from "./Greeting";
+import { GridLight } from "./GridLight";
 import { FooterStickers } from "./FooterStickers";
 import { chapter, Mark, Masthead } from "./Masthead";
 import { Arches, Sticker } from "./Sticker";
+import { Terminal } from "./Terminal";
 import { TopicRail } from "./TopicRail";
 import { conductSections } from "./lib/content-input";
 import { eventGroups, lagosToday } from "./lib/chapter-content";
@@ -85,6 +88,14 @@ async function UpcomingPreview() {
   if (failed && !next.length) return <p className="intro" role="alert">Couldn’t load upcoming events. <Link className="underline" href="/events">Try the events page</Link>.</p>;
   if (!next.length) return <p className="intro">No upcoming events are listed right now. <a className="font-bold underline! underline-offset-4" href={chapter}>Join the chapter</a> to hear about the next one.</p>;
   const icons = ["star", "code", "orbit"] as const;
+  const terminal = [
+    { text: "gdgoc events --next", kind: "command" as const },
+    ...next.map(({ title, startDate }) => ({ text: `→ ${title} (${startDate ? `${eventDay.format(new Date(startDate))} ${eventMonth.format(new Date(startDate))}` : "open now"})` })),
+    { text: `✓ ${next.length} to join`, kind: "done" as const },
+    { text: "gdgoc tracks --list", kind: "command" as const },
+    ...topics.map(({ name }) => ({ text: `→ ${name}` })),
+    { text: "gdgoc build --with friends", kind: "command" as const },
+  ];
   return <ul className="event-list">
     {next.map((event, index) => {
       const start = event.startDate ? new Date(event.startDate) : null;
@@ -99,6 +110,7 @@ async function UpcomingPreview() {
         </Link>
       </li>;
     })}
+    {next.length < 3 && <li className="event-terminal" data-events={next.length} style={{ "--spare": 3 - next.length } as CSSProperties} aria-hidden="true"><Terminal title="gdgoc-lasu" lines={terminal} /></li>}
   </ul>;
 }
 
@@ -110,6 +122,7 @@ async function ConductPreview() {
   return <section className="conduct section" id="conduct" aria-labelledby="conduct-title">
     <div className="section-inner conduct-inner">
       <div>
+        <p className="code-tag" aria-hidden="true"><Decode>{"<conduct>"}</Decode></p>
         <h2 id="conduct-title">Look out for each other.</h2>
         <p className="intro">Everyone should feel welcome here. Our code of conduct covers how we treat each other across the chapter.</p>
         <Link className="button" href="/code-of-conduct">Read the code of conduct <Arrow /></Link>
@@ -195,6 +208,7 @@ export default function Home() {
           aria-labelledby="community-title"
         >
           <div className="section-inner">
+            <p className="code-tag" aria-hidden="true"><Decode>{"<community>"}</Decode></p>
             <div className="community-heading">
               <h2 id="community-title">
                 Learn it. Build it.
@@ -255,6 +269,7 @@ export default function Home() {
           id="tracks"
           aria-labelledby="tracks-title"
         >
+          <div className="section-inner"><p className="code-tag" aria-hidden="true"><Decode>{"<tracks>"}</Decode></p></div>
           <div className="section-inner tracks-heading">
             <h2 id="tracks-title">
               Pick a track.
@@ -278,7 +293,9 @@ export default function Home() {
           </TopicRail>
         </section>
         <section className="events section" id="events">
+          <GridLight />
           <div className="section-inner">
+            <p className="code-tag" aria-hidden="true"><Decode>{"<events>"}</Decode></p>
             <div className="section-heading">
               <h2>Come to the next one.</h2>
               <Sticker type="star" />
@@ -294,6 +311,7 @@ export default function Home() {
         <Suspense fallback={null}><ConductPreview /></Suspense>
         <section className="featured section" id="featured">
           <div className="section-inner">
+            <p className="code-tag" aria-hidden="true"><Decode>{"<ship it>"}</Decode></p>
             <div className="section-heading">
               <h2>
                 Built at LASU.
@@ -331,6 +349,7 @@ export default function Home() {
         <div id="footer-reveal" aria-hidden="true" />
       </main>
       <footer className="footer section" id="join">
+        <GridLight />
         <div className="section-inner">
           <FooterStickers>
             <div className="footer-sticker">

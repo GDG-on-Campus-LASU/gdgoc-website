@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import CountUp from './CountUp';
 import GDGMark from './GDGMark';
 import { Sparkle } from './Doodles';
+import { Decode } from "../Decode";
 import styles from './SplitHero.module.css';
 
 export interface HeroStripItem {
@@ -38,7 +39,7 @@ export default function SplitHero({
         <div className={styles.copy}>
           <p className={styles.eyebrow}>
             <GDGMark size={18} />
-            {eyebrow}
+            <Decode>{eyebrow}</Decode>
           </p>
 
           <h1 className={styles.title}>

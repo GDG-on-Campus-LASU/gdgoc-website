@@ -3,6 +3,7 @@ import { Playful } from "./Playful";
 import "./globals.css";
 import "./chapter-pages.css";
 import "./motion.css";
+import "./tech.css";
 
 export const metadata: Metadata = {
   title: "GDGOC LASU",

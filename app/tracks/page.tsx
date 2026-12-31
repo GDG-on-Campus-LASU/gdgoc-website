@@ -7,6 +7,7 @@ import ScrollReveal from '../components/ScrollReveal';
 import { tracks } from '../data/tracks';
 import { Masthead } from '../Masthead';
 import { SiteFooter } from '../SiteFooter';
+import { GridLight } from "../GridLight";
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -140,6 +141,7 @@ export default function TracksPage() {
 
       {/* ── HOW IT WORKS ── */}
       <section className={`${styles.howSection} section-dark`}>
+        <GridLight />
         <div className="container">
           <ScrollReveal>
             <div className={styles.sectionHeader}>

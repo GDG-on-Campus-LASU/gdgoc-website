@@ -40,10 +40,16 @@ export function Playful() {
     let frame = 0;
     let latest: PointerEvent | null = null;
     let settle = 0;
+    let lit: HTMLElement | null = null;
 
     function release() {
       pulled?.style.removeProperty("translate");
       pulled = null;
+    }
+
+    function leave() {
+      release();
+      unlight();
     }
 
     function scatterStickers(x: number, y: number) {
@@ -64,10 +70,44 @@ export function Playful() {
       }
     }
 
+    // Lights the dots of the section under the pointer, or the campus drawing behind the homepage headline.
+    function light(target: Element, x: number, y: number) {
+      const section = target.closest<HTMLElement>(":has(> .grid-light), .hero");
+      const next = section?.querySelector<HTMLElement>(":scope > .grid-light") ?? section;
+      if (next !== lit) unlight();
+      if (!next) return;
+      lit = next;
+      const box = next.getBoundingClientRect();
+      next.style.setProperty("--px", `${Math.round(x - box.x)}px`);
+      next.style.setProperty("--py", `${Math.round(y - box.y)}px`);
+      next.dataset.live = "";
+    }
+
+    function unlight() {
+      if (lit) delete lit.dataset.live;
+      lit = null;
+    }
+
+    /** A ring runs out through the dots from where they were pressed. */
+    function ripple(target: Element, x: number, y: number) {
+      const grid = target.closest(":has(> .grid-light)")?.querySelector(":scope > .grid-light");
+      if (!grid) return;
+      const box = grid.getBoundingClientRect();
+      const ring = document.createElement("span");
+      ring.className = "grid-ripple";
+      ring.style.setProperty("--px", `${x - box.x}px`);
+      ring.style.setProperty("--py", `${y - box.y}px`);
+      grid.append(ring);
+      void ring.animate([{ "--ring": "0px", opacity: 1 }, { "--ring": "760px", opacity: 0 }] as Keyframe[], { duration: 1300, easing: "cubic-bezier(.2, .6, .4, 1)", fill: "both" })
+        .finished.then(() => ring.remove(), () => ring.remove());
+    }
+
     function react() {
       frame = 0;
       const event = latest;
       if (!event || !(event.target instanceof Element)) return;
+
+      light(event.target, event.clientX, event.clientY);
 
       // Buttons lean towards the pointer.
       const button = event.target.closest<HTMLElement>(buttons);
@@ -99,6 +139,7 @@ export function Playful() {
 
     function onClick(event: MouseEvent) {
       if (calm.matches || !(event.target instanceof Element)) return;
+      if (event.detail) ripple(event.target, event.clientX, event.clientY);
       const button = event.target.closest<HTMLElement>(buttons);
       if (button) {
         // Pressing Enter clicks without a pointer position, so start from the button's middle.
@@ -113,14 +154,14 @@ export function Playful() {
     }
 
     document.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", release);
+    document.documentElement.addEventListener("pointerleave", leave);
     document.addEventListener("click", onClick);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
       release();
       document.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("pointerleave", release);
+      document.documentElement.removeEventListener("pointerleave", leave);
       document.removeEventListener("click", onClick);
     };
   }, []);
