@@ -3,10 +3,12 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../lib/admin-session";
-import { galleryAlbumInput, galleryPhotoInput, recordId, type GalleryResult } from "../lib/content-input";
+import { driveImportInput, galleryAlbumInput, galleryPhotoInput, imageProblem, recordId, type GalleryResult } from "../lib/content-input";
 import { contentStore } from "../lib/content-store";
+import { downloadDriveImage, driveFolder, listDriveImages, previewKey, type DriveImage } from "../lib/drive";
 import { GALLERY_PHOTOS } from "../lib/gallery-store";
 
+type Database = NonNullable<ReturnType<typeof contentStore>>;
 const unavailable = { ok: false, code: "unavailable" } as const;
 const notFound = { ok: false, code: "not_found" } as const;
 const invalidId = { ok: false, code: "invalid", fieldErrors: { id: "Choose a valid gallery record." } } as const;
@@ -30,8 +32,8 @@ function galleryChanged(albumId?: string): GalleryResult {
   return { ok: true };
 }
 
-async function removeObject(db: NonNullable<ReturnType<typeof contentStore>>, key: string) {
-  const { error } = await db.storage.from(GALLERY_PHOTOS).remove([key]);
+async function removeObject(db: Database, key: string) {
+  const { error } = await db.storage.from(GALLERY_PHOTOS).remove([key, previewKey(key)].filter((path) => path !== null));
   if (error) console.warn("Private gallery photo cleanup failed.");
 }
 
@@ -65,6 +67,90 @@ export async function publishGalleryPhoto(_: GalleryResult | null, form: FormDat
     return error.code === "23503" ? notFound : unavailable;
   }
   return galleryChanged(albumId);
+}
+
+type DriveImport = { ok: true; added: number; left: number; failed: number; tried: string[] } | Exclude<GalleryResult, { ok: true }>;
+const DRIVE_BATCH = 6;
+// Album lists load at most 1,000 rows, so photos past that could not be found and deleted in /admin.
+const ALBUM_LIMIT = 1000;
+
+/* @info - Best effort: without a preview the grid falls back to the full photo. */
+async function copyDrivePreview(db: Database, image: DriveImage, storageKey: string) {
+  const path = previewKey(storageKey);
+  const preview = await downloadDriveImage(image, 480);
+  if (!path || !preview || await imageProblem(preview)) return;
+  const { error } = await db.storage.from(GALLERY_PHOTOS).upload(path, preview, { contentType: preview.type, upsert: true });
+  if (error) console.warn("Gallery preview could not be saved.");
+}
+
+async function copyDriveImage(db: Database, image: DriveImage, albumId: string, storageKey: string, altText: string) {
+  for (const size of [1600, 1000]) {
+    const photo = await downloadDriveImage(image, size);
+    const problem = photo ? await imageProblem(photo) : "format";
+    if (problem === "too-large") continue;
+    if (!photo || problem) return "failed";
+    // The key repeats for the same photo and album, so a retry replaces a half-finished copy instead of adding another.
+    const [uploaded] = await Promise.all([
+      db.storage.from(GALLERY_PHOTOS).upload(storageKey, photo, { contentType: photo.type, upsert: true }),
+      copyDrivePreview(db, image, storageKey),
+    ]);
+    if (uploaded.error) return "unavailable";
+    const { error } = await db.from("gallery_photos").insert({ album_id: albumId, storage_key: storageKey, alt_text: altText });
+    if (!error) return "added";
+    if (error.code === "23505") return "present";
+    if (error.code !== "23503") return "unavailable";
+    await removeObject(db, storageKey);
+    return "not_found";
+  }
+  return "failed";
+}
+
+/* @info - Copies the next few photos the album does not have yet. The form repeats the call until none are left. */
+export async function importDrivePhotos(form: FormData): Promise<DriveImport> {
+  const admin = await galleryAdmin();
+  if (!admin.ok) return admin;
+  const { db } = admin;
+  const folderProblem = (folder: string) => ({ ok: false, code: "invalid", fieldErrors: { folder } }) as const;
+  const input = driveImportInput(form);
+  if (!input.ok) return { ok: false, code: "invalid", fieldErrors: input.fieldErrors };
+  const { skip } = input.value;
+  const folder = driveFolder(input.value.folder);
+  if (!folder) return folderProblem("Paste the link to a Google Drive folder, not a single photo.");
+  const key = process.env.GOOGLE_DRIVE_API_KEY;
+  if (!key) return folderProblem("Google Drive import isn’t set up yet. Ask your site maintainer to add the Google API key.");
+
+  const [album, saved, drive] = await Promise.all([
+    db.from("gallery_albums").select("id,title").eq("id", input.value.albumId).maybeSingle(),
+    db.from("gallery_photos").select("storage_key", { count: "exact" }).eq("album_id", input.value.albumId),
+    listDriveImages(folder, key),
+  ]);
+  if (album.error || saved.error) return unavailable;
+  if (!album.data) return notFound;
+  if (drive.status === "too-many") return folderProblem("This folder has more than 1,000 photos. Split it into smaller folders.");
+  if (drive.status === "unavailable") return folderProblem("Google Drive didn’t respond as expected. Try again in a few minutes.");
+  if (drive.status === "refused") return folderProblem("Google refused the request. If this keeps happening, ask your site maintainer to check the Google API key.");
+  if (drive.status === "not-shared") return folderProblem("Couldn’t open this folder. Share it as “Anyone with the link”, then try again.");
+  if (!drive.images.length) return folderProblem("No photos found directly in this folder. Photos inside other folders aren’t included.");
+
+  const { id: albumId, title } = album.data;
+  const total = saved.count ?? saved.data.length;
+  const storageKey = (image: DriveImage) => `drive/${albumId}/${image.id}`;
+  const done = new Set(saved.data.map((photo) => photo.storage_key));
+  const waiting = drive.images.filter((image) => !done.has(storageKey(image)) && !skip.includes(image.id));
+  if (waiting.length && total + waiting.length > ALBUM_LIMIT) return folderProblem("An album can hold up to 1,000 photos. Import this folder into a new album.");
+  const batch = waiting.slice(0, DRIVE_BATCH);
+  const results = await Promise.all(batch.map((image, index) =>
+    copyDriveImage(db, image, albumId, storageKey(image), `${title}, photo ${total + index + 1}`)));
+  galleryChanged(albumId);
+  if (results.includes("not_found")) return notFound;
+  if (batch.length && results.every((result) => result === "unavailable")) return unavailable;
+  return {
+    ok: true,
+    added: results.filter((result) => result === "added").length,
+    left: waiting.length - batch.length,
+    failed: results.filter((result) => result === "failed" || result === "unavailable").length,
+    tried: batch.map(({ id }) => id),
+  };
 }
 
 export async function removeGalleryPhoto(_: GalleryResult | null, form: FormData): Promise<GalleryResult> {

@@ -63,7 +63,7 @@ export function portraitMime(value: string): value is keyof typeof portraitSigna
   return Object.hasOwn(portraitSignatures, value);
 }
 
-async function imageProblem(file: File) {
+export async function imageProblem(file: File) {
   if (file.size > MAX_IMAGE_BYTES) return "too-large";
   if (!portraitMime(file.type) || !portraitSignatures[file.type](new Uint8Array(await file.slice(0, 12).arrayBuffer()))) return "format";
   return null;
@@ -102,6 +102,15 @@ export async function galleryPhotoInput(form: FormData): Promise<Input<{ albumId
   if (problem === "too-large") errors.photo = "The photo must be 2 MB or smaller.";
   if (problem === "format") errors.photo = "Choose a JPEG, PNG or WebP image.";
   return validated({ albumId, altText, photo }, errors);
+}
+
+export function driveImportInput(form: FormData) {
+  const errors: FieldErrors = {};
+  const albumId = text(form, "albumId", 36, errors, true);
+  if (!recordId(albumId)) errors.albumId = "Choose an album.";
+  const folder = text(form, "folder", 2048, errors, true);
+  const skip = form.getAll("skip").filter((id) => typeof id === "string");
+  return validated({ albumId, folder, skip }, errors);
 }
 
 const LAGOS = "Africa/Lagos";

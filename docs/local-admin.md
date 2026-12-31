@@ -18,6 +18,7 @@ Configure the Next.js server using `.env.local` or your private environment:
 | `SUPABASE_SECRET_KEY` | Local privileged API key for the server data layer only |
 | `SITE_ORIGIN` | Trusted site origin, `http://localhost:3000` for local development |
 | `ADMIN_GOOGLE_EMAILS` | Comma-separated list of approved Google account emails; blank denies all |
+| `GOOGLE_DRIVE_API_KEY` | Optional. Server-only Google API key, restricted to the Google Drive API, for importing gallery photos from link-shared folders |
 
 ## Exercise Google sign-in locally
 

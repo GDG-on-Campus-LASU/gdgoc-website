@@ -6,7 +6,7 @@ import { RetryButton } from "../RetryButton";
 import { listArticles, listEvents, listMembers, readCodeOfConduct } from "../lib/content-store";
 import { signOutAdmin } from "./auth-actions";
 import { listManagedAlbums } from "../lib/gallery-store";
-import { AlbumForm, BlogForm, ConductForm, DeleteContent, EventForm, GalleryPhotoForm, MemberForm } from "./AdminForms";
+import { AlbumForm, BlogForm, ConductForm, DeleteContent, DriveImportForm, EventForm, GalleryPhotoForm, MemberForm } from "./AdminForms";
 
 const section = "grid scroll-mt-6 gap-6 rounded-2xl border-2 bg-white p-5 sm:p-8";
 const listItem = "grid gap-3 border-t border-neutral-300 py-4 first:border-t-0 first:pt-0";
@@ -90,6 +90,10 @@ export async function AdminDashboard() {
             <div className="grid gap-4 border-t-2 border-neutral-300 pt-5">
               <h3 className="text-xl font-extrabold">Publish a photo</h3>
               <GalleryPhotoForm albums={albums.map(({ id, title }) => ({ id, title }))} />
+            </div>
+            <div className="grid gap-4 border-t-2 border-neutral-300 pt-5">
+              <h3 className="text-xl font-extrabold">Import from Google Drive</h3>
+              <DriveImportForm albums={albums.map(({ id, title }) => ({ id, title }))} />
             </div>
             <ul className="grid gap-4" aria-label="Albums">
               {albums.map((album) => <li key={album.id} className={listItem}>

@@ -26,6 +26,31 @@ function page(path) {
   return fetch(new URL(path, app), { redirect: "manual", signal: AbortSignal.timeout(20000) });
 }
 
+test("the grid gets the small copy of an imported photo, or the full photo without one", async () => {
+  const id = randomUUID();
+  const photoId = randomUUID();
+  const full = `drive/${id}/example`;
+  const small = `drive-small/${id}/example`;
+  const smallImage = Buffer.concat([image, Buffer.from("small")]);
+  const bytes = async (query) => Buffer.from(await (await page(`/gallery/photos/${photoId}${query}`)).arrayBuffer());
+  try {
+    checked(await db.from("gallery_albums").insert({ id, title: `Example Preview ${id}` }));
+    checked(await bucket.upload(full, image, { contentType: "image/png" }));
+    checked(await bucket.upload(small, smallImage, { contentType: "image/png" }));
+    assert.equal((await page(`/gallery/photos/${photoId}?size=small`)).status, 404);
+    checked(await db.from("gallery_photos").insert({ id: photoId, album_id: id, storage_key: full, alt_text: "Example photo" }));
+    assert.ok((await (await page(`/gallery/${id}`)).text()).includes(`/gallery/photos/${photoId}?size=small`));
+    assert.deepEqual(await bytes("?size=small"), smallImage);
+    assert.deepEqual(await bytes(""), image);
+    checked(await bucket.remove([small]));
+    assert.deepEqual(await bytes("?size=small"), image);
+  } finally {
+    checked(await db.from("gallery_photos").delete().eq("id", photoId));
+    checked(await db.from("gallery_albums").delete().eq("id", id));
+    checked(await bucket.remove([full, small]));
+  }
+});
+
 test("public gallery exposes only populated albums and referenced photos", async () => {
   const id = randomUUID();
   const photoId = randomUUID();

@@ -3,7 +3,7 @@
 import { useActionState, useId, useState, type ReactNode } from "react";
 import type { GalleryResult, FieldErrors } from "../lib/content-input";
 import { addEvent, deleteArticle, deleteEvent, deleteMember, publishArticle, saveCodeOfConduct, saveMember } from "./content-actions";
-import { createGalleryAlbum, deleteGalleryAlbum, publishGalleryPhoto, removeGalleryPhoto } from "./gallery-actions";
+import { createGalleryAlbum, deleteGalleryAlbum, importDrivePhotos, publishGalleryPhoto, removeGalleryPhoto } from "./gallery-actions";
 
 type Action = (state: null, form: FormData) => Promise<GalleryResult>;
 type Member = { id: string; name: string; role: string; academicYearStart: number | null; portrait?: string; socials: { x?: string; instagram?: string; linkedin?: string; github?: string } };
@@ -45,15 +45,15 @@ function ContentForm({ action, submit, success, clear, children }: {
     if (next.ok && clear) setVersion((value) => value + 1);
     return next;
   }, null);
-  const errors = result?.ok === false ? result.fieldErrors ?? {} : {};
+  const errors = !pending && result?.ok === false ? result.fieldErrors ?? {} : {};
   return (
     <form action={run} className="grid gap-4" aria-busy={pending}>
       <fieldset key={version} disabled={pending} className="grid min-w-0 gap-4">
         <legend className="sr-only">{submit}</legend>
         {children(errors)}
       </fieldset>
-      {result?.ok === false && <p role="alert" className="font-semibold text-red-800">{errors.id ?? failureCopy[result.code]}</p>}
-      {result?.ok && <p role="status" className="font-semibold">{success}</p>}
+      {!pending && result?.ok === false && <p role="alert" className="font-semibold text-red-800">{errors.id ?? failureCopy[result.code]}</p>}
+      {!pending && result?.ok && <p role="status" className="font-semibold">{success}</p>}
       <button type="submit" className={primary} disabled={pending}>{pending ? "Working…" : submit}</button>
     </form>
   );
@@ -123,17 +123,67 @@ export function AlbumForm() {
   </ContentForm>;
 }
 
-export function GalleryPhotoForm({ albums }: { albums: { id: string; title: string }[] }) {
+type AlbumOption = { id: string; title: string };
+
+function AlbumSelect({ albums, error }: { albums: AlbumOption[]; error?: string }) {
+  const id = useId();
+  const [value, setValue] = useState("");
+  return <>
+    <label className="grid gap-1 font-bold" htmlFor={id}>Album
+      <select className={control} id={id} name="albumId" required value={value} onChange={(event) => setValue(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}>
+        <option value="" disabled>Choose an album</option>
+        {albums.map((album) => <option value={album.id} key={album.id}>{album.title}</option>)}
+      </select>
+    </label>
+    {error && <p id={`${id}-error`} className="text-sm font-semibold text-red-800">{error}</p>}
+  </>;
+}
+
+const photoCount = (count: number) => `${count} ${count === 1 ? "photo" : "photos"}`;
+
+export function DriveImportForm({ albums }: { albums: AlbumOption[] }) {
+  const [progress, setProgress] = useState<{ added: number; left: number; failed: number; stopped?: boolean } | null>(null);
+
+  async function importAll(_: null, form: FormData): Promise<GalleryResult> {
+    let added = 0;
+    let failed = 0;
+    while (true) {
+      // A dropped connection rejects the call. Uncaught, it would replace the whole admin page.
+      const result = await importDrivePhotos(form).catch(() => ({ ok: false, code: "unavailable" }) as const);
+      if (!result.ok) {
+        setProgress((current) => current && { ...current, stopped: true });
+        return result.code === "unavailable"
+          ? { ...result, fieldErrors: { id: "The import stopped. Check your connection, then import the same folder again. Photos already added won’t be repeated." } }
+          : result;
+      }
+      added += result.added;
+      failed += result.failed;
+      // Never offering a photo twice guarantees the loop ends.
+      for (const id of result.tried) form.append("skip", id);
+      setProgress({ added, left: result.left, failed });
+      if (!result.left) return { ok: true };
+    }
+  }
+
+  const missed = progress?.failed ? ` ${photoCount(progress.failed)} couldn’t be copied.` : "";
+  return <div className="grid gap-4" onSubmit={() => setProgress(null)}>
+    <ContentForm action={importAll} submit="Import photos" success={progress?.added ? `Added ${photoCount(progress.added)}.${missed}` : missed.trim() || "This album already has every photo in the folder."} clear>
+      {(errors) => <>
+        <AlbumSelect albums={albums} error={errors.albumId} />
+        <Field name="folder" label="Google Drive folder link" type="url" error={errors.folder} required maxLength={2048} hint="Share the folder as “Anyone with the link” first. Every photo in it becomes public here, so remove any that aren’t approved. If you delete a photo here later, delete it from the folder too, or the next import adds it back." />
+      </>}
+    </ContentForm>
+    {/* Outside the form, because assistive technology may hold back updates inside a busy region. */}
+    <p role="status" className="empty:hidden">{progress?.stopped ? `Added ${photoCount(progress.added)} before stopping.`
+      : progress?.left ? `Added ${photoCount(progress.added)}, ${progress.left} left. Keep this page open.` : ""}</p>
+  </div>;
+}
+
+export function GalleryPhotoForm({ albums }: { albums: AlbumOption[] }) {
   const id = useId();
   return <ContentForm action={publishGalleryPhoto} submit="Publish photo" success="Photo published." clear>
     {(errors) => <>
-      <label className="grid gap-1 font-bold" htmlFor={`${id}-album`}>Album
-        <select className={control} id={`${id}-album`} name="albumId" required defaultValue="" aria-invalid={Boolean(errors.albumId)} aria-describedby={errors.albumId ? `${id}-album-error` : undefined}>
-          <option value="" disabled>Choose an album</option>
-          {albums.map((album) => <option value={album.id} key={album.id}>{album.title}</option>)}
-        </select>
-      </label>
-      {errors.albumId && <p id={`${id}-album-error`} className="text-sm font-semibold text-red-800">{errors.albumId}</p>}
+      <AlbumSelect albums={albums} error={errors.albumId} />
       <Field name="altText" label="Photo description" error={errors.altText} required maxLength={160} hint="Describe what’s in the photo for people who can’t see it." />
       <div className="grid gap-1">
         <label className="font-bold" htmlFor={`${id}-file`}>Photo</label>
