@@ -1,23 +1,17 @@
-import { timingSafeEqual } from 'node:crypto';
-import { revalidatePath } from 'next/cache';
+import { revalidateTag } from 'next/cache';
 import { NextResponse } from 'next/server';
-
-export const runtime = 'nodejs';
+import { hasBearer } from '../../lib/bearer';
 
 const MAX_PATHS = 20;
+/** The API names the paths of the site it was written for; here each one maps to the cached data behind it. */
+const TAG_BY_AREA: Record<string, string[]> = {
+  '': ['events'],
+  blog: ['blog'],
+  team: ['team'],
+  events: ['events'],
+  about: ['team'],
+};
 const ALLOWED_PATH = /^\/(?:(?:blog|team|events|about)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?)?$/;
-
-function hasValidSecret(request: Request): boolean {
-  const secret = process.env.SITE_REVALIDATE_SECRET;
-  if (!secret) return false;
-
-  const header = request.headers.get('authorization') ?? '';
-  const supplied = header.startsWith('Bearer ') ? header.slice('Bearer '.length) : '';
-
-  const expected = Buffer.from(secret);
-  const actual = Buffer.from(supplied);
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
-}
 
 function readPaths(body: unknown): string[] | null {
   if (typeof body !== 'object' || body === null || !('paths' in body)) return null;
@@ -28,7 +22,7 @@ function readPaths(body: unknown): string[] | null {
 }
 
 export async function POST(request: Request) {
-  if (!hasValidSecret(request)) {
+  if (!hasBearer(request, process.env.SITE_REVALIDATE_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
   }
 
@@ -37,7 +31,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Send { "paths": ["/blog"] }.' }, { status: 400 });
   }
 
-  for (const path of paths) revalidatePath(path);
+  const tags = new Set(paths.flatMap((path) => TAG_BY_AREA[path.split('/')[1] ?? ''] ?? []));
+  for (const tag of tags) revalidateTag(tag, { expire: 0 });
 
   return NextResponse.json({ revalidated: paths });
 }

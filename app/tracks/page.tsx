@@ -5,6 +5,8 @@ import SplitHero from '../components/SplitHero';
 import { TileGrid } from '../components/HeroArt';
 import ScrollReveal from '../components/ScrollReveal';
 import { tracks } from '../data/tracks';
+import { Masthead } from '../Masthead';
+import { SiteFooter } from '../SiteFooter';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -38,7 +40,9 @@ const steps = [
 
 export default function TracksPage() {
   return (
-    <main className={styles.main}>
+    <>
+    <Masthead page="tracks" />
+    <main id="main" className={styles.main}>
       <SplitHero
         eyebrow="Learning pathways"
         titleStart="Choose your"
@@ -172,5 +176,7 @@ export default function TracksPage() {
         </div>
       </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

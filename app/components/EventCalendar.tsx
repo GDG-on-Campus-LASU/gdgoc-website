@@ -8,7 +8,8 @@ import {
   type CSSProperties,
 } from "react";
 import Link from "next/link";
-import type { GdgEvent } from "../data/events";
+import { Sticker } from "../Sticker";
+import type { GdgEvent } from "../lib/api/types";
 import {
   MONTH_NAMES,
   WEEKDAY_INITIALS,
@@ -17,6 +18,8 @@ import {
   formatLongDate,
   initialMonth,
   leadingBlanks,
+  monthAgenda,
+  parseISO,
   toISO,
   type CalendarItem,
 } from "../lib/calendar";
@@ -39,16 +42,34 @@ function getServerToday() {
   return null;
 }
 
+const kindLabel = { event: "Chapter event", holiday: "Public holiday", day: "Day to mark" } as const;
+
+/** Each month has its own colour and pair of line drawings. */
+const tones = ["var(--blue)", "var(--pink)", "var(--green)", "var(--tint-yellow)"];
+const monthArt = [
+  ["star", "phone"], ["people", "design"], ["code", "orbit"], ["design", "star"],
+  ["cloud", "people"], ["orbit", "star"], ["phone", "code"], ["people", "cloud"],
+  ["code", "star"], ["star", "people"], ["orbit", "design"], ["star", "cloud"],
+] as const;
+
+function countdown(iso: string, today: string) {
+  const days = Math.round((parseISO(iso).getTime() - parseISO(today).getTime()) / 86_400_000);
+  if (days < 0) return "";
+  return days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+}
+
 interface EventCalendarProps {
   events: GdgEvent[];
+  /** Today in Lagos, so the server and browser open on the same month. */
+  openOn: string;
 }
 
 type Popup =
   | { type: "item"; item: CalendarItem }
   | { type: "day"; iso: string; items: CalendarItem[] };
 
-export default function EventCalendar({ events }: EventCalendarProps) {
-  const [view, setView] = useState(() => initialMonth(events));
+export default function EventCalendar({ events, openOn }: EventCalendarProps) {
+  const [view, setView] = useState(() => initialMonth(events, openOn));
   const [popup, setPopup] = useState<Popup | null>(null);
 
   /* The server has no business guessing the visitor's date, so it renders no
@@ -99,14 +120,13 @@ export default function EventCalendar({ events }: EventCalendarProps) {
   ];
   while (cells.length % 7 !== 0) cells.push(null);
 
-  const monthCount = [...byDay.values()].reduce(
-    (n, items) => n + items.length,
-    0,
-  );
+  const agenda = monthAgenda(byDay);
+  const eventCount = agenda.filter(({ kind }) => kind === "event").length;
+  const art = monthArt[view.month];
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.calendar}>
+      <div className={styles.calendar} style={{ "--tone": tones[view.month % 4] } as CSSProperties}>
         {/* Month bar */}
         <div className={styles.monthBar}>
           <div className={styles.monthNav}>
@@ -158,9 +178,13 @@ export default function EventCalendar({ events }: EventCalendarProps) {
             </button>
           </div>
 
-          <h3 className={styles.monthName} aria-live="polite">
-            {MONTH_NAMES[view.month]} <span>{view.year}</span>
-          </h3>
+          <div className={styles.monthTitle} key={`${view.year}-${view.month}`}>
+            <Sticker type={art[0]} />
+            <h3 className={styles.monthName} aria-live="polite">
+              {MONTH_NAMES[view.month]} <span>{view.year}</span>
+            </h3>
+            <Sticker type={art[1]} />
+          </div>
 
           <button type="button" className={styles.todayBtn} onClick={goToToday}>
             Today
@@ -178,7 +202,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
           </div>
 
           {/* Day grid */}
-          <div className={styles.grid}>
+          <div className={styles.grid} key={`${view.year}-${view.month}`}>
             {cells.map((day, i) => {
               if (day === null) {
                 return (
@@ -199,8 +223,11 @@ export default function EventCalendar({ events }: EventCalendarProps) {
               return (
                 <div
                   key={iso}
+                  style={{ "--order": day } as CSSProperties}
                   className={[
                     styles.cell,
+                    i % 7 > 4 ? styles.weekendCell : "",
+                    items.some(({ kind }) => kind === "holiday") ? styles.holidayCell : "",
                     isToday ? styles.todayCell : "",
                   ]
                     .filter(Boolean)
@@ -224,6 +251,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
                       key={item.key}
                       type="button"
                       className={styles.eventBlock}
+                      data-kind={item.kind}
                       style={{ "--event-color": item.color } as CSSProperties}
                       onClick={() => setPopup({ type: "item", item })}
                     >
@@ -248,13 +276,32 @@ export default function EventCalendar({ events }: EventCalendarProps) {
           </div>
         </div>
 
-        {/* Footer: what this month holds */}
-        <div className={styles.calendarFoot}>
-          <p className={styles.footCount}>
-            {monthCount === 0
-              ? `Nothing in ${MONTH_NAMES[view.month]} — use the arrows to look around.`
-              : `${monthCount} ${monthCount === 1 ? "event" : "events"} this month`}
-          </p>
+        {/* Everything in the month, so its names are readable on a phone too */}
+        <div className={styles.agenda}>
+          <div className={styles.agendaHead}>
+            <h4>In {MONTH_NAMES[view.month]}</h4>
+            <p>{eventCount === 0 ? "No chapter events yet" : `${eventCount} chapter ${eventCount === 1 ? "event" : "events"}`}</p>
+          </div>
+          <ul className={styles.agendaList}>
+            {agenda.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  className={styles.agendaItem}
+                  data-past={today !== null && item.iso < today ? "" : undefined}
+                  onClick={() => setPopup({ type: "item", item })}
+                >
+                  <span className={styles.agendaDate} style={{ "--event-color": item.color } as CSSProperties}>
+                    {Number(item.iso.slice(8))}
+                  </span>
+                  <span>
+                    <span className={styles.agendaTitle}>{item.title}</span>
+                    <span className={styles.agendaKind}>{[kindLabel[item.kind], today && countdown(item.iso, today)].filter(Boolean).join(" · ")}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -265,7 +312,15 @@ export default function EventCalendar({ events }: EventCalendarProps) {
             className={`${styles.legendSwatch} ${styles.session}`}
             aria-hidden="true"
           />
-          Events
+          Chapter events
+        </li>
+        <li className={styles.legendItem}>
+          <span className={`${styles.legendSwatch} ${styles.holiday}`} aria-hidden="true" />
+          Public holidays
+        </li>
+        <li className={styles.legendItem}>
+          <span className={`${styles.legendSwatch} ${styles.special}`} aria-hidden="true" />
+          Days to mark
         </li>
         <li className={styles.legendItem}>
           <span
@@ -311,8 +366,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
             {popup.type === "day" ? (
               <>
                 <p className={styles.popupLabel}>
-                  {popup.items.length}{" "}
-                  {popup.items.length === 1 ? "event" : "events"}
+                  {popup.items.length} on this day
                 </p>
                 <h3 id="calendar-popup-title" className={styles.popupTitle}>
                   {formatLongDate(popup.iso)}
@@ -333,7 +387,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
                         <span className={styles.dayListMeta}>
                           {[item.time, item.venue]
                                 .filter(Boolean)
-                                .join(" · ") || "Details"}
+                                .join(" · ") || kindLabel[item.kind]}
                         </span>
                       </button>
                     </li>
@@ -342,7 +396,7 @@ export default function EventCalendar({ events }: EventCalendarProps) {
               </>
             ) : (
               <>
-                <p className={styles.popupLabel}>Event</p>
+                <p className={styles.popupLabel}>{kindLabel[popup.item.kind]}</p>
                 <h3 id="calendar-popup-title" className={styles.popupTitle}>
                   {popup.item.title}
                 </h3>

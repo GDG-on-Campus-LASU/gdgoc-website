@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import DpGenerator from './DpGenerator';
 import DpHero from './DpHero';
+import { Masthead } from '../Masthead';
+import { SiteFooter } from '../SiteFooter';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -11,7 +13,9 @@ export const metadata: Metadata = {
 
 export default function DpPage() {
   return (
-    <main className={styles.main}>
+    <>
+    <Masthead />
+    <main id="main" className={styles.main}>
       <DpHero />
 
       <section id="studio" className={styles.studioSection}>
@@ -20,5 +24,7 @@ export default function DpPage() {
         </div>
       </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

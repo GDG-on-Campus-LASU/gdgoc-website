@@ -1,103 +1,81 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import ScrollReveal from '../components/ScrollReveal';
-import { formatPostDate } from '../lib/dates';
-import { fetchPosts } from '../lib/api/resources';
-import { isApiConfigured } from '../lib/api/client';
-import type { PostMeta } from '../lib/api/types';
-import BlogHero from './BlogHero';
-import styles from './page.module.css';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { Masthead } from "../Masthead";
+import { RetryButton } from "../RetryButton";
+import type { PostMeta } from "../lib/api/types";
+import { readPosts } from "../lib/chapter-api";
+import { formatPostDate } from "../lib/dates";
+import { SiteFooter } from "../SiteFooter";
+import styles from "./blog.module.css";
 
-export const metadata: Metadata = {
-  title: 'Blog & Resources | GDGOC LASU',
-  description:
-    'Tutorials, write-ups from our sessions, announcements and community updates from Google Developer Groups on Campus, Lagos State University.',
-};
-
-/* Rotating tints so the card grid reads as a set. */
-const tints = ['var(--tint-blue)', 'var(--tint-red)', 'var(--tint-yellow)', 'var(--tint-green)'];
-
-export const revalidate = 300;
-
-async function loadPosts(): Promise<PostMeta[]> {
-  if (!isApiConfigured()) return [];
-  try {
-    return (await fetchPosts()).posts;
-  } catch {
-    return [];
-  }
+function ArticleMeta({ post }: { post: PostMeta }) {
+  return <p className={styles.meta}>
+    <span>By {post.author}</span>
+    <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+    <span>{post.readingTime} min read</span>
+  </p>;
 }
 
-export default async function BlogPage() {
-  const posts = await loadPosts();
-  const [featured, ...rest] = posts;
+function Arrow() {
+  return <svg aria-hidden="true" className={styles.arrow} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 12h15m-6-6 6 6-6 6" />
+  </svg>;
+}
 
-  return (
-    <main className={styles.main}>
-      <BlogHero />
+export const metadata: Metadata = {
+  title: "Student blog | GDGOC LASU",
+  description: "Read articles written by LASU students in the GDGOC LASU community.",
+};
 
-      <section className={styles.listSection}>
-        <div className="container">
-          {posts.length === 0 ? (
-            <div className={styles.emptyState}>
-              <h2 className="heading-font">No posts published yet</h2>
-              <p>
-                The first one is being written.{' '}
-                <Link href="/blog/write">Write it</Link>.
-              </p>
-            </div>
-          ) : (
-            <>
-              {/* Featured — the most recent post */}
-              <ScrollReveal>
-                <Link href={`/blog/${featured.slug}`} className={styles.featured}>
-                  <div className={styles.featuredBody}>
-                    <p className={styles.featuredLabel}>Latest</p>
-                    <h2 className={styles.featuredTitle}>{featured.title}</h2>
-                    <p className={styles.featuredExcerpt}>{featured.excerpt}</p>
-                    <p className={styles.meta}>
-                      <span>{featured.author}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{formatPostDate(featured.date)}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{featured.readingTime} min read</span>
-                    </p>
-                  </div>
-                  <span className={styles.featuredCta}>
-                    Read it
-                    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                      <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </Link>
-              </ScrollReveal>
+async function ArticleIndex() {
+  await connection();
+  const articles = await readPosts();
+  if (articles === null) return <p role="alert" className={styles.note}>Couldn’t load articles. <RetryButton />.</p>;
+  const [latest, ...earlier] = articles;
+  if (!latest) return <p className={styles.note}>No student articles have been published yet.</p>;
+  return <>
+    <Link href={`/blog/${latest.slug}`} prefetch={false} className={`rise ${styles.feature}`}>
+      <p className="font-bold">Latest article</p>
+      <h2>{latest.title}</h2>
+      <p className={styles.lede}>{latest.excerpt}</p>
+      <ArticleMeta post={latest} />
+      <span className="mt-2 inline-flex items-center gap-2 font-bold">Read article <Arrow /></span>
+    </Link>
+    {earlier.length > 0 && <section className={styles.earlier} aria-labelledby="earlier-articles">
+      <h2 id="earlier-articles" className="mb-4 text-2xl font-black">Earlier articles</h2>
+      <ul>{earlier.map((article) => <li className="rise" key={article.slug}>
+        <Link href={`/blog/${article.slug}`} prefetch={false} className={styles.row}>
+          <div className="min-w-0">
+            <h3>{article.title}</h3>
+            <ArticleMeta post={article} />
+          </div>
+          <Arrow />
+        </Link>
+      </li>)}</ul>
+    </section>}
+  </>;
+}
 
-              {rest.length > 0 && (
-                <div className={styles.grid}>
-                  {rest.map((post, i) => (
-                    <ScrollReveal key={post.slug} delay={i * 70}>
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        className={styles.card}
-                        style={{ background: tints[i % tints.length] }}
-                      >
-                        <p className={styles.category}>{post.category}</p>
-                        <h3 className={styles.cardTitle}>{post.title}</h3>
-                        <p className={styles.cardExcerpt}>{post.excerpt}</p>
-                        <p className={styles.meta}>
-                          <span>{formatPostDate(post.date)}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{post.readingTime} min read</span>
-                        </p>
-                      </Link>
-                    </ScrollReveal>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </section>
+export default function BlogPage() {
+  return <>
+    <Masthead page="blog" />
+    <main id="main" className={styles.journal}>
+      <div className={styles.shell}>
+        <header className={styles.mast}>
+          <div className={styles.heading}>
+            <h1 className={`title-in ${styles.title}`}>Student blog</h1>
+            <p className={styles.lede}>Articles written by students in the GDGOC LASU community.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/blog/mine" className={styles.readLink}>My posts</Link>
+            <Link href="/blog/write" className="button">Write an article</Link>
+          </div>
+        </header>
+        <Suspense fallback={<p role="status">Loading articles…</p>}><ArticleIndex /></Suspense>
+      </div>
     </main>
-  );
+    <SiteFooter />
+  </>;
 }

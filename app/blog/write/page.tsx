@@ -4,6 +4,9 @@ import SplitHero from '../../components/SplitHero';
 import { NoteCard } from '../../components/HeroArt';
 import SignInGate from '../../components/SignInGate';
 import WriteForm from './WriteForm';
+import { WriterProvider } from '../../providers';
+import { Masthead } from '../../Masthead';
+import { SiteFooter } from '../../SiteFooter';
 import styles from '../submissions.module.css';
 
 export const metadata: Metadata = {
@@ -32,7 +35,9 @@ const PUBLISHING_STEPS = [
 
 export default function WritePage() {
   return (
-    <main className={styles.main}>
+    <>
+    <Masthead page="blog" />
+    <main id="main" className={styles.main}>
       <SplitHero
         eyebrow="Write for us"
         titleStart="Got something worth"
@@ -53,14 +58,16 @@ export default function WritePage() {
       <section className={styles.section}>
         <div className="container">
           <div className={styles.panel}>
-            <SignInGate>
+            <WriterProvider><SignInGate>
               <Suspense fallback={null}>
                 <WriteForm />
               </Suspense>
-            </SignInGate>
+            </SignInGate></WriterProvider>
           </div>
         </div>
       </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

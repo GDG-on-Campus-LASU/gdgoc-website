@@ -1,45 +1,13 @@
-/**
- * One function per endpoint, each returning the useful part of the response.
- *
- * Separate from the hooks so a server component can prefetch with the same
- * function the browser later refetches with. If the two used different code,
- * hydration would be comparing data fetched two different ways.
- */
+/** Browser calls to the chapter API. Server pages read it through app/lib/chapter-api.ts. */
 import { api } from './client';
 import type {
-  EventListResponse,
   TenureSettings,
-  GdgEvent,
-  Post,
   PostListResponse,
   PostMeta,
-  PostResponse,
   Submission,
   SubmissionListResponse,
   SubmissionResponse,
-  TeamCategory,
-  TeamListResponse,
-  TeamMember,
 } from './types';
-
-/**
- * Members for one session.
- *
- * Omit `tenure` and the API serves whichever session it considers current —
- * deliberately, so the site does not hard-code a year that has to be chased
- * every August.
- */
-export async function fetchTeamMembers(
-  options: { tenure?: string; category?: TeamCategory } = {},
-): Promise<TeamMember[]> {
-  const { data } = await api.get<TeamListResponse>('/team', {
-    params: {
-      ...(options.tenure ? { tenure: options.tenure } : {}),
-      ...(options.category ? { category: options.category } : {}),
-    },
-  });
-  return data.members;
-}
 
 /** Which sessions exist, which is shown, and which is being collected. */
 export async function fetchTenureSettings(): Promise<TenureSettings> {
@@ -47,19 +15,9 @@ export async function fetchTenureSettings(): Promise<TenureSettings> {
   return data;
 }
 
-export async function fetchEvents(): Promise<GdgEvent[]> {
-  const { data } = await api.get<EventListResponse>('/events');
-  return data.events;
-}
-
 export async function fetchPosts(): Promise<{ posts: PostMeta[]; categories: string[] }> {
   const { data } = await api.get<PostListResponse>('/posts');
   return { posts: data.posts, categories: data.categories };
-}
-
-export async function fetchPost(slug: string): Promise<Post> {
-  const { data } = await api.get<PostResponse>(`/posts/${encodeURIComponent(slug)}`);
-  return data.post;
 }
 
 // ── writes ──────────────────────────────────────────────────────────────────

@@ -392,3 +392,20 @@
     font-size: 0.78rem;
   }
 }
+
+/* The picture beside each title is laid down piece by piece, with its label pressed on last. */
+@media (prefers-reduced-motion: no-preference) {
+  .paperBack, .paper, .tile, .ticket, .photo { animation: lay 800ms calc(200ms + var(--step, 0) * 120ms) cubic-bezier(.2, 1.25, .4, 1) backwards; }
+  .paper, .tile:nth-child(2), .photo:nth-child(2) { --step: 1; }
+  .tile:nth-child(3), .photo:nth-child(3) { --step: 2; }
+  .tile:nth-child(n + 4) { --step: 3; }
+  .noteList li { animation: jot 520ms calc(650ms + var(--line, 0) * 130ms) cubic-bezier(.16, 1, .3, 1) backwards; }
+  .noteList li:nth-child(2) { --line: 1; }
+  .noteList li:nth-child(3) { --line: 2; }
+  .noteList li:nth-child(n + 4) { --line: 3; }
+  .sticker { animation: press 460ms 1100ms cubic-bezier(.3, 1.6, .5, 1) backwards; }
+}
+
+@keyframes lay { from { opacity: 0; translate: 0 70px; rotate: 0deg; scale: .85; } }
+@keyframes jot { from { opacity: 0; translate: -18px 0; } }
+@keyframes press { from { opacity: 0; scale: 1.7; } }

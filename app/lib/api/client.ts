@@ -59,7 +59,8 @@ export class ApiError extends Error {
   }
 }
 
-const TIMEOUT_MS = 15_000;
+// Long enough for a photo on mobile data after the API has been idle.
+const TIMEOUT_MS = 60_000;
 
 function createClient(): AxiosInstance {
   const instance = axios.create({

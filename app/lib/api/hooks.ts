@@ -12,12 +12,9 @@ import { useGoogleAuth } from '../auth/GoogleAuth';
 import {
   createSubmission,
   deleteSubmission,
-  fetchEvents,
   fetchMySubmission,
   fetchMySubmissions,
-  fetchPost,
   fetchPosts,
-  fetchTeamMembers,
   fetchTenureSettings,
   sendSubmissionForReview,
   submitTeamProfile,
@@ -28,22 +25,7 @@ import {
   type TeamProfileSubmission,
 } from './resources';
 import type { ApiError } from './client';
-import type { GdgEvent, Post, PostMeta, Submission, TeamMember, TenureSettings } from './types';
-
-/**
- * Members for one session.
- *
- * Pass nothing and the API serves whichever session it considers current.
- * That is the right default for the homepage and the directory's first paint:
- * when the committee rolls over, the site follows the API setting without a
- * code change.
- */
-export function useTeamMembers(tenure?: string): UseQueryResult<TeamMember[], ApiError> {
-  return useQuery({
-    queryKey: queryKeys.team.list(tenure),
-    queryFn: () => fetchTeamMembers(tenure ? { tenure } : {}),
-  });
-}
+import type { PostMeta, Submission, TenureSettings } from './types';
 
 /**
  * Which sessions exist, which one is shown and which one is being collected.
@@ -59,13 +41,6 @@ export function useTenureSettings(): UseQueryResult<TenureSettings, ApiError> {
   });
 }
 
-export function useEvents(): UseQueryResult<GdgEvent[], ApiError> {
-  return useQuery({
-    queryKey: queryKeys.events.list(),
-    queryFn: fetchEvents,
-  });
-}
-
 export function usePosts(): UseQueryResult<{ posts: PostMeta[]; categories: string[] }, ApiError> {
   return useQuery({
     queryKey: queryKeys.posts.list(),
@@ -73,38 +48,15 @@ export function usePosts(): UseQueryResult<{ posts: PostMeta[]; categories: stri
   });
 }
 
-export function usePost(slug: string): UseQueryResult<Post, ApiError> {
-  return useQuery({
-    queryKey: queryKeys.posts.detail(slug),
-    queryFn: () => fetchPost(slug),
-    enabled: slug.length > 0,
-  });
-}
-
-/**
- * Sends a profile to the review queue.
- *
- * It invalidates the team queries on success, which is correct but will not
- * change anything visible yet: a submission is pending until a lead approves
- * it, so the directory is right to keep showing what it showed before. The
- * invalidation is there so this still behaves when approval is what triggers
- * the refetch.
- */
+/** A submission waits for a lead's approval, so nothing visible changes yet. */
 export function useSubmitTeamProfile() {
-  const queryClient = useQueryClient();
-
-  return useMutation<void, ApiError, TeamProfileSubmission>({
-    mutationFn: submitTeamProfile,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.team.all });
-    },
-  });
+  return useMutation<void, ApiError, TeamProfileSubmission>({ mutationFn: submitTeamProfile });
 }
 
 export function useMySubmissions(): UseQueryResult<Submission[], ApiError> {
-  const { credential } = useGoogleAuth();
+  const { credential, account } = useGoogleAuth();
   return useQuery({
-    queryKey: queryKeys.submissions.mine(),
+    queryKey: queryKeys.submissions.mine(account),
     queryFn: () => fetchMySubmissions(credential as string),
     enabled: credential !== null,
     refetchOnMount: true,
@@ -112,9 +64,9 @@ export function useMySubmissions(): UseQueryResult<Submission[], ApiError> {
 }
 
 export function useMySubmission(id: string): UseQueryResult<Submission, ApiError> {
-  const { credential } = useGoogleAuth();
+  const { credential, account } = useGoogleAuth();
   return useQuery({
-    queryKey: queryKeys.submissions.detail(id),
+    queryKey: queryKeys.submissions.detail(account, id),
     queryFn: () => fetchMySubmission(credential as string, id),
     enabled: credential !== null && id.length > 0,
     refetchOnMount: true,

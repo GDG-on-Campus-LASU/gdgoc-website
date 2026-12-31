@@ -16,7 +16,7 @@
 }
 
 .trackCard {
-  background-color: var(--track-bg);
+  background-color: color-mix(in srgb, var(--track-bg) 45%, white);
   border: var(--outline);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-hard);
@@ -24,7 +24,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
-  color: #fff;
+  color: var(--black);
 }
 
 .trackIntro {
@@ -57,14 +57,13 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.75);
   margin-bottom: 0.4rem;
 }
 
 .trackTitle {
   font-family: var(--font-heading);
   font-size: 1.55rem;
-  font-weight: 700;
+  font-weight: 850;
   line-height: 1.2;
 }
 

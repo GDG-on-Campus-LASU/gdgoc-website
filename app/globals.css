@@ -1,522 +1,363 @@
-/* ============================================================
-   GDGOC LASU — Global Design System
-   ============================================================ */
+@import "tailwindcss";
+
+@font-face {
+  font-family: Figtree;
+  src: url("/lasu/figtree.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
 
 :root {
-  /* Brand Colors */
-  --google-blue: #4285F4;
-  --google-red: #EA4335;
-  --google-yellow: #FBBC05;
-  --google-green: #34A853;
-
-  /* ── Surfaces ──
-     These names date from the earlier "concrete" theme, which was dark
-     and square-edged. The whole site is now the poster theme instead, so
-     each one is re-pointed at its poster equivalent rather than renamed:
-     the ~600 call sites across the page stylesheets keep working, and
-     the theme is steered from here alone. `--cream` is the paper that
-     most pages sit on; `--black` is ink, which is near-black rather than
-     black so outlines read as drawn rather than printed. */
-  --cream: #FFFCF4;
-  --cream-dark: #F6EFDC;
-  --black: #1E1E1E;
-  --black-soft: #262626;
-  --black-card: #2A2A2A;
-  --black-border: rgba(255, 255, 255, 0.14);
-
-  /* Accent + Tints. The tints already match the poster pastels, so the
-     interior pages' coloured cards needed no change. */
-  --gold: #FFD427;
-  --gold-soft: #FFE7A5;
-  --tint-blue: #C3ECF6;
-  --tint-green: #CCF6C5;
-  --tint-red: #F8D8D8;
-  --tint-yellow: #FDE293;
-
-  /* ── Graphic treatment ──
-     Flat pastel plates with 2px ink outlines. Depth is an offset plate
-     dropped straight down — never diagonally, never blurred — which is
-     what keeps a card reading as paper lying on paper rather than as a
-     box floating above it. */
-  --outline-width: 2px;
-  --outline: var(--outline-width) solid var(--black);
-  --shadow-hard: 0 5px 0 var(--black);
-  --shadow-hard-sm: 0 3px 0 var(--black);
-  --shadow-hard-lg: 0 8px 0 var(--black);
-
-  /* Double-shaded: a coloured plate, then an ink plate behind it. Set --shade
-     on the element to pick the colour layer. */
-  --shade: var(--google-blue);
-  --shadow-double-sm: 0 3px 0 var(--shade), 0 6px 0 var(--black);
-  --shadow-double: 0 5px 0 var(--shade), 0 10px 0 var(--black);
-  --shadow-double-lg: 0 8px 0 var(--shade), 0 15px 0 var(--black);
-
-  /* A soft lift, for cards that sit on a coloured plate rather than on
-     paper. The one place the theme allows a blurred shadow. */
-  --shadow-lift: 0 5px 10px rgba(54, 43, 24, 0.1);
-
-  /* Text */
-  --text-on-cream: #1E1E1E;
-  --text-on-cream-muted: #645E50;
-  --text-on-dark: #FFFFFF;
-  --text-on-dark-muted: #B4B0A6;
-
-  /* ── Poster palette ──────────────────────────────────────────
-     The landing page is built as a paper poster: flat pastel plates,
-     2px ink outlines, no gradients and no blur. `--ink` is the only
-     dark value — everything else is a tint that stays legible with
-     ink text on top. Keep these separate from the Google brand hues
-     above: those are for logo artwork, these are for surfaces. */
-  --ink: #1E1E1E;
-  --paper: #FFE7A5;
-  --paper-warm: #FFFCF4;
-  --poster-blue: #C3ECF6;
-  --poster-pink: #F8D8D8;
-  --poster-green: #CCF6C5;
-  --poster-periwinkle: #A8C7FA;
-  --sun: #FFD427;
-
-  /* Horizontal page inset. Every poster section pads by this, so the
-     content column lines up from the nav down to the footer. */
+  --ink: #1e1e1e;
+  --yellow: #ffe7a5;
+  --blue: #c3ecf6;
+  --pink: #f8d8d8;
+  --green: #ccf6c5;
+  --sun: #ffd427;
   --gutter: clamp(20px, 4vw, 72px);
-
-  /* Fonts */
-  /* One typeface across the site. Figtree carries both roles: display
-     weights of 850-900 for headings, 550 for body copy. Space Grotesk
-     and Inter are still loaded by the layout and still reachable here if
-     a page wants to go back to two voices. */
-  --font-heading: var(--font-figtree), 'Figtree', sans-serif;
-  --font-body: var(--font-figtree), 'Figtree', sans-serif;
-  --font-poster: var(--font-figtree), 'Figtree', sans-serif;
-
-  /* Spacing */
-  --section-padding: 7rem 0;
-
-  /* Radii. The poster theme rounds everything: cut-paper corners, not
-     printed boxes. Raising or lowering the theme's softness is done here
-     and nowhere else. */
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 22px;
-  --radius-pill: 999px;
 }
 
-/* ============================================================
-   Reset & Base
-   ============================================================ */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: var(--yellow); font-family: Figtree, sans-serif; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid #185abc; outline-offset: 4px; }
+::selection { background: var(--sun); color: var(--ink); }
+.skip { position: fixed; top: 12px; left: 12px; z-index: 5; padding: 12px; background: white; transform: translateY(-180%); }
+.skip:focus { transform: none; }
 
-html {
-  scroll-behavior: smooth;
-  background-color: var(--paper);
-}
+.masthead, main { position: relative; z-index: 1; background: var(--yellow); }
+.masthead { z-index: 2; padding: 28px var(--gutter) 0; }
+.skip { z-index: 3; }
+.nav { display: flex; align-items: center; gap: 14px; max-width: 1180px; min-height: 68px; margin: auto; padding: 10px 12px 10px 16px; border: 2px solid; border-radius: 23px; box-shadow: 0 5px 0 var(--ink); }
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; font-size: 17px; font-weight: 800; line-height: 1.13; }
+.brand svg { width: 44px; flex: none; }
+.brand small { display: block; color: #174ea6; font-size: 12px; }
+.nav-links { display: flex; align-items: center; gap: 3px; }
+.nav-links a, .nav-soon, .nav-join { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid transparent; border-radius: 13px; font-size: 14px; font-weight: 750; white-space: nowrap; }
+.nav-links a:hover, .nav-links a[aria-current="page"] { background: white; border-color: var(--ink); }
+.nav-soon { gap: 5px; color: #544629; }
+.nav-soon small { border: 1px solid; border-radius: 999px; padding: 1px 5px; font-size: 10px; font-weight: 750; }
+.nav-join { color: white; background: var(--ink); box-shadow: 0 3px #4285f4; padding-inline: 20px; }
+.nav-join:hover { background: #353535; }
+.mobile-menu { display: none; }
+.mobile-menu summary { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid; border-radius: 12px; background: white; cursor: pointer; list-style: none; }
+.mobile-menu summary::-webkit-details-marker { display: none; }
+.mobile-menu[open] summary { background: var(--sun); }
+.mobile-menu path { transform-origin: 11px 11px; transition: transform 200ms cubic-bezier(.22, 1, .36, 1), opacity 120ms; }
+.mobile-menu[open] path:nth-child(1) { transform: rotate(45deg) translateY(6px); }
+.mobile-menu[open] path:nth-child(2) { opacity: 0; }
+.mobile-menu[open] path:nth-child(3) { transform: rotate(-45deg) translateY(-6px); }
+.mobile-menu:not([open]) .mobile-links { display: none; }
 
-body {
-  font-family: var(--font-body);
-  /* background-color: var(--black); */
-  color: var(--text-on-dark);
-  line-height: 1.6;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* The footer is sticky and sits *behind* the page, so the content
-   scrolls off to reveal it. That only works if every <main> is opaque
-   and stacked above it. This is an element selector, so any page's
-   own `.main` class still wins on colour — the landing page sets paper,
-   and pages that set nothing fall back to the body's black. */
-main {
+.hero {
   position: relative;
-  z-index: 1;
-  background-color: var(--cream);
-  /* The page is a sheet of paper lying over the footer, so its bottom
-     corners are cut. `clip` rather than `hidden` keeps the corners from
-     turning <main> into a scroll container, which would break the
-     scroll-driven animations inside it. */
-  border-radius: 0 0 clamp(35px, 5vw, 82px) clamp(35px, 5vw, 82px);
+  isolation: isolate;
   overflow: clip;
+  background: var(--yellow);
+}
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.hero::before { background: url("/lasu/campus-2-wide.webp") center / contain no-repeat; }
+.hero::after { background-color: color-mix(in srgb, var(--yellow) 85%, transparent); }
+.hero-inner { position: relative; max-width: 1600px; min-height: clamp(650px, 52.4vw, 805px); margin: auto; padding: 72px var(--gutter) 72px; display: grid; grid-template-columns: 1fr .925fr; gap: 4.5vw; align-items: start; }
+.hero-copy { position: relative; z-index: 1; }
+.hero-mark { display: block; width: clamp(112px, 11vw, 172px); margin-bottom: 31px; }
+.greeting { display: flex; align-items: center; gap: clamp(16px, 2.3vw, 36px); margin-bottom: 21px; font-size: clamp(42px, 4.4vw, 66px); font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.greeting i { font-style: normal; }
+.greeting i:nth-child(1), .greeting i:nth-child(4) { color: #4285f4; }
+.greeting i:nth-child(2) { color: #ea4335; }
+.greeting i:nth-child(3) { color: #f9ab00; }
+.greeting i:nth-child(5) { color: #258a44; }
+.long-arrow, .arches { width: clamp(72px, 9vw, 130px); flex: none; }
+.hero h1, .section h2 { margin: 0; font-size: clamp(45px, 4.8vw, 77px); line-height: 1.1; font-weight: 900; letter-spacing: -.04em; }
+.hero-first { display: flex; gap: clamp(10px, 2vw, 29px); align-items: center; }
+.hero-copy p { max-width: 535px; margin: 32px 0 40px; font-size: clamp(17px, 1.52vw, 23px); font-weight: 550; line-height: 1.62; }
+.hero-actions { display: flex; align-items: center; gap: 17px; }
+.button { display: inline-flex; min-height: 62px; align-items: center; justify-content: center; gap: 12px; padding: 12px clamp(24px, 2.9vw, 42px); border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: white; font-size: clamp(16px, 1.4vw, 21px); font-weight: 800; transition: transform 200ms ease, background-color 200ms ease, color 200ms ease; }
+.button:hover { transform: translateY(-3px); background: var(--sun); color: var(--ink); }
+.arrow { width: 21px; flex: none; }
+.dots { display: flex; gap: 10px; }
+.dots i { width: clamp(20px, 2.8vw, 40px); aspect-ratio: 1; border: 2px solid; border-radius: 50%; background: #f9ab00; }
+.dots i:nth-child(2) { background: var(--sun); }
+.dots i:nth-child(3) { background: white; }
+
+.collage { display: grid; position: relative; z-index: 1; width: 100%; aspect-ratio: 1; margin-top: -40px; container-type: inline-size; }
+.plate { position: absolute; width: var(--size); aspect-ratio: 1; isolation: isolate; animation: settle 650ms cubic-bezier(.2,.8,.2,1) both; }
+.plate-a { --size: 50%; left: 0; top: 0; }
+.plate-b { --size: 44%; right: 0; top: 24%; animation-delay: 110ms; }
+.plate-c { --size: 46%; left: 8%; bottom: 0; animation-delay: 190ms; }
+@keyframes settle { from { transform: translateY(20px) rotate(-3deg); } to { transform: none; } }
+.plate-art { position: relative; height: 100%; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--ink); }
+.plate-art img { object-fit: cover; }
+.plate-a .plate-art img, .plate-b .plate-art img { object-position: center 35%; }
+@supports (animation-timeline: scroll()) {
+  .collage { animation: collage-drift linear both; animation-timeline: scroll(); animation-range: 0 700px; }
+  @keyframes collage-drift { to { transform: translateY(42px); } }
+}
+.plate-mark, .plate-corner { position: absolute; display: grid; place-items: center; background: var(--yellow); }
+.plate-mark { inset: -1px auto auto -1px; width: 31%; height: 21%; border-right: 2px solid; border-bottom: 2px solid; border-bottom-right-radius: 18px; }
+.plate-mark svg { width: 78%; }
+.plate-corner { inset: auto -1px -1px auto; width: 22%; height: 19%; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 16px; }
+.plate-corner .sticker { width: 60%; }
+@supports (clip-path: shape(from 0 0, line to 100% 0, close)) {
+  .plate-art {
+    clip-path: shape(
+      from 31% 0, line to 100% 0, line to 100% 81%, line to calc(78% + 16px) 81%,
+      curve to 78% calc(81% + 16px) with calc(78% + 7px) 81% / 78% calc(81% + 7px),
+      line to 78% 100%, line to 0 100%, line to 0 21%, line to calc(31% - 18px) 21%,
+      curve to 31% calc(21% - 18px) with calc(31% - 8px) 21% / 31% calc(21% - 8px), close
+    );
+  }
+  .plate-mark { inset: 0 auto auto 0; background: transparent; }
+  .plate-corner { inset: auto 0 0 auto; background: transparent; }
+}
+.slashes { font-size: clamp(13px, 4.8cqw, 32px); font-weight: 600; letter-spacing: -.12em; }
+
+.campus-strip { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 38px var(--gutter); background: var(--ink); color: white; text-align: center; font-weight: 700; }
+.campus-strip svg, .footer .section-inner > svg { width: 42px; flex: none; }
+.section { padding: clamp(74px, 10vw, 155px) var(--gutter); }
+.section-inner { width: 100%; max-width: 1480px; margin-inline: auto; }
+.section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.section-heading > .sticker { width: clamp(39px, 5vw, 74px); flex: none; }
+.section h2 { font-size: clamp(41px, 5.7vw, 87px); }
+.intro { max-width: 53ch; margin: 22px 0 40px; font-size: clamp(17px, 1.55vw, 22px); font-weight: 550; line-height: 1.6; }
+.activities { padding-block: clamp(64px, 7.5vw, 116px); background: var(--blue); }
+.community-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; }
+.community-lead { display: flex; align-items: center; gap: clamp(14px, 2.1vw, 32px); }
+.community-lead .intro { max-width: 29ch; margin: 0; }
+.community-lead .sticker { width: clamp(34px, 4.3vw, 64px); flex: none; }
+.activity-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); margin-top: clamp(32px, 4.4vw, 64px); }
+.activity-grid article {
+  --activity-color: var(--yellow);
+  --notch: clamp(55px, 6.4vw, 92px);
+  position: relative;
+  padding: calc(var(--notch) + 13px) clamp(14px, 1.8vw, 27px) clamp(18px, 2.1vw, 32px);
+  border: 2px solid;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--activity-color) 30%, white);
+}
+.activity-grid article:nth-child(2) { --activity-color: var(--green); }
+.activity-grid article:nth-child(3) { --activity-color: var(--pink); }
+.activity-grid article:nth-child(4) { --activity-color: #a8c7fa; }
+.activity-corner { position: absolute; top: -2px; right: -2px; display: grid; place-items: center; width: var(--notch); height: var(--notch); border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 18px; background: var(--blue); }
+.activity-corner svg { width: 69%; height: 69%; padding: 13%; border: 1px solid; border-radius: 50%; background: var(--activity-color); }
+.activity-grid h3 { margin: 0 0 6px; font-size: clamp(26px, 2.85vw, 42px); line-height: 1.08; font-weight: 850; letter-spacing: -.035em; }
+.activity-grid p { margin: 0; max-width: 32ch; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.48; }
+
+@media (max-width: 920px) {
+  .activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .community-heading { display: grid; gap: 16px; }
+}
+@media (max-width: 360px) {
+  .activity-grid { grid-template-columns: 1fr; }
 }
 
-button {
-  cursor: pointer;
-  border: none;
-  background: none;
-  font-family: inherit;
+.tracks { padding-block: clamp(64px, 7.5vw, 116px); background: #fffcf4; }
+.tracks-heading { display: flex; justify-content: space-between; align-items: end; gap: 28px; }
+.tracks-heading h2 { font-size: clamp(39px, 5.25vw, 78px); }
+.tracks-heading .intro { max-width: 33ch; margin: 0; text-wrap: pretty; }
+.topic-rail-frame { position: relative; overflow: clip; margin: clamp(14px, 3vw, 40px) calc(-1 * var(--gutter)) 0; }
+.topic-rail-frame::before { content: ""; position: absolute; inset: 32px 0 auto; border-top: 2px solid #655b45; transform: rotate(.45deg); transform-origin: left; pointer-events: none; }
+.topic-rail { --rail-gap: clamp(16px, 2vw, 30px); position: relative; display: flex; gap: var(--rail-gap); margin: 0; padding: 49px var(--gutter) 25px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scroll-behavior: smooth; list-style: none; }
+.topic-card { --card: var(--yellow); position: relative; flex: 0 0 clamp(224px, 18.8vw, 308px); padding: 12px 12px 22px; border: 2px solid; border-radius: 17px; background: #fff; box-shadow: 0 5px 10px #362b181a; scroll-snap-align: start; transform: rotate(2deg); }
+.topic-card:nth-child(4n + 2) { --card: var(--green); }
+.topic-card:nth-child(4n + 3) { --card: var(--blue); }
+.topic-card:nth-child(4n) { --card: var(--pink); }
+.topic-card::before { content: ""; position: absolute; z-index: 1; left: calc(50% - 7px); top: -24px; width: 14px; height: 37px; border: 2px solid; border-radius: 5px; background: var(--card); }
+.topic-art { display: grid; place-items: center; min-height: clamp(108px, 10vw, 148px); border: 1px solid; border-radius: 12px; background: var(--card); }
+.topic-art svg { width: clamp(58px, 5.9vw, 82px); padding: 14px; border: 1px solid; border-radius: 50%; background: color-mix(in srgb, var(--card) 32%, white); }
+.topic-card h3, .event-body h3, .feature-copy h3 { margin: 16px 5px 7px; font-size: clamp(21px, 2vw, 31px); line-height: 1.1; font-weight: 850; letter-spacing: -.025em; }
+.topic-card h3 { font-size: clamp(21px, 1.75vw, 27px); text-wrap: balance; }
+.topic-card p { margin: 0 5px; font-size: clamp(15px, 1.3vw, 18px); line-height: 1.5; text-wrap: pretty; }
+.rail-controls, .rail-arrows, .calendar-action, .footer-actions { display: flex; align-items: center; gap: 12px; }
+.rail-controls { justify-content: space-between; margin-top: 12px; flex-wrap: wrap; }
+.rail-controls .button { min-height: 54px; }
+.rail-arrows button { display: grid; place-items: center; width: 48px; height: 48px; border: 2px solid; border-radius: 50%; background: var(--sun); cursor: pointer; font-size: 24px; line-height: 1; }
+.rail-arrows button:hover { background: white; }
+@supports (animation-timeline: view(inline)) {
+  .topic-card { animation: swing linear both; animation-timeline: view(inline); }
+  @keyframes swing { 0% { transform: rotate(5deg); } 48% { transform: rotate(1deg); } 100% { transform: rotate(-4deg); } }
 }
 
-img,
-svg {
-  display: block;
-  max-width: 100%;
+.events { background: var(--ink); color: white; }
+.events :focus-visible, .footer :focus-visible { outline-color: var(--sun); }
+.event-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2.3vw, 36px); list-style: none; margin: 0 0 36px; padding: 0; }
+.event-list a { display: flex; flex-direction: column; height: 100%; border: 2px solid #fff; border-radius: 22px; background: white; color: var(--ink); }
+.event-poster { --poster: #a8c7fa; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: clamp(215px, 27vw, 380px); padding: 45px 18px 25px; text-align: center; color: var(--ink); background: var(--poster); border-radius: 20px 20px 0 0; }
+.event-list li:nth-child(2) .event-poster { --poster: var(--yellow); }
+.event-list li:nth-child(3) .event-poster { --poster: var(--green); }
+.event-poster :is(time, .event-open) { position: absolute; top: 10px; left: 10px; display: grid; min-width: 46px; padding: 4px; border: 2px solid; border-radius: 10px; background: var(--sun); font-size: 12px; font-weight: 800; line-height: 1; text-transform: uppercase; }
+.event-poster :is(time, .event-open) strong { font-size: 23px; }
+.event-poster > .sticker { width: clamp(52px, 7vw, 103px); transition: transform 200ms ease; }
+.event-list a:hover .event-poster > .sticker { transform: rotate(-9deg) scale(1.08); }
+.event-poster > span { font-size: clamp(27px, 3.5vw, 56px); line-height: .98; font-weight: 900; letter-spacing: -.04em; }
+.event-body { padding: 0 15px 16px; }
+.event-body h3 { margin-inline: 0; }
+.event-body span { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.calendar-action { gap: 22px; color: var(--yellow); }
+.button-yellow { background: var(--sun); color: var(--ink); border-color: var(--sun); }
+.button-yellow:hover { background: white; }
+
+.conduct { background: var(--green); }
+.conduct-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(36px, 6vw, 100px); }
+.conduct-inner > :only-child { grid-column: 1 / -1; }
+.conduct-slips { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.conduct-slips li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: clamp(13px, 1.5vw, 22px) clamp(16px, 2vw, 30px); border: 2px solid; border-radius: 18px; background: var(--yellow); font-size: clamp(21px, 2.3vw, 35px); line-height: 1.1; font-weight: 850; letter-spacing: -.03em; transform: rotate(-1.5deg); }
+.conduct-slips li:nth-child(even) { transform: rotate(1.2deg); }
+.conduct-slips li:nth-child(2) { background: var(--blue); }
+.conduct-slips li:nth-child(3) { background: var(--pink); }
+.conduct-slips li:nth-child(4) { background: white; }
+.conduct-slips span { min-width: 0; overflow-wrap: anywhere; }
+.conduct-slips .sticker { width: clamp(28px, 2.8vw, 42px); flex: none; }
+@media (max-width: 760px) {
+  .conduct-inner { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ============================================================
-   Layout Utilities
-   ============================================================ */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
+.featured { background: var(--pink); border-radius: 0 0 clamp(35px, 5vw, 82px) clamp(35px, 5vw, 82px); }
+main { background: transparent; }
+.feature-card { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(35px, 5vw, 72px); border: 2px solid; border-radius: 25px; overflow: hidden; background: white; }
+.feature-art { display: grid; place-items: center; min-height: clamp(240px, 34vw, 500px); padding: 38px; background: var(--green); }
+.feature-plate { position: relative; display: grid; justify-items: start; gap: 14px; width: min(100%, 315px); padding: clamp(15px, 3vw, 34px); border: 2px solid; border-radius: 18px; background: var(--blue); box-shadow: 0 15px 30px #1e1e1e26; transform: rotate(-7deg); }
+.feature-plate > svg:first-child { width: 59px; }
+.feature-plate > span { font-size: clamp(36px, 5vw, 74px); font-weight: 900; letter-spacing: -.04em; line-height: .86; }
+.feature-period { color: #185abc; }
+.feature-plate .sticker { position: absolute; right: 16px; top: 16px; width: clamp(30px, 5vw, 70px); }
+.feature-copy { align-self: center; padding: clamp(20px, 4vw, 65px); }
+.feature-copy h3 { margin: 0; font-size: clamp(30px, 4vw, 56px); }
+.feature-copy p { margin: 14px 0 20px; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.55; }
+.feature-copy ul { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 24px; list-style: none; }
+.feature-copy li { padding: 4px 11px; background: var(--yellow); border: 1px solid; border-radius: 99px; font-weight: 750; font-size: 13px; }
+
+.footer { position: sticky; bottom: 0; min-height: min(850px, 100svh); overflow: clip; background: var(--ink); padding-bottom: 18px; color: white; }
+.footer .section-inner { position: relative; }
+.footer-art { position: absolute; inset: 0 0 auto auto; width: 33%; height: clamp(185px, 21vw, 300px); container-type: inline-size; pointer-events: none; }
+.footer-sticker { --tilt: -15deg; --lag: 0ms; position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; display: grid; place-items: center; width: 17cqw; aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 50%; background: var(--yellow); color: var(--ink); transform: rotate(var(--tilt)); }
+.footer-sticker svg { width: 61%; }
+.footer-sticker:nth-child(1) { --x: 11%; --y: 23%; }
+.footer-sticker:nth-child(2) { --x: 89%; --y: 31%; --tilt: 17deg; --lag: 150ms; background: var(--blue); }
+.footer-sticker:nth-child(3) { --x: 14%; --y: 71%; --tilt: -11deg; --lag: 75ms; width: 23cqw; aspect-ratio: 1.7; border-radius: 999px; background: #fff; }
+.footer-sticker:nth-child(4) { --x: 69%; --y: 83%; --tilt: 8deg; --lag: 360ms; width: auto; aspect-ratio: auto; padding: .42em .78em; border-radius: 999px; background: var(--green); font-size: 6cqw; font-weight: 900; white-space: nowrap; }
+.footer-sticker:nth-child(5) { --x: 64%; --y: 22%; --tilt: 22deg; --lag: 215ms; background: var(--pink); }
+.footer-sticker:nth-child(6) { --x: 43%; --y: 37%; --tilt: 13deg; --lag: 290ms; width: 14cqw; background: var(--green); }
+.footer-sticker:nth-child(7) { --x: 37%; --y: 79%; --tilt: -24deg; --lag: 125ms; width: 14cqw; background: var(--pink); }
+.footer-sticker:nth-child(8) { --x: 91%; --y: 66%; --tilt: -12deg; --lag: 310ms; width: 14cqw; }
+.footer-sticker:nth-child(9) { --x: 29%; --y: 12%; --tilt: -12deg; --lag: 240ms; width: 14cqw; background: var(--blue); }
+.footer-sticker:nth-child(10) { --x: 53%; --y: 64%; --tilt: 18deg; --lag: 190ms; width: 13cqw; background: #fff; }
+.footer-art[data-dropped="true"] .footer-sticker { animation: sticker-drop 850ms var(--lag) both; }
+@keyframes sticker-drop {
+  0% { transform: translateY(-48svh) rotate(calc(var(--tilt) - 125deg)); animation-timing-function: cubic-bezier(.55,.04,.8,.55); }
+  54% { transform: translateY(0) rotate(calc(var(--tilt) + 24deg)); animation-timing-function: ease-out; }
+  70% { transform: translateY(-32px) rotate(calc(var(--tilt) - 12deg)); animation-timing-function: ease-in; }
+  85% { transform: translateY(0) rotate(calc(var(--tilt) + 6deg)); animation-timing-function: ease-out; }
+  93% { transform: translateY(-7px) rotate(calc(var(--tilt) - 3deg)); }
+  100% { transform: rotate(var(--tilt)); }
+}
+.footer h2, .footer .intro, .footer-actions { position: relative; }
+.footer-actions { flex-wrap: wrap; }
+.button-outline { border-color: #fff; }
+.button-outline:hover { border-color: var(--sun); }
+.footer-bottom { display: flex; flex-wrap: wrap; gap: 8px clamp(16px, 3vw, 42px); border-top: 1px solid #777; margin-top: clamp(76px, 12vw, 190px); padding: 18px 0 24px; font-weight: 700; }
+.footer-bottom a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer-word { text-align: center; color: var(--yellow); font-size: clamp(55px, 14.6vw, 250px); line-height: .8; font-weight: 900; letter-spacing: -.04em; white-space: nowrap; mask-image: linear-gradient(to bottom, black 24%, transparent 100%); }
+.footer-sites { position: relative; display: flex; flex-wrap: wrap; justify-content: center; margin: 18px 0 0; padding: 0; list-style: none; font: 15px ui-monospace, Menlo, Consolas, monospace; }
+.footer-sites li + li::before { content: "|"; color: #777; }
+.footer-sites a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; }
+.footer-sites a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer-caption { margin: 12px 0 0; color: #e0e0e0; text-align: center; font-size: 14px; }
+
+@media (max-width: 900px) {
+  .hero h1 { font-size: clamp(38px, 5.35vw, 53px); }
+  .hero-inner { gap: 3vw; min-height: 560px; }
+  .hero-mark { margin-bottom: 22px; }
+  .hero-copy p { margin-block: 25px 28px; }
+  .collage { margin-top: -12px; }
 }
 
-.section-cream {
-  background-color: var(--cream);
-  color: var(--text-on-cream);
+@media (max-width: 1100px) {
+  .brand small { display: none; }
 }
 
-.section-dark {
-  background-color: var(--black);
-  color: var(--text-on-dark);
+/* The links and Join need about 990px to fit on one row. Below that, the links move into Menu. */
+@media (max-width: 1000px) {
+  .masthead { padding: 18px 12px 0; }
+  .nav { position: relative; gap: 8px; min-height: 62px; border-radius: 20px; padding: 9px 10px; }
+  .brand { gap: 8px; min-width: 0; font-size: 16px; }
+  .brand svg { width: 35px; }
+  .brand small { display: block; font-size: 11px; }
+  .nav-join { padding-inline: 11px; font-size: 13px; }
+  .desktop-links { display: none; }
+  .mobile-menu { display: block; }
+  .mobile-links {
+    position: absolute;
+    inset: calc(100% + 10px) 0 auto auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    width: min(100%, 420px);
+    max-height: calc(100dvh - 100px);
+    padding: 8px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 2px solid;
+    border-radius: 16px;
+    background: var(--yellow);
+    box-shadow: 0 8px 20px #1e1e1e22;
+  }
 }
 
-/* ============================================================
-   Typography Utilities
-   ============================================================ */
-.heading-font {
-  font-family: var(--font-heading);
+@media (min-width: 681px) and (max-width: 920px) {
+  .event-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer h2, .footer .intro { max-width: 63%; }
 }
 
-/* ============================================================
-   Button System
-   ============================================================
-   `.btn-*` and `.poster-button` are now the same control, kept as two
-   names because the interior pages call the first and the landing page
-   the second. A button is a tall ink pill that lifts 3px and turns sun
-   yellow on hover. The earlier theme pressed buttons diagonally down
-   into an offset plate; the poster theme lifts them instead, so the
-   whole site now shares one motion.
-   ============================================================ */
-.btn-primary,
-.btn-primary-cream,
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 56px;
-  padding: 0.8rem clamp(1.4rem, 2.4vw, 2.2rem);
-  border: var(--outline);
-  border-radius: var(--radius-pill);
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.1;
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease,
-    border-color 0.2s ease;
+@media (max-width: 680px) {
+  .hero-inner { display: block; min-height: auto; padding: 27px var(--gutter) 48px; }
+  .hero-mark, .dots { display: none; }
+  .greeting { font-size: 38px; margin-bottom: 16px; }
+  .hero h1 { max-width: 470px; font-size: clamp(36px, 8.8vw, 53px); }
+  .hero-copy p { margin: 20px 0 24px; }
+  .hero-actions > a { width: 100%; min-height: 54px; }
+  .collage { max-width: 480px; margin: 48px auto 0; }
+  .hero::before { background-image: url("/lasu/campus-2.webp"); }
+  .tracks-heading { display: block; }
+  .tracks-heading .intro { margin-top: 16px; }
+  .rail-controls .button { min-height: 48px; padding-inline: 18px; }
+  .event-list { grid-template-columns: 1fr; }
+  .event-poster { min-height: clamp(180px, 54vw, 235px); }
+  .feature-card { grid-template-columns: 1fr; }
+  .feature-art { min-height: clamp(190px, 57vw, 280px); padding: 28px; }
+  .footer { position: relative; min-height: 0; }
+  .footer-art { position: relative; height: 140px; width: min(100%, 310px); margin: 0 0 24px auto; }
+  .footer-word { font-size: clamp(40px, 13.2vw, 96px); }
+  .footer-sites { flex-direction: column; align-items: center; }
+  .footer-sites li + li::before { content: none; }
+  .footer-bottom { row-gap: 0; padding-block: 8px 18px; }
+  .footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
-.btn-primary:hover,
-.btn-primary-cream:hover,
-.btn-outline:hover {
-  transform: translateY(-3px);
+@media (max-width: 480px) {
+  .nav { gap: 6px; }
+  .brand { font-size: clamp(14px, 4.4vw, 16px); }
+  .brand svg { width: clamp(26px, 8vw, 30px); }
+  .brand small { display: none; }
+  .calendar-action .long-arrow { display: none; }
+  .calendar-action .button, .footer-actions .button { width: 100%; min-height: 48px; }
 }
 
-.btn-primary:active,
-.btn-primary-cream:active,
-.btn-outline:active {
-  transform: translateY(0);
-}
-
-.btn-primary {
-  background-color: var(--black);
-  color: var(--text-on-dark);
-}
-
-.btn-primary:hover {
-  background-color: var(--gold);
-  color: var(--black);
-}
-
-/* The filled control for ink surfaces, where a black pill vanishes. */
-.btn-primary-cream {
-  background-color: var(--gold);
-  border-color: var(--gold);
-  color: var(--black);
-}
-
-.btn-primary-cream:hover {
-  background-color: #fff;
-  border-color: #fff;
-}
-
-/* The quieter of two side-by-side actions. */
-.btn-outline {
-  background-color: #fff;
-  color: var(--text-on-cream);
-}
-
-.btn-outline:hover {
-  background-color: var(--gold);
-}
-
-/* On an ink section a white pill is the readable one, and the ink
-   primary has to invert or it disappears into the background.
-   `.on-dark` does the same for a dark card inside a light section. */
-.section-dark .btn-primary,
-.on-dark .btn-primary {
-  background-color: var(--gold);
-  border-color: var(--gold);
-  color: var(--black);
-}
-
-.section-dark .btn-primary:hover,
-.on-dark .btn-primary:hover {
-  background-color: #fff;
-  border-color: #fff;
-}
-
-.section-dark .btn-outline,
-.on-dark .btn-outline {
-  background-color: transparent;
-  border-color: #fff;
-  color: #fff;
-}
-
-.section-dark .btn-outline:hover,
-.on-dark .btn-outline:hover {
-  background-color: transparent;
-  border-color: var(--gold);
-  color: var(--gold);
+@media (max-height: 560px) and (max-width: 1100px) {
+  .footer { position: relative; min-height: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-  .btn-primary,
-  .btn-primary-cream,
-  .btn-outline,
-  .btn-primary:hover,
-  .btn-primary-cream:hover,
-  .btn-outline:hover {
-    transform: none;
-    transition: none;
-  }
-}
-
-/* ============================================================
-   Keyframe Animations
-   ============================================================ */
-
-/* Marquee scroll */
-@keyframes marqueeScroll {
-  0% {
-    transform: translateX(0);
-  }
-
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-/* Word slide up reveal */
-@keyframes wordSlideUp {
-  0% {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Gentle float */
-@keyframes floatBlob {
-
-  0%,
-  100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-
-  33% {
-    transform: translateY(-18px) rotate(3deg);
-  }
-
-  66% {
-    transform: translateY(-8px) rotate(-2deg);
-  }
-}
-
-/* Spin slow */
-@keyframes spinSlow {
-  from {
-    transform: rotate(0deg);
-  }
-
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Scale pulse */
-@keyframes pulseDot {
-
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.08);
-  }
-}
-
-/* Fade + slide up (scroll reveal) */
-@keyframes revealUp {
-  from {
-    opacity: 0;
-    transform: translateY(40px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Fade in */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-/* Counter tick */
-@keyframes counterFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* ============================================================
-   Scroll Reveal Utility Classes
-   ============================================================ */
-.reveal {
-  opacity: 0;
-  transform: translateY(40px);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Stagger delays for children */
-.stagger-1 {
-  transition-delay: 0.1s;
-}
-
-.stagger-2 {
-  transition-delay: 0.2s;
-}
-
-.stagger-3 {
-  transition-delay: 0.3s;
-}
-
-.stagger-4 {
-  transition-delay: 0.4s;
-}
-
-.stagger-5 {
-  transition-delay: 0.5s;
-}
-
-.stagger-6 {
-  transition-delay: 0.6s;
-}
-/* ============================================================
-   Poster Button System
-   ============================================================
-   The landing page, the pill navbar and the footer all share these.
-   A poster button is a tall ink pill that lifts 3px and turns sun
-   yellow on hover — no offset plate, unlike `.btn-primary` above.
-   The two systems coexist: `.btn-*` belongs to the concrete theme
-   used by the interior pages, `.poster-button` to the landing page.
-   ============================================================ */
-.poster-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 62px;
-  padding: 12px clamp(24px, 2.9vw, 42px);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font-family: var(--font-poster);
-  font-size: clamp(16px, 1.4vw, 21px);
-  font-weight: 800;
-  line-height: 1.1;
-  text-align: center;
-  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease,
-    border-color 0.2s ease;
-}
-
-.poster-button:hover {
-  background: var(--sun);
-  color: var(--ink);
-  transform: translateY(-3px);
-}
-
-/* Sun-filled: for use on ink surfaces, where a black pill vanishes. */
-.poster-button-sun {
-  background: var(--sun);
-  border-color: var(--sun);
-  color: var(--ink);
-}
-
-.poster-button-sun:hover {
-  background: #fff;
-  border-color: #fff;
-}
-
-/* Outlined: the quieter of two side-by-side actions on ink. */
-.poster-button-outline {
-  background: transparent;
-  border-color: #fff;
-  color: #fff;
-}
-
-.poster-button-outline:hover {
-  background: transparent;
-  border-color: var(--sun);
-  color: var(--sun);
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .poster-button,
-  .poster-button:hover {
-    transform: none;
-    transition: none;
-  }
+  html, .topic-rail { scroll-behavior: auto; }
+  .collage, .plate, .button, .mobile-menu path, .topic-card, .event-poster > .sticker, .footer-art[data-dropped="true"] .footer-sticker { animation: none; transition: none; }
+  .button:hover, .event-list a:hover .event-poster > .sticker { transform: none; }
+  .footer { position: relative; }
 }

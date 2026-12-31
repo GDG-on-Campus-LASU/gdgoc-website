@@ -13,6 +13,10 @@
 # testing
 /coverage
 
+# Local design artifacts and Markdown
+/.impeccable/
+*.md
+
 # next.js
 /.next/
 /out/
@@ -33,9 +37,16 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# Local Supabase CLI state (may contain generated credentials)
+/supabase/.branches/
+/supabase/.temp/
+
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Member exports hold personal details
+*.csv

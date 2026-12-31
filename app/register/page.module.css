@@ -51,6 +51,7 @@
   font-family: var(--font-heading);
   color: var(--black);
   font-size: clamp(2.35rem, 5.4vw, 4.25rem);
+  font-weight: 850;
   line-height: 1.1;
   letter-spacing: -0.04em;
   margin-bottom: 1rem;
@@ -99,89 +100,13 @@
   color: var(--black);
 }
 
-.customSelectWrap {
-  position: relative;
-}
-
-.customSelectButton {
-  width: 100%;
-  border: var(--outline);
-  background: #fff;
-  border-radius: 0;
-  padding: 0.8rem 0.95rem;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.customSelectButton:focus-visible {
-  outline: none;
-  border-color: var(--google-blue);
-  box-shadow: 0 0 0 4px rgba(66, 133, 244, 0.14);
-}
-
-.customSelectValue {
-  color: var(--black);
-}
-
-.customSelectPlaceholder {
-  color: #8a877f;
-}
-
-.customSelectChevron {
-  color: var(--text-on-cream-muted);
-  flex-shrink: 0;
-  font-size: 0.9rem;
-}
-
-.customSelectMenu {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 0.45rem);
-  left: 0;
-  right: 0;
-  border: var(--outline);
-  border-radius: 0;
-  background: #fff;
-  box-shadow: 0 16px 32px rgba(15, 15, 15, 0.12);
-  list-style: none;
-  padding: 0.4rem;
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-.customSelectOption {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  border-radius: 0;
-  padding: 0.6rem 0.7rem;
-  cursor: pointer;
-  font-size: 0.95rem;
-  color: var(--black);
-}
-
-.customSelectOptionActive {
-  background: var(--tint-blue);
-}
-
-.customSelectOptionSelected {
-  background: var(--tint-blue);
-  font-weight: 600;
-}
-
 .fieldGroup input,
 .fieldGroup select,
 .fieldGroup textarea {
   border: var(--outline);
   background: #fff;
   border-radius: 0;
+  width: 100%;
   padding: 0.8rem 0.95rem;
   font: inherit;
   color: var(--black);
@@ -329,14 +254,9 @@
 
   .fieldGroup input,
   .fieldGroup select,
-  .fieldGroup textarea,
-  .customSelectButton {
+  .fieldGroup textarea {
     font-size: 16px;
     padding: 0.75rem 0.82rem;
-    border-radius: 0;
-  }
-
-  .customSelectMenu {
     border-radius: 0;
   }
 

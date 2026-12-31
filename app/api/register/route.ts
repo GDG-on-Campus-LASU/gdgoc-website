@@ -1,7 +1,5 @@
 import { NextResponse } from 'next/server';
 
-export const runtime = 'nodejs';
-
 const WEB_APP_URL = process.env.GOOGLE_SHEETS_WEB_APP_URL;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 4;
@@ -24,6 +22,11 @@ type RegistrationPayload = {
 function normalizeText(value: unknown, maxLength: number) {
   if (typeof value !== 'string') return '';
   return value.trim().replace(/\s+/g, ' ').slice(0, maxLength);
+}
+
+/** Google Sheets runs a value starting with one of these as a formula; a leading apostrophe makes it plain text. */
+function asSheetText(value: string) {
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
 }
 
 function isValidEmail(email: string) {
@@ -129,14 +132,14 @@ export async function POST(request: Request) {
 
   const outboundData = {
     submittedAt: new Date().toISOString(),
-    fullName,
-    email,
+    fullName: asSheetText(fullName),
+    email: asSheetText(email),
     phone,
-    department,
-    level,
-    track,
-    experience,
-    expectations,
+    department: asSheetText(department),
+    level: asSheetText(level),
+    track: asSheetText(track),
+    experience: asSheetText(experience),
+    expectations: asSheetText(expectations),
     source: 'GDGOC LASU website',
   };
 
@@ -152,7 +155,9 @@ export async function POST(request: Request) {
       cache: 'no-store',
     }).finally(() => clearTimeout(timeout));
 
-    if (!response.ok) {
+    // Apps Script reports its own errors as an HTML page with status 200.
+    const isErrorPage = response.headers.get('content-type')?.includes('text/html');
+    if (!response.ok || isErrorPage) {
       return buildValidationError('Submission failed. Please try again shortly.', 502);
     }
 

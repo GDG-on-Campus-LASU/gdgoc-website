@@ -33,6 +33,8 @@ interface GoogleAuthValue {
   isReady: boolean;
   credential: string | null;
   user: GoogleUser | null;
+  /** The last account signed in here. Outlives an expired sign-in, so unsaved work can wait for its owner. */
+  account: string | null;
   signOut: () => void;
   renderButton: (element: HTMLElement) => void;
 }
@@ -148,12 +150,15 @@ export function GoogleAuthProvider({ children }: { children: ReactNode }) {
     () => (storedCredential ? decodeSession(storedCredential) : null),
     [storedCredential],
   );
+  const [account, setAccount] = useState<string | null>(null);
+  if (session && session.user.email !== account) setAccount(session.user.email);
   const [isScriptReady, setIsScriptReady] = useState(false);
   const pendingButtons = useRef<HTMLElement[]>([]);
 
   const signOut = useCallback(() => {
     window.google?.accounts.id.disableAutoSelect();
     writeStoredCredential(null);
+    setAccount(null);
   }, []);
 
   const acceptCredential = useCallback((credential: string) => {
@@ -162,9 +167,9 @@ export function GoogleAuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!session) return;
-    const timeout = window.setTimeout(signOut, Math.max(0, session.expiresAt - Date.now()));
+    const timeout = window.setTimeout(() => writeStoredCredential(null), Math.max(0, session.expiresAt - Date.now()));
     return () => window.clearTimeout(timeout);
-  }, [session, signOut]);
+  }, [session]);
 
   useEffect(() => {
     if (!CLIENT_ID) return;
@@ -219,10 +224,11 @@ export function GoogleAuthProvider({ children }: { children: ReactNode }) {
       isReady: isScriptReady,
       credential: session?.credential ?? null,
       user: session?.user ?? null,
+      account,
       signOut,
       renderButton,
     }),
-    [isScriptReady, session, signOut, renderButton],
+    [isScriptReady, session, account, signOut, renderButton],
   );
 
   return <GoogleAuthContext.Provider value={value}>{children}</GoogleAuthContext.Provider>;

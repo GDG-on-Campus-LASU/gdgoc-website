@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import SignInGate from '../../components/SignInGate';
 import MySubmissions from './MySubmissions';
 import MyPostsHero from './MyPostsHero';
+import { WriterProvider } from '../../providers';
+import { Masthead } from '../../Masthead';
+import { SiteFooter } from '../../SiteFooter';
 import styles from '../submissions.module.css';
 
 export const metadata: Metadata = {
@@ -11,17 +14,21 @@ export const metadata: Metadata = {
 
 export default function MyPostsPage() {
   return (
-    <main className={styles.main}>
+    <>
+    <Masthead page="blog" />
+    <main id="main" className={styles.main}>
       <MyPostsHero />
       <section className={styles.section}>
         <div className="container">
           <div className={styles.panel}>
-            <SignInGate>
+            <WriterProvider><SignInGate>
               <MySubmissions />
-            </SignInGate>
+            </SignInGate></WriterProvider>
           </div>
         </div>
       </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

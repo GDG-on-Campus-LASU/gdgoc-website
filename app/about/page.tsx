@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
 import type { CSSProperties } from "react";
 import SplitHero from "../components/SplitHero";
 import { PhotoStack } from "../components/HeroArt";
 import ScrollReveal from "../components/ScrollReveal";
 import { tracks } from "../data/tracks";
 import { campuses } from "../data/campuses";
-import { fetchTeamMembers } from "../lib/api/resources";
+import { GDG_COMMUNITY_URL } from "../data/contact";
 import AboutPhotoCarousel from "./AboutPhotoCarousel";
+import { Masthead } from "../Masthead";
+import { SiteFooter } from "../SiteFooter";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -36,58 +37,38 @@ const objectives = [
   },
 ];
 
-/* Departments. The counts are derived from the roles the API returns. */
 const departments = [
   {
     name: "Technical",
-    match: "Technical",
     body: "Builds and maintains the chapter platform, runs technical sessions and prepares demos for events.",
   },
   {
     name: "Mentorship",
-    match: "Mentorship",
     body: "Pairs members with mentors, guides project work and keeps people unstuck between sessions.",
   },
   {
     name: "Programs",
-    match: "Programs",
     body: "Plans the calendar — workshops, study jams, speaker sessions and the bootcamp — and makes the logistics work.",
   },
   {
     name: "Design",
-    match: "Design",
     body: "Owns how the chapter looks and feels, from event artwork to the interfaces we build.",
   },
   {
     name: "Content",
-    match: "Content",
     body: "Writes, films and publishes — announcements, session write-ups, recaps and everything on this blog.",
   },
   {
     name: "Community Management",
-    match: "Community Management",
     body: "Looks after the members: onboarding, the group chats, answering questions and keeping the place welcoming.",
   },
 ];
 
-/** Rebuilt every 5 minutes, so the counts follow the directory. */
-export const revalidate = 300;
-
-export default async function AboutPage() {
-  /**
-   * A server component, so it reads the API directly rather than through
-   * React Query — there is no client-side cache to share here, and fetching
-   * on the server keeps these counts in the HTML.
-   *
-   * An empty list on failure is deliberate: the page is mostly prose about
-   * the chapter, and it is better to render it with a count of zero than to
-   * fail the whole route because the API blinked.
-   */
-  const teamMembers = await fetchTeamMembers().catch(() => []);
-  const memberCount = teamMembers.length;
-
+export default function AboutPage() {
   return (
-    <main className={styles.main}>
+    <>
+    <Masthead page="about" />
+    <main id="main" className={styles.main}>
       <SplitHero
         eyebrow="About us"
         titleStart="A student chapter that"
@@ -95,7 +76,7 @@ export default async function AboutPage() {
         subtitle="GDG on Campus LASU is part of Google Developer Groups — a global network of student communities. Ours runs at Lagos State University, across three campuses, entirely by volunteers."
         actions={
           <>
-            <Link href="/join" className="btn-primary">
+            <Link href={GDG_COMMUNITY_URL} className="btn-primary">
               Join the community
               <svg
                 width="16"
@@ -113,21 +94,21 @@ export default async function AboutPage() {
                 />
               </svg>
             </Link>
-            <Link href="/team" className="btn-outline">
+            <Link href="/teams" className="btn-outline">
               Meet the team
             </Link>
           </>
         }
         visual={
           <PhotoStack
-            photos={["/HeroBg1.jpg", "/HeroBg2.jpg", "/HeroBg4.jpg"]}
+            photos={["/lasu/about/community-1.webp", "/lasu/about/community-2.webp", "/lasu/about/community-4.webp"]}
             caption="Run by students, for students"
           />
         }
         strip={[
           { label: "Campuses", value: String(campuses.length) },
           { label: "Learning tracks", value: String(tracks.length) },
-          { label: "Volunteers", value: memberCount ? String(memberCount) : "—" },
+          { label: "Departments", value: String(departments.length) },
           { label: "To join", value: "Free" },
         ]}
       />
@@ -264,7 +245,7 @@ export default async function AboutPage() {
             <div className={styles.sectionHeader}>
               <p className={styles.eyebrow}>How we&apos;re organised</p>
               <h2 className={`${styles.sectionTitle} heading-font`}>
-                {memberCount} organizers, six departments
+                Student-run, six departments
               </h2>
               <p className={styles.sectionSubtitle}>
                 A campus lead and campus co-leads oversee the chapter. The
@@ -275,24 +256,16 @@ export default async function AboutPage() {
           </ScrollReveal>
 
           <div className={styles.deptGrid}>
-            {departments.map((dept, i) => {
-              const count = teamMembers.filter((m) =>
-                m.role.startsWith(dept.match),
-              ).length;
-              return (
+            {departments.map((dept, i) => (
                 <ScrollReveal key={dept.name} delay={i * 60}>
                   <div className={styles.deptCard}>
                     <div className={styles.deptHead}>
                       <h3 className={styles.deptName}>{dept.name}</h3>
-                      {count > 0 && (
-                        <span className={styles.deptCount}>{count}</span>
-                      )}
                     </div>
                     <p className={styles.deptBody}>{dept.body}</p>
                   </div>
                 </ScrollReveal>
-              );
-            })}
+            ))}
           </div>
 
           <ScrollReveal>
@@ -301,12 +274,12 @@ export default async function AboutPage() {
               <div className={styles.campusPills}>
                 {campuses.map((campus) => (
                   <span key={campus.id} className={styles.campusPill}>
-                    <MapPin aria-hidden="true" size={16} />
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg>
                     {campus.name}
                   </span>
                 ))}
               </div>
-              <Link href="/team" className={styles.campusStripLink}>
+              <Link href="/teams" className={styles.campusStripLink}>
                 See who runs what →
               </Link>
             </div>
@@ -314,5 +287,7 @@ export default async function AboutPage() {
         </div>
       </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

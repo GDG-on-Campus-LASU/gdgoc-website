@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { useTeamMembers } from '../lib/api/hooks';
+import { currentCoreTeam } from '../teams/current-core-team';
 import GDGMark from '../components/GDGMark';
 import { Sparkle } from '../components/Doodles';
 import { EXPORT_SIZE, accents, drawDp, type TemplateId } from './dpCanvas';
@@ -77,9 +77,9 @@ function SampleDp({ template, accent, name, role, image }: SampleProps) {
  * right (one per template, made from the team's real photos), and an ink
  * strip with the four steps underneath.
  */
+const people = currentCoreTeam.filter((member) => member.portrait).slice(0, samples.length);
+
 export default function DpHero() {
-  const { data: members = [] } = useTeamMembers();
-  const people = members.filter((member) => member.image).slice(0, samples.length);
 
   return (
     <header className={styles.hero}>
@@ -132,7 +132,7 @@ export default function DpHero() {
                   accent={sample.accent}
                   name={person?.name ?? 'Your Name'}
                   role={person?.role ?? 'Member'}
-                  image={person?.image}
+                  image={person?.portrait}
                 />
               </div>
             );

@@ -11,6 +11,8 @@ import {
   activeSocials,
   contactRoutes,
 } from '../data/contact';
+import { Masthead } from '../Masthead';
+import { SiteFooter } from '../SiteFooter';
 import styles from './page.module.css';
 
 export const metadata: Metadata = {
@@ -23,12 +25,14 @@ export default function ContactPage() {
   const links = activeSocials();
 
   return (
-    <main className={styles.main}>
+    <>
+    <Masthead />
+    <main id="main" className={styles.main}>
       <SplitHero
         eyebrow="Contact"
         titleStart="Come and say"
         highlight="hello"
-        subtitle="The fastest way to reach us is the community platform — that is where the whole chapter already is. For anything more specific, the routes below will get you to the right team."
+        subtitle="The fastest way to reach us is the community platform — that is where the whole chapter already is. Tap the envelope near the top of the page to send us a message. For anything more specific, the routes below will get you to the right team."
         actions={
           <>
             <a
@@ -118,7 +122,7 @@ export default function ContactPage() {
                   <span>
                     <span className={styles.primaryChannelLabel}>GDG Community Platform</span>
                     <span className={styles.primaryChannelHint}>
-                      Join the chapter and RSVP to events
+                      Join the chapter, RSVP to events, or tap the envelope there to message us
                     </span>
                   </span>
                   <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -181,5 +185,7 @@ export default function ContactPage() {
         </div>
       </section>
     </main>
+    <SiteFooter />
+    </>
   );
 }

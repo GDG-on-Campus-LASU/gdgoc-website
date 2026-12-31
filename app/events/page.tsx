@@ -1,268 +1,110 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
-import Image from 'next/image';
-import type { CSSProperties } from 'react';
-import SplitHero from '../components/SplitHero';
-import { Ticket, TileGrid } from '../components/HeroArt';
-import ScrollReveal from '../components/ScrollReveal';
-import EventCalendar from '../components/EventCalendar';
-import { events as fallbackEvents, eventFormats, type GdgEvent } from '../data/events';
-import { fetchEvents } from '../lib/api/resources';
-import { isApiConfigured } from '../lib/api/client';
-import { campuses } from '../data/campuses';
-import { formatDayMonth } from '../lib/dates';
-import styles from './page.module.css';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { type CSSProperties, type ReactNode, Suspense } from "react";
+import EventCalendar from "../components/EventCalendar";
+import { eventFormats } from "../data/events";
+import type { GdgEvent } from "../lib/api/types";
+import { eventGroups, lagosToday, safeHref } from "../lib/chapter-content";
+import { readAllEvents } from "../lib/synced-content";
+import { chapter, Masthead } from "../Masthead";
+import { RetryButton } from "../RetryButton";
+import { SiteFooter } from "../SiteFooter";
 
 export const metadata: Metadata = {
-  title: 'Events | GDGOC LASU',
-  description:
-    'Workshops, study jams, speaker sessions and hackathons from Google Developer Groups on Campus, Lagos State University — plus the flagship Career Bootcamp.',
+  title: "Events | GDGOC LASU",
+  description: "See the GDGOC LASU calendar, find upcoming workshops, study jams and build days, and browse past chapter events.",
 };
 
-const galleryImages = [
-  '/HeroBg.jpg',
-  '/HeroBg2.jpg',
-  '/HeroBg4.jpg',
-  '/HeroBg6.jpg',
-];
+const heading = "text-3xl font-black sm:text-5xl";
 
-/**
- * Rebuilt every 5 minutes. Events come from the API, so one published in the
- * admin appears here without a deploy.
- */
-export const revalidate = 300;
-
-/**
- * The API is the source of truth. The bundled list is used only when the API
- * is not configured or cannot be reached, so the page never renders empty
- * because of an outage. An empty answer from a healthy API is respected.
- */
-async function loadApiEvents(): Promise<GdgEvent[] | null> {
-  if (!isApiConfigured()) return null;
-  try {
-    return await fetchEvents();
-  } catch {
-    return null;
-  }
-}
-
-function findUpcomingEvent(list: GdgEvent[]): GdgEvent | undefined {
-  const today = new Date().toISOString().slice(0, 10);
-  return list
-    .filter((event) => event.startDate)
-    .sort((a, b) => (a.startDate ?? '').localeCompare(b.startDate ?? ''))
-    .find((event) => (event.endDate ?? event.startDate ?? '') >= today);
-}
-
-function findOpenProgramme(list: GdgEvent[]): GdgEvent | undefined {
-  return list.find((event) => !event.startDate);
-}
-
-export default async function EventsPage() {
-  const apiEvents = await loadApiEvents();
-  const events = apiEvents ?? fallbackEvents;
-  const upcomingEvent = findUpcomingEvent(events);
-  const featuredEvent = upcomingEvent ?? findOpenProgramme(events);
-
+function EventCard({ event }: { event: GdgEvent }) {
+  const href = safeHref(event.cta?.href);
+  const details = [["Time", event.time], ["Duration", event.duration], ["Format", event.format], ["Venue", event.venue], ["Seats", event.seats]]
+    .filter(([, value]) => value);
   return (
-    <main className={styles.main}>
-      <SplitHero
-        eyebrow="What's happening"
-        titleStart="Events built around"
-        highlight="building"
-        subtitle="We run workshops, study jams, speaker sessions and hackathons across the Ojo, Epe and Ikeja campuses. Most of them end with you having made something."
-        actions={
-          <>
-            <Link href="/register" className="btn-primary">
-              Register for Bootcamp
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
-            <Link href="/tracks" className="btn-outline">
-              Explore learning paths
-            </Link>
-          </>
-        }
-        visual={
-          featuredEvent ? (
-            <Ticket
-              kicker={upcomingEvent ? 'Next up' : 'Open now'}
-              label={featuredEvent.label}
-              title={featuredEvent.title}
-              date={featuredEvent.date}
-              place={featuredEvent.venue}
-              color={featuredEvent.color}
-            />
-          ) : (
-            <TileGrid
-              tiles={eventFormats.slice(0, 4).map((format) => ({
-                label: format.title,
-                tint: `color-mix(in srgb, ${format.color} 24%, #fff)`,
-              }))}
-            />
-          )
-        }
-        strip={[
-          { label: 'Events listed', value: String(events.length) },
-          { label: 'Event formats', value: String(eventFormats.length) },
-          { label: 'Campuses', value: String(campuses.length) },
-          {
-            label: 'Next event',
-            value: upcomingEvent?.startDate ? formatDayMonth(upcomingEvent.startDate) : '—',
-          },
-        ]}
-      />
-
-      {/* ── CALENDAR ── */}
-      <section className={styles.calendarSection}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.sectionHeader}>
-              <p className={styles.sectionEyebrow}>The calendar</p>
-              <h2 className={`${styles.sectionTitle} heading-font`}>What&apos;s on, and when</h2>
-              <p className={styles.sectionSubtitle}>
-                Every event with a set date. Click a block for the details, or a date to see
-                everything on that day. Rolling programmes with no fixed date are listed
-                underneath.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <EventCalendar events={apiEvents ?? []} />
-        </div>
-      </section>
-
-      {/* ── UPCOMING ── */}
-      <section className={styles.upcomingSection}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={styles.sectionHeader}>
-              <p className={styles.sectionEyebrow}>In full</p>
-              <h2 className={`${styles.sectionTitle} heading-font`}>Every programme, expanded</h2>
-              <p className={styles.sectionSubtitle}>
-                Registration is open for the programmes below. Follow our community page for
-                everything we announce in between.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          {events.length === 0 ? (
-            <div className={styles.emptyState}>
-              <h3 className="heading-font">Nothing open at the moment</h3>
-              <p>Join the community page and you&apos;ll hear about the next one first.</p>
-            </div>
-          ) : (
-            <div className={styles.eventGrid}>
-              {events.map((event, i) => (
-                <ScrollReveal key={event.id} delay={(i % 3) * 80} className={styles.eventCell}>
-                  <article
-                    id={event.id}
-                    className={styles.eventCard}
-                    style={{ '--event-color': event.color } as CSSProperties}
-                  >
-                    <header className={styles.eventTop}>
-                      <p className={styles.eventLabel}>{event.label}</p>
-                      <p className={styles.dateMain}>{event.date}</p>
-                      {event.dateNote && <p className={styles.dateNote}>{event.dateNote}</p>}
-                    </header>
-
-                    <div className={styles.eventBody}>
-                      <h3 className={styles.eventTitle}>{event.title}</h3>
-                      <p className={styles.eventSummary}>{event.summary}</p>
-
-                      <dl className={styles.metaGrid}>
-                        {[
-                          ['Duration', event.duration],
-                          ['Format', event.format],
-                          ['Venue', event.venue],
-                          ['Seats', event.seats],
-                        ].map(([term, value]) => (
-                          <div key={term} className={styles.metaItem}>
-                            <dt>{term}</dt>
-                            <dd>{value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-
-                      {event.highlights.length > 0 && (
-                        <ul className={styles.highlightList}>
-                          {event.highlights.map((h) => (
-                            <li key={h}>{h}</li>
-                          ))}
-                        </ul>
-                      )}
-
-                      <div className={styles.eventFoot}>
-                        <Link href={event.cta.href} className={`btn-primary-cream ${styles.eventCta}`}>
-                          {event.cta.label}
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                </ScrollReveal>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ── FORMATS ── */}
-      <section className={`${styles.formatsSection} section-dark`}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={`${styles.sectionHeader} ${styles.sectionHeaderCenter}`}>
-              <p className={styles.sectionEyebrow}>The formats</p>
-              <h2 className={`${styles.sectionTitle} heading-font`}>The kinds of events we run</h2>
-              <p className={styles.sectionSubtitle}>
-                Different shapes for different goals — but all of them hands-on.
-              </p>
-            </div>
-          </ScrollReveal>
-
-          <div className={styles.formatGrid}>
-            {eventFormats.map((format, i) => (
-              <ScrollReveal key={format.id} delay={i * 80}>
-                <div
-                  className={styles.formatCard}
-                  style={{ '--format-color': format.color } as CSSProperties}
-                >
-                  <h3 className={styles.formatTitle}>{format.title}</h3>
-                  <p className={styles.formatText}>{format.description}</p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── GALLERY ── */}
-      <section className={styles.gallerySection}>
-        <div className="container">
-          <ScrollReveal>
-            <div className={`${styles.sectionHeader} ${styles.sectionHeaderCenter}`}>
-              <p className={styles.sectionEyebrow}>Past moments</p>
-              <h2 className={`${styles.sectionTitle} heading-font`}>From previous gatherings</h2>
-            </div>
-          </ScrollReveal>
-
-          <div className={styles.galleryGrid}>
-            {galleryImages.map((src, i) => (
-              <ScrollReveal key={src} delay={i * 60}>
-                <figure className={styles.galleryItem}>
-                  <Image
-                    src={src}
-                    alt={`GDGOC LASU community gathering ${i + 1}`}
-                    fill
-                    sizes="(max-width: 900px) 50vw, 25vw"
-                    className={styles.galleryImg}
-                  />
-                </figure>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-    </main>
+    <li id={`event-${event.id}`} className="rise grid scroll-mt-5 content-start overflow-hidden rounded-2xl border-2 bg-white">
+      <header className="grid gap-1 border-b-2 p-5 sm:px-7" style={{ background: `color-mix(in srgb, ${event.color} 28%, white)` } as CSSProperties}>
+        <p className="font-bold">{event.label}</p>
+        <p className="text-xl font-black">{event.date}</p>
+        {event.dateNote && <p>{event.dateNote}</p>}
+      </header>
+      <div className="grid gap-4 p-5 sm:p-7">
+        <h3 className="text-2xl leading-tight font-black [overflow-wrap:anywhere] sm:text-3xl">{event.title}</h3>
+        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{event.summary}</p>
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+          {details.map(([term, value]) => <div key={term}><dt className="text-sm text-neutral-700">{term}</dt><dd className="font-bold [overflow-wrap:anywhere]">{value}</dd></div>)}
+        </dl>
+        {event.highlights.length > 0 && <ul className="grid list-disc gap-1 pl-5">{event.highlights.map((item) => <li key={item}>{item}</li>)}</ul>}
+        {href && <Link className="mt-1 w-fit rounded-full bg-[var(--ink)] px-5 py-3 font-bold text-white! hover:underline" href={href}>{event.cta.label}</Link>}
+      </div>
+    </li>
   );
+}
+
+function PastEventCard({ event }: { event: GdgEvent }) {
+  const href = safeHref(event.cta?.href);
+  return (
+    <li id={`event-${event.id}`} className="rise grid scroll-mt-5 content-start gap-2 rounded-2xl border-2 bg-white p-5">
+      <p className="flex items-baseline gap-2 text-sm font-bold"><span className="size-3 shrink-0 rounded-full border-2" style={{ background: event.color }} aria-hidden="true" />{event.label} · {event.date}</p>
+      <h3 className="text-xl leading-tight font-black [overflow-wrap:anywhere]">{event.title}</h3>
+      <p className="[overflow-wrap:anywhere]">{event.summary}</p>
+      {event.venue && event.venue !== "To be confirmed" && <p className="text-sm font-bold">{event.venue}</p>}
+      {href && href !== "/register" && <Link className="w-fit font-bold underline! underline-offset-4" href={href} aria-label={`${event.cta.label}: ${event.title}`}>{event.cta.label}</Link>}
+    </li>
+  );
+}
+
+function EventSection({ id, title, events, empty }: { id: string; title: string; events: GdgEvent[]; empty?: ReactNode }) {
+  if (!events.length && !empty) return null;
+  return <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby={id}>
+    <h2 id={id} className={heading}>{title}</h2>
+    {events.length ? <ul className="grid gap-5 md:grid-cols-2">{events.map((event) => <EventCard key={event.id} event={event} />)}</ul>
+      : <div className="grid justify-items-start gap-4 rounded-2xl border-2 bg-white p-5 sm:p-7">{empty}</div>}
+  </section>;
+}
+
+async function EventSchedule() {
+  await connection();
+  const { events, failed } = await readAllEvents();
+  const today = lagosToday();
+  const { upcoming, open, past } = eventGroups(events, today);
+  return <div className="grid grid-cols-[minmax(0,1fr)] gap-16">
+    {failed && <p role="alert" className="rounded-xl border bg-white p-5">Couldn’t load upcoming events. <RetryButton />.</p>}
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby="calendar">
+      <h2 id="calendar" className={heading}>What’s on, and when</h2>
+      <EventCalendar events={events} openOn={today} />
+    </section>
+    {(!failed || upcoming.length > 0) && <EventSection id="upcoming" title="Upcoming events" events={upcoming} empty={<><p className="text-lg">No dated events are coming up right now. Join the chapter to hear about the next one.</p><a className="button" href={chapter}>Join the chapter</a></>} />}
+    <EventSection id="open" title="Open any time" events={open} />
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby="past">
+      <h2 id="past" className={heading}>Past events</h2>
+      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{past.map((event) => <PastEventCard key={event.id} event={event} />)}</ul>
+    </section>
+  </div>;
+}
+
+export default function EventsPage() {
+  return <>
+    <Masthead page="events" />
+    <main id="main">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 px-[var(--gutter)] pt-15 pb-20">
+        <header className="grid gap-3">
+          <h1 className="title-in text-5xl leading-none font-black tracking-tight sm:text-7xl">Chapter events</h1>
+          <p className="max-w-xl text-lg">Find the next GDGOC LASU meetup, workshop or build day.</p>
+          <a className="w-fit font-bold underline! underline-offset-4" href={`${chapter}#data-block-for-upcomingEvents-Z6QAvnSeCT`}>Official GDG calendar</a>
+        </header>
+        <Suspense fallback={<p role="status">Loading events…</p>}><EventSchedule /></Suspense>
+        <section className="grid grid-cols-[minmax(0,1fr)] gap-6" aria-labelledby="formats">
+          <h2 id="formats" className={heading}>The kinds of events we run</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {eventFormats.map(({ id, title, description, color }) => <li key={id} className="rise grid content-start gap-2 rounded-2xl border-2 p-5" style={{ background: `color-mix(in srgb, ${color} 24%, white)` }}>
+              <h3 className="text-xl leading-tight font-black">{title}</h3><p>{description}</p>
+            </li>)}
+          </ul>
+        </section>
+      </div>
+    </main>
+    <SiteFooter />
+  </>;
 }

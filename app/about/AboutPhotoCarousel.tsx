@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Sparkle } from "../components/Doodles";
 import styles from "./page.module.css";
 
-const galleryImages = ["/HeroBg3.jpg", "/HeroBg5.jpg", "/HeroBg7.jpg"];
+const galleryImages = ["/lasu/about/community-3.webp", "/lasu/about/community-5.webp", "/lasu/about/community-7.webp"];
 const positionClasses = [
   styles.photoLeft,
   styles.photoCenter,
